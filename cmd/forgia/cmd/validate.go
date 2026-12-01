@@ -3,7 +3,6 @@ package cmd
 import (
 	"context"
 	"fmt"
-	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -44,14 +43,15 @@ func runValidate(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("vault: %w", err)
 	}
 
-	// Load guardrails.
+	// Load guardrails. An unreadable or malformed policy must stop validation:
+	// falling back to an empty policy would report unchecked SDDs as valid.
 	guardrailsData, err := v.GuardrailsRaw(ctx)
 	if err != nil {
-		slog.WarnContext(ctx, "guardrails not available", "error", err)
+		return fmt.Errorf("validate: cannot read guardrails policy: %w", err)
 	}
-	g, _ := guardrails.Parse(guardrailsData)
-	if g == nil {
-		g = &guardrails.Guardrails{}
+	g, err := guardrails.Parse(guardrailsData)
+	if err != nil {
+		return fmt.Errorf("validate: cannot parse guardrails policy: %w", err)
 	}
 
 	// Determine mode: single file or FD directory.
@@ -77,19 +77,25 @@ func runValidate(cmd *cobra.Command, args []string) error {
 	}
 
 	// Validate each SDD.
+	// The report goes through the command's writer so tests can capture it;
+	// by default that writer is stdout.
+	var report strings.Builder
 	totalErrors := 0
 	for _, f := range sddFiles {
 		errors := validateSDD(ctx, v, g, f)
 		name := filepath.Base(f)
 		if len(errors) == 0 {
-			fmt.Printf("✓ %s — valid\n", name)
+			fmt.Fprintf(&report, "✓ %s — valid\n", name)
 		} else {
-			fmt.Printf("✗ %s — %d error(s):\n", name, len(errors))
+			fmt.Fprintf(&report, "✗ %s — %d error(s):\n", name, len(errors))
 			for _, e := range errors {
-				fmt.Printf("    %s\n", e)
+				fmt.Fprintf(&report, "    %s\n", e)
 			}
 			totalErrors += len(errors)
 		}
+	}
+	if _, err := fmt.Fprint(cmd.OutOrStdout(), report.String()); err != nil {
+		return fmt.Errorf("validate: write report: %w", err)
 	}
 
 	if totalErrors > 0 {

@@ -2,7 +2,7 @@
 id: "SDD-001"
 fd: "FD-009"
 title: "Interrompere validate quando la policy non è caricabile"
-status: planned
+status: done
 revision: 1
 fd_revision: 2
 agent: "claude-code"
@@ -77,13 +77,13 @@ policy non caricabile moltiplicati per le due modalità.
 
 ## Acceptance Criteria
 
-- [ ] Errori lettura/parsing bloccanti con cause preservate e nessun esito valido.
-- [ ] Entrambe le modalità coperte dal percorso reale, senza output perso nei test.
-- [ ] Policy valida applicata; file vuoti validi conservano la semantica corrente.
-- [ ] Nessuna scrittura sul vault durante la validazione.
-- [ ] README preciso sul perimetro, diff dentro i file autorizzati.
-- [ ] Test, vet, build e prova CLI verificati dal coordinatore.
-- [ ] Review indipendente e Work Log completati prima dell'accettazione.
+- [x] Errori lettura/parsing bloccanti con cause preservate e nessun esito valido.
+- [x] Entrambe le modalità coperte dal percorso reale, senza output perso nei test.
+- [x] Policy valida applicata; file vuoti validi conservano la semantica corrente.
+- [x] Nessuna scrittura sul vault durante la validazione.
+- [x] README preciso sul perimetro, diff dentro i file autorizzati.
+- [x] Test, vet, build e prova CLI verificati dal coordinatore (limite Go 1.27 nel log).
+- [x] Review indipendente e Work Log completati prima dell'accettazione.
 
 ## Context
 
@@ -109,6 +109,71 @@ di rivalutare il contratto, senza fingere una conferma umana.
 
 ## Work Log
 
-Esecuzione non ancora avviata. L'esecutore registrerà modifiche, decisioni,
-problemi, deviazioni e controlli richiesti. Il coordinatore aggiungerà le prove
-effettivamente eseguite e l'esito della review, senza confondere i due ruoli.
+### Esecutore (Sonnet) — 2026-12-01
+
+**Modifiche**
+- `cmd/forgia/cmd/validate.go`: `GuardrailsRaw` e `guardrails.Parse` ora
+  restituiscono errore, prima della selezione dei file, con wrapping `%w`:
+  `validate: cannot read guardrails policy: %w` / `validate: cannot parse
+  guardrails policy: %w`. Rimossi warning, `_` sull'errore e sostituzione con
+  policy vuota; rimosso l'import `log/slog` (non più usato). Il report passa da
+  `fmt.Printf` a `cmd.OutOrStdout()`.
+- `cmd/forgia/cmd/validate_test.go`: nuovi test che invocano il vero
+  `runValidate` in entrambe le modalità (SDD singola, FD) con vault temporaneo
+  (`t.Chdir`, senza `t.Parallel`), comando Cobra locale con `t.Context()` e
+  buffer di output. Casi: policy mancante (`fs.ErrNotExist`), directory chiamata
+  `deny.toml`, TOML malformato e tipo errato (`errors.As` su
+  `*toml.DecodeError`), policy valida con percorso vietato/consentito, file
+  vuoto/soli commenti/lista vuota con prova che la policy è usata (la stessa SDD
+  fallisce dopo la sostituzione con una regola di deny). Ogni invocazione
+  confronta uno snapshot di `.forgia` prima/dopo.
+- `README.md`: nota sotto la tabella CLI sul perimetro di `forgia validate`.
+
+**Scelte**
+- Il report è accumulato in uno `strings.Builder` e scritto una sola volta su
+  `cmd.OutOrStdout()` con controllo dell'errore di scrittura (evita di ignorare
+  errori di `Fprintf`, come richiesto dalla guida Go). Output invariato.
+- `go-toml/v2` è già dipendenza del modulo: nessuna nuova dipendenza.
+- Nella nota README exec/MCP sono citati senza ID di tracker.
+
+**Problemi / deviazioni**
+- Nessuna escalation. Nessun file fuori perimetro toccato.
+- Questa sessione non ha shell: **nessun test, `gofmt`, vet o build è stato
+  eseguito dall'esecutore**.
+
+**Verifiche richieste al coordinatore**
+- `gofmt -l cmd/`, `go vet ./...`, `go build ./...`, `go test ./cmd/forgia/...`,
+  `go test ./...` e prova del binario sugli otto casi (4 classi × 2 modalità).
+- Da confermare in esecuzione: che per il tipo errato (`patterns = "..."`)
+  go-toml v2 restituisca `*toml.DecodeError` (atteso, non verificato), e che
+  `ReadFile` su una directory non produca `fs.ErrNotExist`.
+- Il test `TestRunValidate_EmptyPolicyKeepsSemantics` assume che
+  `certs/server.pem` con policy vuota non produca violazioni (atteso).
+
+### Coordinatore — verifica del 2026-12-01
+
+- Formattazione applicata ai due file Go; `gofmt -l` e `git diff --check` puliti.
+- Go 1.27.4: test del comando, `go vet ./...`, `go build ./...` e build CLI PASS.
+- Prova CLI: 18 casi PASS (nove classi nelle due modalità); tutti i vault
+  sintetici invariati. Baseline: otto falsi successi per policy non caricabili.
+- Go 1.25.14, versione della linea dichiarata da go.mod: `go test ./...` PASS.
+- Go 1.27.4: la suite generale incontra un panic nei test MCP che costruiscono
+  un decoder con reader nil. Lo stesso fallimento è stato riprodotto sul checkout
+  precedente senza le modifiche FD-009. Tracciato a parte in `forgia-c2z`;
+  non dichiarata compatibilità completa con Go 1.27 e nessun test escluso.
+- Review statica indipendente Codex: nessun rilievo bloccante. Il controllo
+  positivo di `*fs.PathError` nel caso directory resta una rifinitura facoltativa;
+  la causa è già preservata tramite `%w`.
+- Gate 2 del pilota superato sul toolchain Go 1.25.14; nessuna firma umana.
+
+### Retrospective
+
+Le regole pertinenti e i limiti espliciti hanno consentito all'esecutore di
+consegnare una modifica circoscritta. Il primo ciclo di correzione ha riguardato
+la FD, prima del codice. Il fallimento della suite generale ha richiesto una
+verifica della baseline e del toolchain, non un ampliamento automatico della SDD.
+Il futuro contratto dovrebbe rendere espliciti ambiente di verifica, provenienza
+delle regole, responsabilità delle prove e stato di accettazione distinto dalla
+consegna. Per task piccoli va valutata una riduzione proporzionata della cerimonia
+documentale, mantenendo i controlli sostanziali. Questo pilota non implementa
+ancora gli schemi JSON, il nuovo layout del vault o la rotazione degli archivi.

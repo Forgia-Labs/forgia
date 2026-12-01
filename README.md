@@ -165,6 +165,15 @@ your-project/
 | `forgia skills` | List all available slash commands |
 | `forgia version` | Show version |
 
+> **Nota su `forgia validate`:** il comando carica `.forgia/guardrails/deny.toml`
+> prima di validare e si interrompe con un errore esplicito, senza dichiarare
+> valida alcuna SDD, se il file non può essere letto (ad esempio mancante) o
+> non è TOML valido; i due casi sono distinti nel messaggio e la causa originale
+> è preservata. Una policy presente e valida, anche vuota o di soli commenti,
+> mantiene la semantica del parser. Questa garanzia riguarda solo `forgia validate`:
+> `forgia exec` e il server MCP hanno un caricamento dei guardrail separato, non
+> coperto da questa correzione (tracciato a parte).
+
 ### Runners
 
 ```bash

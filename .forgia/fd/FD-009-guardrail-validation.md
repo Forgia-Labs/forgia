@@ -1,7 +1,7 @@
 ---
 id: "FD-009"
 title: "Validazione SDD: errori espliciti nel caricamento dei guardrail"
-status: approved
+status: closed
 revision: 2
 reviewed: true
 reviewer: "claude"
@@ -131,3 +131,12 @@ README e limiti dei percorsi exec/MCP. Seconda review Claude Opus: PASS il
 Specifica prima del codice; esecuzione in worktree dedicato; nessun gate aggirato;
 errori espliciti; test significativi; nessun segreto o ampliamento dei permessi;
 commit con riferimento FD e attribuzione AI. Gate 1 superato sulla revisione 2.
+
+## Verifica e chiusura
+
+Gate 2 verificato il 1 dicembre: SDD-001 completata, suite completa Go 1.25.14,
+test comando/vet/build Go 1.27.4, 18 casi CLI e review indipendente superati.
+Incompatibilità preesistente della suite MCP con Go 1.27.4 riprodotta sulla
+baseline e tracciata separatamente in `forgia-c2z`. Gate 3: Work Log e retrospettiva
+aggregati in `.forgia/CHANGELOG.md`. Chiusura tecnica del pilota; non attesta una
+release pubblicata né la realizzazione del futuro framework di contratti.
