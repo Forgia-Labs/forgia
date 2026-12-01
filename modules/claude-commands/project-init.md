@@ -21,7 +21,11 @@ Scaffold a Forgia vault in the current project.
    ```
 4. Copy templates from the forgia repo's `modules/vault-template/` directory
 5. If the forgia repo is not found, use the built-in templates embedded in this command
-6. Ask the user to customize `constitution.md` with their project-specific rules
+6. Resolve document language from an explicit user/project decision or existing
+   project documentation and vault content; ask once if no convention is clear.
+   Preserve existing documents' language and record the convention in
+   `constitution.md`. A chat language does not override the project convention.
+   Ask the user to customize the remaining project-specific rules as needed.
 7. Show next steps:
    - `/fd-new "feature name"` to create the first Feature Design
    - `forgia doctor` to verify the setup

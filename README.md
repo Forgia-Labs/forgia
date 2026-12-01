@@ -165,14 +165,12 @@ your-project/
 | `forgia skills` | List all available slash commands |
 | `forgia version` | Show version |
 
-> **Nota su `forgia validate`:** il comando carica `.forgia/guardrails/deny.toml`
-> prima di validare e si interrompe con un errore esplicito, senza dichiarare
-> valida alcuna SDD, se il file non può essere letto (ad esempio mancante) o
-> non è TOML valido; i due casi sono distinti nel messaggio e la causa originale
-> è preservata. Una policy presente e valida, anche vuota o di soli commenti,
-> mantiene la semantica del parser. Questa garanzia riguarda solo `forgia validate`:
-> `forgia exec` e il server MCP hanno un caricamento dei guardrail separato, non
-> coperto da questa correzione (tracciato a parte).
+> **Guardrail validation:** `forgia validate` loads `.forgia/guardrails/deny.toml`
+> before validating any SDD. If the file cannot be read or parsed, the command
+> stops with an explicit error and preserves the underlying cause. A present,
+> valid policy, including an empty or comment-only file, retains the parser's
+> existing semantics. This guarantee applies to `forgia validate`; `forgia exec`
+> and the MCP server load guardrails separately and are not covered by this fix.
 
 ### Runners
 
@@ -217,13 +215,28 @@ Guardrails are **fail-closed** — if a pattern matches, the action is blocked. 
 
 ## Beads Integration
 
-[Beads (bd)](https://github.com/steveyegge/beads) manages the dependency graph between SDDs:
+[Beads (bd)](https://github.com/steveyegge/beads) is an optional task tracker.
+The vault remains authoritative for specifications and evidence; the selected
+coordinator or tracker owns assignments and operational state. Existing records
+must be preserved when changing trackers.
 
 ```bash
-# After /fd-sdd: creates epic + subtasks with dependencies
-bd ready              # show unblocked tasks
-forgia batch FD-001   # execute only ready ones (dependency-aware)
+# When the project has selected and initialized Beads
+bd ready              # inspect tasks considered ready by Beads
 ```
+
+The current `forgia batch` implementation iterates SDD files sequentially; it does
+not use `bd ready` as a dependency scheduler. Some CLI integrations detect Beads
+by availability, so `beads.enabled = false` alone does not reliably disable every
+call. A Dolt remote is optional and must be configured and authorized before sync.
+
+## Document Language
+
+Follow the language already established by the project's documents and vault.
+SDDs inherit their parent FD's language unless the user/project explicitly chooses
+another. Chat language does not change artifact language. Forgia's own new
+documentation and specifications use English; machine keys, IDs, status values,
+paths, and parser-required headings remain unchanged.
 
 ## Knowledge Stack
 

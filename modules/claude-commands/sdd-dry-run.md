@@ -223,4 +223,4 @@ For the aggregate:
 - **Never silently skip a pass**: Always report results for all 5 passes, even if a pass finds nothing.
 - **Deterministic feasibility**: Same input must always produce the same GO/NO-GO/CAUTION decision based on the rules above.
 - **Actionable output**: Every blocker and warning must specify the exact file and field affected, so the user knows exactly what to fix.
-- **Italian for user-facing messages**: Error messages and recommendation text in Italian. Report structure labels in English for consistency with other Forgia reports.
+- **Language continuity**: saved reports follow the SDD/vault language or an explicit project decision; user-facing messages follow the conversation language. Preserve parser-required report labels.

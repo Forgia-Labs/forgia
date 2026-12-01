@@ -4,6 +4,11 @@ Generate execution specs (SDDs) from an approved Feature Design.
 
 Given FD identifier: $ARGUMENTS
 
+Generated SDD prose and subsequent work logs inherit the parent FD's language
+unless the user/project explicitly selects another language. Preserve required
+section markers, schema keys, IDs, status values, and paths. Do not use the chat
+language as an implicit override. Apply the same rule to file and MCP creation.
+
 1. Read the specified FD file from `.forgia/fd/`
 2. Verify the FD has `reviewed: true` and `status: approved`. If not, refuse and suggest `/fd-review` first
 
@@ -80,7 +85,8 @@ Given FD identifier: $ARGUMENTS
    - Create `SDD-001-kebab-name.md`, `SDD-002-kebab-name.md`, etc. using the Write tool directly
 
 11. Update the FD status to "in-progress"
-12. **Beads integration** (if `bd` is available and `.beads/` exists):
+12. **Optional Beads integration** (only when the project has selected Beads for
+    this work and `bd` is available with an initialized `.beads/`):
    - Create a bd epic for the FD: `bd create "FD-NNN: <title>" --type=epic`
    - For each SDD, create a bd subtask: `bd create "SDD-NNN: <title>" --parent=<epic-id>`
    - Add dependencies between SDDs if they have interface contracts
@@ -92,7 +98,7 @@ Given FD identifier: $ARGUMENTS
      - Review each SDD for completeness
      - Execute directly: `forgia exec .forgia/sdd/FD-NNN/SDD-001.md`
      - Batch execute: `forgia batch FD-NNN`
-     - Check ready tasks: `bd ready`
+     - If Beads is the selected tracker, check ready tasks: `bd ready`
 
 ## Important
 
@@ -102,3 +108,6 @@ Given FD identifier: $ARGUMENTS
 - Include enough context that the agent can work autonomously
 - Cross-reference interfaces between SDDs so they produce compatible code
 - Beads tasks mirror SDDs — they are NOT a replacement, they add dependency tracking
+- Do not initialize Beads, create a second task queue, or require Dolt synchronization
+  merely because a CLI is installed. Preserve existing assignments and use the
+  project's selected coordinator for execution ownership.

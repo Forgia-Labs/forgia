@@ -39,7 +39,12 @@
 
 ## Communication
 
-- Italian for documentation and communication
+- Follow explicit user/project language decisions; otherwise preserve the language
+  of an existing document, inherit the parent FD language for SDDs, and use the
+  established vault language for new FDs. Ask if no language is established.
+- User conversations follow the user's language. The chat language does not change
+  the language of project artifacts.
+- Preserve machine-readable keys, IDs, status values, and parser-required headings.
 - English for code, variable names, comments in code
 
 ---

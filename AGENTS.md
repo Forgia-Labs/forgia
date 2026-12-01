@@ -1,150 +1,74 @@
 # Agent Instructions
 
-This project uses **bd** (beads) for issue tracking. Run `bd onboard` to get started.
+Read `CLAUDE.md`, `.forgia/constitution.md`, and the relevant FD/SDD before changing
+the product. Follow the project review gates and preserve validation evidence.
 
-## Quick Reference
+## Document language
 
-```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work atomically
-bd close <id>         # Complete work
-bd dolt push          # Push beads data to remote
-```
+- Follow an explicit project or user language decision. Otherwise preserve the
+  language of the document being edited; new SDDs inherit their parent FD's
+  language, and new FDs inherit the established vault language.
+- If no language is established, ask once before generating substantial documents.
+  The language of a chat does not change the language of project artifacts.
+- Forgia's own new documentation, FDs, SDDs, reports, and work logs use English.
+  Reply to the user in their conversation language.
+- Preserve IDs, paths, machine-readable keys, status values, and section markers
+  required by parsers. Do not translate historical documents wholesale without a
+  separate request.
 
-## Non-Interactive Shell Commands
+## Sources of truth and task tracking
 
-**ALWAYS use non-interactive flags** with file operations to avoid hanging on confirmation prompts.
+FDs, SDDs, architectural decisions, and verification evidence belong in the
+versioned Forgia vault. Execution ownership, claims, queues, and attempts belong
+to the project's selected coordinator or tracker. Files in Git are not an atomic
+job queue for concurrent agents.
 
-Shell commands like `cp`, `mv`, and `rm` may be aliased to include `-i` (interactive) mode on some systems, causing the agent to hang indefinitely waiting for y/n input.
+Use the existing authoritative tracker for work already registered there. Keep
+references to the corresponding FD/SDD rather than creating conflicting copies
+of its contract. For a bounded change without a selected tracker, record scope,
+progress, evidence, and follow-up in the relevant vault documents and Git review.
+Select a coordinator with explicit ownership before dispatching concurrent work.
 
-**Use these forms instead:**
-```bash
-# Force overwrite without prompting
-cp -f source dest           # NOT: cp source dest
-mv -f source dest           # NOT: mv source dest
-rm -f file                  # NOT: rm file
+### Optional Beads integration
 
-# For recursive operations
-rm -rf directory            # NOT: rm -r directory
-cp -rf source dest          # NOT: cp -r source dest
-```
+Beads (`bd`) and its Dolt backend are optional integrations, not prerequisites for
+designing or validating Forgia documents. Use Beads when it has been selected for
+the project; the presence of the CLI or `.beads/` alone is not a request to create
+new tasks or initialize a database.
 
-**Other commands that may prompt:**
-- `scp` - use `-o BatchMode=yes` for non-interactive
-- `ssh` - use `-o BatchMode=yes` to fail instead of prompting
-- `apt-get` - use `-y` flag
-- `brew` - use `HOMEBREW_NO_AUTO_UPDATE=1` env var
+- Preserve existing issues, relationships, and backups. Removing or migrating a
+  tracker requires a separate instruction and a verified handoff of its records.
+- For an existing Beads assignment, inspect and update that assignment with JSON
+  output (`bd show`, `bd update`, `bd close`). Never infer completion from an idle
+  agent or a successful process exit alone.
+- Only synchronize Dolt when a remote is configured and the destination and data
+  transfer are authorized. Without a remote, keep a local backup and report that
+  limitation; do not make a network push a mandatory completion step.
+- Do not assume JSONL synchronization with Git or assume the `beads.enabled` flag
+  disables every integration. Existing CLI call sites still detect Beads by
+  availability; changing these instructions does not change runtime behavior.
 
-<!-- BEGIN BEADS INTEGRATION -->
-## Issue Tracking with bd (beads)
+## Non-interactive shell commands
 
-**IMPORTANT**: This project uses **bd (beads)** for ALL issue tracking. Do NOT use markdown TODOs, task lists, or other tracking methods.
+Use non-interactive options for operations already authorized by the user. For
+remote copies, use `scp -o BatchMode=yes`; for SSH, use `ssh -o BatchMode=yes`.
+Avoid relying on interactive shell aliases. Non-interactive flags do not authorize
+deleting data, overwriting unrelated work, or bypassing approvals.
 
-### Why bd?
+## Session completion
 
-- Dependency-aware: Track blockers and relationships between issues
-- Version-controlled: Built on Dolt with cell-level merge
-- Agent-optimized: JSON output, ready work detection, discovered-from links
-- Prevents duplicate tracking systems and confusion
+1. Run checks appropriate to the change and the required project gates.
+2. Record results, unresolved issues, and the next owner in the selected tracker
+   or relevant vault documents. Distinguish delivery from acceptance.
+3. Review the diff, preserve unrelated work, and commit using project conventions.
+4. When publication is authorized, publish the intended branch, verify the remote
+   result, and report any failure. Do not force-push shared history.
+5. Remove only temporary resources created for this task after preserving their
+   useful work. Never clear another session's stashes or branches as routine cleanup.
+6. Hand off the verified state and any material limitations.
 
-### Quick Start
+## Policy history
 
-**Check for ready work:**
-
-```bash
-bd ready --json
-```
-
-**Create new issues:**
-
-```bash
-bd create "Issue title" --description="Detailed context" -t bug|feature|task -p 0-4 --json
-bd create "Issue title" --description="What this issue is about" -p 1 --deps discovered-from:bd-123 --json
-```
-
-**Claim and update:**
-
-```bash
-bd update <id> --claim --json
-bd update bd-42 --priority 1 --json
-```
-
-**Complete work:**
-
-```bash
-bd close bd-42 --reason "Completed" --json
-```
-
-### Issue Types
-
-- `bug` - Something broken
-- `feature` - New functionality
-- `task` - Work item (tests, docs, refactoring)
-- `epic` - Large feature with subtasks
-- `chore` - Maintenance (dependencies, tooling)
-
-### Priorities
-
-- `0` - Critical (security, data loss, broken builds)
-- `1` - High (major features, important bugs)
-- `2` - Medium (default, nice-to-have)
-- `3` - Low (polish, optimization)
-- `4` - Backlog (future ideas)
-
-### Workflow for AI Agents
-
-1. **Check ready work**: `bd ready` shows unblocked issues
-2. **Claim your task atomically**: `bd update <id> --claim`
-3. **Work on it**: Implement, test, document
-4. **Discover new work?** Create linked issue:
-   - `bd create "Found bug" --description="Details about what was found" -p 1 --deps discovered-from:<parent-id>`
-5. **Complete**: `bd close <id> --reason "Done"`
-
-### Auto-Sync
-
-bd automatically syncs with git:
-
-- Exports to `.beads/issues.jsonl` after changes (5s debounce)
-- Imports from JSONL when newer (e.g., after `git pull`)
-- No manual export/import needed!
-
-### Important Rules
-
-- ✅ Use bd for ALL task tracking
-- ✅ Always use `--json` flag for programmatic use
-- ✅ Link discovered work with `discovered-from` dependencies
-- ✅ Check `bd ready` before asking "what should I work on?"
-- ❌ Do NOT create markdown TODO lists
-- ❌ Do NOT use external issue trackers
-- ❌ Do NOT duplicate tracking systems
-
-For more details, see README.md and docs/QUICKSTART.md.
-
-## Landing the Plane (Session Completion)
-
-**When ending a work session**, you MUST complete ALL steps below. Work is NOT complete until `git push` succeeds.
-
-**MANDATORY WORKFLOW:**
-
-1. **File issues for remaining work** - Create issues for anything that needs follow-up
-2. **Run quality gates** (if code changed) - Tests, linters, builds
-3. **Update issue status** - Close finished work, update in-progress items
-4. **PUSH TO REMOTE** - This is MANDATORY:
-   ```bash
-   git pull --rebase
-   bd dolt push
-   git push
-   git status  # MUST show "up to date with origin"
-   ```
-5. **Clean up** - Clear stashes, prune remote branches
-6. **Verify** - All changes committed AND pushed
-7. **Hand off** - Provide context for next session
-
-**CRITICAL RULES:**
-- Work is NOT complete until `git push` succeeds
-- NEVER stop before pushing - that leaves work stranded locally
-- NEVER say "ready to push when you are" - YOU must push
-- If push fails, resolve and retry until it succeeds
-
-<!-- END BEADS INTEGRATION -->
+2026-12-01: at the user's explicit direction, document language follows the project
+and Beads is optional. This replaces the earlier Italian-only documentation rule
+and mandatory Beads/Dolt workflow; existing tracker data remains preserved.
