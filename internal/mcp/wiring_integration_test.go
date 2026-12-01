@@ -69,7 +69,7 @@ func TestIntegration_FullLifecycle_StartServeShutdown(t *testing.T) {
 
 	// 1. Initialize.
 	initResp := serverTestHelper(t, server, inW, outR, jsonrpcRequest{
-		JSONRPC: jsonrpcVersion, ID: 1, Method: "initialize",
+		JSONRPC: jsonrpcVersion, ID: idJSON(1), Method: "initialize",
 	})
 	if initResp.Error != nil {
 		t.Fatalf("initialize: %v", initResp.Error)
@@ -77,7 +77,7 @@ func TestIntegration_FullLifecycle_StartServeShutdown(t *testing.T) {
 
 	// 2. List tools — expect 2 provider tools + 7 skill tools = 9.
 	listResp := serverTestHelper(t, server, inW, outR, jsonrpcRequest{
-		JSONRPC: jsonrpcVersion, ID: 2, Method: "tools/list",
+		JSONRPC: jsonrpcVersion, ID: idJSON(2), Method: "tools/list",
 	})
 	if listResp.Error != nil {
 		t.Fatalf("tools/list: %v", listResp.Error)
@@ -100,7 +100,7 @@ func TestIntegration_FullLifecycle_StartServeShutdown(t *testing.T) {
 
 	// 3. Call a composite skill.
 	skillResp := serverTestHelper(t, server, inW, outR, jsonrpcRequest{
-		JSONRPC: jsonrpcVersion, ID: 3, Method: "tools/call",
+		JSONRPC: jsonrpcVersion, ID: idJSON(3), Method: "tools/call",
 		Params: map[string]any{
 			"name":      "blast_radius",
 			"arguments": map[string]any{},
@@ -164,7 +164,7 @@ func TestIntegration_ServerShutdown_ContextCancel(t *testing.T) {
 
 	// Send initialize to confirm server is running.
 	resp := serverTestHelper(t, server, inW, outR, jsonrpcRequest{
-		JSONRPC: jsonrpcVersion, ID: 1, Method: "initialize",
+		JSONRPC: jsonrpcVersion, ID: idJSON(1), Method: "initialize",
 	})
 	if resp.Error != nil {
 		t.Fatalf("initialize: %v", resp.Error)
@@ -248,7 +248,7 @@ func TestIntegration_SkillRegistryWithEmbeddedAndComposite(t *testing.T) {
 	go server.Serve(ctx)
 
 	resp := serverTestHelper(t, server, inW, outR, jsonrpcRequest{
-		JSONRPC: jsonrpcVersion, ID: 1, Method: "tools/list",
+		JSONRPC: jsonrpcVersion, ID: idJSON(1), Method: "tools/list",
 	})
 	if resp.Error != nil {
 		t.Fatalf("tools/list: %v", resp.Error)

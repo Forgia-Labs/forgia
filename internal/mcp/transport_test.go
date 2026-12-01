@@ -13,7 +13,7 @@ func TestStdioTransport_WriteAndReadRequest(t *testing.T) {
 
 	var buf bytes.Buffer
 	writer := NewStdioTransport(nil, &buf)
-	req := jsonrpcRequest{JSONRPC: jsonrpcVersion, ID: 1, Method: "initialize"}
+	req := jsonrpcRequest{JSONRPC: jsonrpcVersion, ID: idJSON(1), Method: "initialize"}
 
 	if err := writer.WriteRequest(req); err != nil {
 		t.Fatalf("WriteRequest: %v", err)
@@ -25,8 +25,46 @@ func TestStdioTransport_WriteAndReadRequest(t *testing.T) {
 		t.Fatalf("ReadRequest: %v", err)
 	}
 
-	if got.ID != 1 || got.Method != "initialize" || got.JSONRPC != jsonrpcVersion {
+	if string(got.ID) != "1" || got.Method != "initialize" || got.JSONRPC != jsonrpcVersion {
 		t.Errorf("got %+v, want ID=1 Method=initialize", got)
+	}
+}
+
+// TestStdioTransport_ReadRequestStringID verifies string request ids are
+// preserved without loss or coercion — ids are not assumed to be numeric.
+func TestStdioTransport_ReadRequestStringID(t *testing.T) {
+	t.Parallel()
+
+	var buf bytes.Buffer
+	writer := NewStdioTransport(nil, &buf)
+	req := jsonrpcRequest{JSONRPC: jsonrpcVersion, ID: idJSON("abc-123"), Method: "initialize"}
+
+	if err := writer.WriteRequest(req); err != nil {
+		t.Fatalf("WriteRequest: %v", err)
+	}
+
+	reader := NewStdioTransport(&buf, nil)
+	got, err := reader.ReadRequest()
+	if err != nil {
+		t.Fatalf("ReadRequest: %v", err)
+	}
+	if string(got.ID) != `"abc-123"` {
+		t.Errorf("expected string ID preserved as %q, got %s", `"abc-123"`, got.ID)
+	}
+}
+
+// TestStdioTransport_ReadRequestNotification verifies a request with no "id"
+// member is recognized as a notification.
+func TestStdioTransport_ReadRequestNotification(t *testing.T) {
+	t.Parallel()
+
+	reader := NewStdioTransport(strings.NewReader(`{"jsonrpc":"2.0","method":"notifications/initialized"}`), nil)
+	got, err := reader.ReadRequest()
+	if err != nil {
+		t.Fatalf("ReadRequest: %v", err)
+	}
+	if !got.IsNotification() {
+		t.Error("expected request with no id to be a notification")
 	}
 }
 
@@ -34,9 +72,8 @@ func TestStdioTransport_WriteAndReadResponse(t *testing.T) {
 	t.Parallel()
 
 	var buf bytes.Buffer
-	id := 42
 	result := json.RawMessage(`{"ok":true}`)
-	resp := jsonrpcResponse{JSONRPC: jsonrpcVersion, ID: &id, Result: result}
+	resp := jsonrpcResponse{JSONRPC: jsonrpcVersion, ID: idJSON(42), Result: result}
 
 	writer := NewStdioTransport(nil, &buf)
 	if err := writer.WriteResponse(resp); err != nil {
@@ -49,7 +86,7 @@ func TestStdioTransport_WriteAndReadResponse(t *testing.T) {
 		t.Fatalf("ReadResponse: %v", err)
 	}
 
-	if got.ID == nil || *got.ID != 42 {
+	if string(got.ID) != "42" {
 		t.Errorf("expected ID=42, got %v", got.ID)
 	}
 	if string(got.Result) != `{"ok":true}` {
@@ -81,7 +118,7 @@ func TestStdioTransport_ReadRequestRejectsOversized(t *testing.T) {
 func TestStdioTransport_ReadRequestAcceptsNormalSize(t *testing.T) {
 	t.Parallel()
 
-	req := jsonrpcRequest{JSONRPC: jsonrpcVersion, ID: 1, Method: "tools/list"}
+	req := jsonrpcRequest{JSONRPC: jsonrpcVersion, ID: idJSON(1), Method: "tools/list"}
 	data, _ := json.Marshal(req)
 
 	reader := NewStdioTransport(bytes.NewReader(data), nil)
@@ -101,6 +138,33 @@ func TestStdioTransport_ReadRequestEOF(t *testing.T) {
 	_, err := reader.ReadRequest()
 	if err != io.EOF {
 		t.Errorf("expected io.EOF, got %v", err)
+	}
+}
+
+// TestNewStdioTransport_NilReaderAndWriter verifies NewStdioTransport does
+// not panic when given a nil reader and/or writer, and that each behaves as
+// an explicit one-way transport: a nil reader reads as an already-exhausted
+// stream (io.EOF), a nil writer discards writes successfully. Regression for
+// a json.NewDecoder(nil)/json.NewEncoder(nil) panic on first use.
+func TestNewStdioTransport_NilReaderAndWriter(t *testing.T) {
+	t.Parallel()
+
+	readOnly := NewStdioTransport(strings.NewReader(""), nil)
+	if err := readOnly.WriteResponse(jsonrpcResponse{JSONRPC: jsonrpcVersion, ID: idJSON(1)}); err != nil {
+		t.Errorf("WriteResponse on nil writer should discard silently, got error: %v", err)
+	}
+
+	writeOnly := NewStdioTransport(nil, io.Discard)
+	if _, err := writeOnly.ReadRequest(); err != io.EOF {
+		t.Errorf("ReadRequest on nil reader should behave as exhausted stream (io.EOF), got: %v", err)
+	}
+
+	bothNil := NewStdioTransport(nil, nil)
+	if _, err := bothNil.ReadRequest(); err != io.EOF {
+		t.Errorf("ReadRequest on nil/nil transport should return io.EOF, got: %v", err)
+	}
+	if err := bothNil.WriteRequest(jsonrpcRequest{JSONRPC: jsonrpcVersion, ID: idJSON(1), Method: "ping"}); err != nil {
+		t.Errorf("WriteRequest on nil/nil transport should discard silently, got error: %v", err)
 	}
 }
 

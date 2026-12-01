@@ -259,10 +259,16 @@ func writeFDWithAuthor(t *testing.T, dir, id, title, status, author string) {
 func setupMinimalVault(t *testing.T, dir string) {
 	t.Helper()
 	forgiaDir := filepath.Join(dir, ".forgia")
-	for _, sub := range []string{"", "fd", "sdd"} {
+	for _, sub := range []string{"", "fd", "sdd", "guardrails"} {
 		if err := os.MkdirAll(filepath.Join(forgiaDir, sub), 0o755); err != nil {
 			t.Fatalf("create .forgia/%s: %v", sub, err)
 		}
+	}
+	// A deny policy must exist for `mcp serve` to start (fail-closed). A
+	// comment-only policy is valid and keeps the parser's empty semantics.
+	policy := filepath.Join(forgiaDir, "guardrails", "deny.toml")
+	if err := os.WriteFile(policy, []byte("# test fixture policy\n"), 0o644); err != nil {
+		t.Fatalf("write deny policy: %v", err)
 	}
 }
 

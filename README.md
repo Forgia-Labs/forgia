@@ -163,6 +163,7 @@ your-project/
 | `forgia sync` | Sync vault with project board (GitHub Projects) |
 | `forgia skill <name>` | Execute a slash command via Claude CLI |
 | `forgia skills` | List all available slash commands |
+| `forgia mcp serve` | Serve the vault over MCP; `--project-root <dir> --authoring` enables native project authoring ([guide](docs/native-mcp-authoring.md)) |
 | `forgia version` | Show version |
 
 > **Guardrail validation:** `forgia validate` loads `.forgia/guardrails/deny.toml`

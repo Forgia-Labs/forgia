@@ -34,6 +34,7 @@ go build -o forgia ./cmd/forgia/
 | [`forgia doctor`](/docs/cli/doctor) | Diagnose missing dependencies |
 | [`forgia exec`](/docs/cli/exec) | Execute a single SDD against an agent runtime |
 | `forgia batch FD-NNN` | Execute all SDDs for an FD in parallel |
+| [`forgia mcp serve`](/docs/cli/mcp) | Serve the vault over MCP, including native project authoring |
 
 ## Claude Code slash commands
 

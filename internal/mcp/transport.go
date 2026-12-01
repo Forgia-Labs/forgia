@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 	"sync"
 )
 
@@ -23,7 +24,19 @@ type StdioTransport struct {
 // Size limit is enforced per-message in readLimited() after decode,
 // not on the stream — wrapping the stream with io.LimitReader would break
 // multi-message JSON-RPC sessions once cumulative bytes exceed the limit.
+//
+// r or w may be nil to declare an explicitly one-way transport (write-only
+// or read-only, e.g. in tests exercising a single direction): a nil reader
+// behaves as an already-exhausted stream (reads return io.EOF immediately)
+// and a nil writer discards writes, instead of the nil io.Reader/io.Writer
+// panicking inside encoding/json on first use.
 func NewStdioTransport(r io.Reader, w io.Writer) *StdioTransport {
+	if r == nil {
+		r = strings.NewReader("")
+	}
+	if w == nil {
+		w = io.Discard
+	}
 	return &StdioTransport{
 		dec: json.NewDecoder(r),
 		enc: json.NewEncoder(w),
@@ -52,11 +65,16 @@ func (t *StdioTransport) WriteResponse(resp jsonrpcResponse) error {
 }
 
 // ReadResponse reads a JSON-RPC response from the input stream.
-// Used by the client side (subprocess.go).
+// Used by the client side (subprocess.go). Bounded by the same size limit as
+// ReadRequest to prevent memory exhaustion from a misbehaving provider.
 func (t *StdioTransport) ReadResponse() (*jsonrpcResponse, error) {
-	var resp jsonrpcResponse
-	if err := t.dec.Decode(&resp); err != nil {
+	raw, err := t.readLimited()
+	if err != nil {
 		return nil, err
+	}
+	var resp jsonrpcResponse
+	if err := json.Unmarshal(raw, &resp); err != nil {
+		return nil, fmt.Errorf("parse response: %w", err)
 	}
 	return &resp, nil
 }
