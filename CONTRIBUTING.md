@@ -16,7 +16,7 @@ mise run go:test
 |------|----------|---------|
 | Go 1.25+ | Yes | `mise install` |
 | mise | Yes | [mise.jdx.dev](https://mise.jdx.dev) |
-| Docker | Optional | For OpenHands runner |
+| Docker | Optional | Only for building the CLI container image |
 
 ## Development Workflow
 
@@ -68,11 +68,10 @@ internal/
   boardsync/          # Vault ↔ Board adapter
   config/             # TOML config loading
   mcp/                # MCP protocol (ToolProvider, subprocess)
-  runner/             # Runner abstraction (Claude, OpenHands)
+  planning/           # Planning harness launcher and context composition
   guardrails/         # Security rules (deny.toml)
   skill/              # Slash command system
   beads/              # Beads (bd) client
-  process/            # Subprocess management
   scm/                # Git/GitHub/GitLab abstraction
 modules/
   claude-commands/    # Claude Code slash commands
@@ -119,7 +118,7 @@ go test ./tests/  # E2E suite only
 
 ### For AI Agents
 
-Agents contributing via Forgia SDD execution must:
+Agents implementing a Forgia SDD handed off to them must:
 
 1. Follow the SDD scope strictly — no out-of-scope changes
 2. Update the Work Log in the SDD file when done

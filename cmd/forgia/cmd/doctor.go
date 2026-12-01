@@ -13,6 +13,7 @@ import (
 
 	"github.com/forgia-labs/forgia/internal/config"
 	"github.com/forgia-labs/forgia/internal/guardrails"
+	"github.com/forgia-labs/forgia/internal/planning"
 	"github.com/forgia-labs/forgia/internal/vault"
 	"github.com/spf13/cobra"
 )
@@ -41,42 +42,7 @@ func runDoctor(cmd *cobra.Command, args []string) error {
 	fmt.Println("=== Forgia Doctor ===")
 	fmt.Println()
 
-	var results []checkResult
-
-	// 1. Vault exists and is valid.
-	results = append(results, checkVault(ctx))
-
-	// 2. Config parseable.
-	results = append(results, checkConfig(ctx))
-
-	// 3. Guardrails parseable.
-	results = append(results, checkGuardrails(ctx))
-
-	// 4. Required tools.
-	results = append(results, checkTool("git", true))
-	results = append(results, checkTool("claude", true))
-
-	// 5. Optional tools.
-	results = append(results, checkTool("docker", false))
-	results = append(results, checkTool("bd", false))
-	results = append(results, checkTool("fswatch", false))
-	results = append(results, checkTool("yq", false))
-
-	// 6. OpenHands checks.
-	results = append(results, checkOpenHandsImage(ctx))
-	results = append(results, checkOpenHandsContainer(ctx))
-
-	// 7. Claude Code slash commands.
-	results = append(results, checkClaudeCommands())
-
-	// 8. Beads circuit breaker.
-	results = append(results, checkBeadsCircuitBreaker())
-
-	// 9. LLM API key presence (never log values).
-	results = append(results, checkAPIKeys())
-
-	// 10. Knowledge layer health.
-	results = append(results, checkKnowledgeLayer(ctx))
+	results := doctorResults(ctx)
 
 	// Print results.
 	var failures int
@@ -105,6 +71,94 @@ func runDoctor(cmd *cobra.Command, args []string) error {
 
 	// Doctor always exits 0 — it reports, doesn't fail.
 	return nil
+}
+
+// doctorResults runs every doctor check, in display order.
+func doctorResults(ctx context.Context) []checkResult {
+	var results []checkResult
+
+	// 1. Vault exists and is valid.
+	results = append(results, checkVault(ctx))
+
+	// 2. Config parseable.
+	results = append(results, checkConfig(ctx))
+
+	// 3. Obsolete runtime keys (informational).
+	results = append(results, checkObsoleteKeys()...)
+
+	// 3b. Planning harness profile (resolution only, never launched).
+	results = append(results, checkPlanning(".forgia")...)
+
+	// 4. Guardrails parseable.
+	results = append(results, checkGuardrails(ctx))
+
+	// 5. Required tools. Forgia no longer launches agents, so only git is required.
+	results = append(results, checkTool("git", true))
+
+	// 6. Optional tools.
+	results = append(results, checkTool("bd", false))
+	results = append(results, checkTool("yq", false))
+
+	// 7. Claude Code slash commands.
+	results = append(results, checkClaudeCommands())
+
+	// 8. Beads circuit breaker.
+	results = append(results, checkBeadsCircuitBreaker())
+
+	// 9. Knowledge layer health. Forgia never needs or reads provider credentials.
+	results = append(results, checkKnowledgeLayer(ctx))
+
+	return results
+}
+
+// checkObsoleteKeys reports obsolete runtime keys found in the project config
+// files. They are ignored, never an error.
+func checkObsoleteKeys() []checkResult {
+	return checkObsoleteKeysIn(".forgia")
+}
+
+func checkObsoleteKeysIn(vaultDir string) []checkResult {
+	var results []checkResult
+	for _, name := range []string{"config.toml", "config.local.toml"} {
+		keys, err := config.ObsoleteKeys(filepath.Join(vaultDir, name))
+		if err != nil || len(keys) == 0 {
+			continue // an unparsable file is reported by the config check
+		}
+		results = append(results, checkResult{
+			name:   "obsolete keys",
+			status: "skip",
+			detail: fmt.Sprintf(".forgia/%s: %s — obsolete, ignored", name, strings.Join(keys, ", ")),
+		})
+	}
+	return results
+}
+
+// checkPlanning reports project-level [planning] tables (ignored by design)
+// and resolves the default planning profile of the user config to its
+// executable. It validates and resolves only; it never launches anything.
+func checkPlanning(vaultDir string) []checkResult {
+	var results []checkResult
+	for _, name := range config.ProjectPlanningFiles(vaultDir) {
+		results = append(results, checkResult{
+			name:   "planning config",
+			status: "skip",
+			detail: fmt.Sprintf(".forgia/%s: [planning] is ignored — configure planning only in the user config", name),
+		})
+	}
+	cfg, path, err := config.LoadUserPlanning()
+	if err != nil {
+		return append(results, checkResult{"planning profile", "fail", err.Error()})
+	}
+	if cfg.DefaultProfile == "" {
+		return append(results, checkResult{"planning profile", "skip",
+			fmt.Sprintf("no default_profile in %s (pass --profile to forgia skill)", path)})
+	}
+	p, _, err := planning.Resolve(cfg, path, planning.Selection{})
+	if err != nil {
+		return append(results, checkResult{"planning profile", "fail", err.Error()})
+	}
+	return append(results, checkResult{"planning profile", "pass",
+		fmt.Sprintf("%s: %s (adapter %s)", p.Name, p.Command, p.Adapter)})
 }
 
 func checkVault(ctx context.Context) checkResult {
@@ -148,36 +202,6 @@ func checkTool(name string, required bool) checkResult {
 		return checkResult{name, "skip", "not found (optional)"}
 	}
 	return checkResult{name, "pass", ""}
-}
-
-// checkOpenHandsImage verifies the OpenHands Docker image is pulled locally.
-func checkOpenHandsImage(ctx context.Context) checkResult {
-	if _, err := exec.LookPath("docker"); err != nil {
-		return checkResult{"openhands image", "skip", "docker not available"}
-	}
-
-	cmd := exec.CommandContext(ctx, "docker", "image", "inspect", "ghcr.io/openhands/openhands:latest")
-	if err := cmd.Run(); err != nil {
-		return checkResult{"openhands image", "fail", "not pulled (run: mise run openhands:install)"}
-	}
-	return checkResult{"openhands image", "pass", ""}
-}
-
-// checkOpenHandsContainer verifies an OpenHands container is running.
-func checkOpenHandsContainer(ctx context.Context) checkResult {
-	if _, err := exec.LookPath("docker"); err != nil {
-		return checkResult{"openhands container", "skip", "docker not available"}
-	}
-
-	cmd := exec.CommandContext(ctx, "docker", "ps", "--filter", "name=openhands", "--format", "{{.Image}}")
-	output, err := cmd.Output()
-	if err != nil {
-		return checkResult{"openhands container", "skip", "docker ps failed"}
-	}
-	if strings.TrimSpace(string(output)) == "" {
-		return checkResult{"openhands container", "skip", "stopped"}
-	}
-	return checkResult{"openhands container", "pass", "running"}
 }
 
 // checkClaudeCommands verifies Claude Code slash commands are installed.
@@ -256,14 +280,6 @@ func checkBeadsCircuitBreaker() checkResult {
 		return checkResult{"beads circuit-breaker", "skip", "no circuit breaker files"}
 	}
 	return checkResult{"beads circuit-breaker", "pass", "closed"}
-}
-
-// checkAPIKeys verifies at least one LLM API key is set. Never logs or prints values.
-func checkAPIKeys() checkResult {
-	if len(os.Getenv("ANTHROPIC_API_KEY")) > 0 || len(os.Getenv("OPENAI_API_KEY")) > 0 {
-		return checkResult{"llm api key", "pass", ""}
-	}
-	return checkResult{"llm api key", "fail", "missing (set ANTHROPIC_API_KEY or OPENAI_API_KEY)"}
 }
 
 // checkKnowledgeLayer verifies codebase-memory-mcp is installed and reports stats.

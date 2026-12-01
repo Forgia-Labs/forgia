@@ -4,32 +4,32 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
 
+func writeFile(t *testing.T, dir, name, content string) string {
+	t.Helper()
+	p := filepath.Join(dir, name)
+	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
 func TestLoadConfig_Defaults(t *testing.T) {
-	// Non-existent dir → defaults.
 	cfg, err := LoadConfig(context.Background(), "/nonexistent")
 	if err != nil {
 		t.Fatalf("LoadConfig: %v", err)
 	}
-	if cfg.Runner.Default != "claude" {
-		t.Errorf("Runner.Default = %q, want 'claude'", cfg.Runner.Default)
-	}
-	if cfg.Runner.Claude.MaxTurns != 200 {
-		t.Errorf("Claude.MaxTurns = %d, want 200", cfg.Runner.Claude.MaxTurns)
+	if !reflect.DeepEqual(cfg, &Config{}) {
+		t.Errorf("defaults must be the zero config (no runtime fields), got %+v", cfg)
 	}
 }
 
 func TestLoadConfig_TeamConfig(t *testing.T) {
 	dir := t.TempDir()
-	tomlContent := `
-[runner]
-default = "openhands"
-
-[runner.claude]
-max_turns = 500
-
+	writeFile(t, dir, "config.toml", `
 [board]
 provider = "github"
 
@@ -39,22 +39,14 @@ project_number = 5
 
 [beads]
 enabled = true
-auto_create_tasks = true
-`
-	if err := os.WriteFile(filepath.Join(dir, "config.toml"), []byte(tomlContent), 0o644); err != nil {
-		t.Fatal(err)
-	}
+
+[knowledge]
+provider = "codebase-memory-mcp"
+`)
 
 	cfg, err := LoadConfig(context.Background(), dir)
 	if err != nil {
 		t.Fatalf("LoadConfig: %v", err)
-	}
-
-	if cfg.Runner.Default != "openhands" {
-		t.Errorf("Runner.Default = %q, want 'openhands'", cfg.Runner.Default)
-	}
-	if cfg.Runner.Claude.MaxTurns != 500 {
-		t.Errorf("Claude.MaxTurns = %d, want 500", cfg.Runner.Claude.MaxTurns)
 	}
 	if cfg.Board.Provider != "github" {
 		t.Errorf("Board.Provider = %q, want 'github'", cfg.Board.Provider)
@@ -68,55 +60,92 @@ auto_create_tasks = true
 	if !cfg.Beads.Enabled {
 		t.Error("Beads.Enabled should be true")
 	}
+	if cfg.Knowledge.Provider != "codebase-memory-mcp" {
+		t.Errorf("Knowledge.Provider = %q", cfg.Knowledge.Provider)
+	}
 }
 
 func TestLoadConfig_LocalOverride(t *testing.T) {
 	dir := t.TempDir()
-
-	// Team config.
-	team := `
-[runner]
-default = "claude"
-
-[runner.claude]
-max_turns = 200
-`
-	if err := os.WriteFile(filepath.Join(dir, "config.toml"), []byte(team), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	// Local override.
-	local := `
-[runner.claude]
-max_turns = 50
-`
-	if err := os.WriteFile(filepath.Join(dir, "config.local.toml"), []byte(local), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	writeFile(t, dir, "config.toml", "[board]\nprovider = \"github\"\n[beads]\nenabled = true\n")
+	writeFile(t, dir, "config.local.toml", "[board]\nprovider = \"local\"\n")
 
 	cfg, err := LoadConfig(context.Background(), dir)
 	if err != nil {
 		t.Fatalf("LoadConfig: %v", err)
 	}
-
-	// Local override wins.
-	if cfg.Runner.Claude.MaxTurns != 50 {
-		t.Errorf("Claude.MaxTurns = %d, want 50 (local override)", cfg.Runner.Claude.MaxTurns)
+	if cfg.Board.Provider != "local" {
+		t.Errorf("Board.Provider = %q, want 'local' (local override)", cfg.Board.Provider)
 	}
-	// Team value preserved for non-overridden fields.
-	if cfg.Runner.Default != "claude" {
-		t.Errorf("Runner.Default = %q, want 'claude' (from team config)", cfg.Runner.Default)
+	if !cfg.Beads.Enabled {
+		t.Error("team value Beads.Enabled should be preserved")
+	}
+}
+
+func TestLoadConfig_OldRuntimeTablesStillLoad(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, dir, "config.toml", `
+[runner]
+default = "openhands"
+[runner.claude]
+max_turns = 500
+[docker]
+host = "unix:///var/run/docker.sock"
+[watcher]
+enabled = true
+[beads]
+enabled = true
+auto_create_tasks = true
+[board]
+provider = "github"
+`)
+	cfg, err := LoadConfig(context.Background(), dir)
+	if err != nil {
+		t.Fatalf("old config must still load: %v", err)
+	}
+	if cfg.Board.Provider != "github" || !cfg.Beads.Enabled {
+		t.Errorf("retained fields not loaded: %+v", cfg)
 	}
 }
 
 func TestLoadConfig_InvalidTOML(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "config.toml"), []byte("not valid [[[toml"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	_, err := LoadConfig(context.Background(), dir)
-	if err == nil {
+	writeFile(t, dir, "config.toml", "not valid [[[toml")
+	if _, err := LoadConfig(context.Background(), dir); err == nil {
 		t.Fatal("expected error for invalid TOML")
+	}
+}
+
+func TestObsoleteKeys(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+		want    []string
+		wantErr bool
+	}{
+		{"clean", "[board]\nprovider = \"local\"\n[beads]\nenabled = true\n", nil, false},
+		{"all", "[runner]\ndefault=\"claude\"\n[runner.claude]\nmax_turns=1\n[docker]\nhost=\"x\"\n[watcher]\nenabled=true\n[beads]\nenabled=true\nauto_close_tasks=true\nauto_create_tasks=true\ndependency_aware_batch=true\n",
+			[]string{"beads.auto_close_tasks", "beads.auto_create_tasks", "beads.dependency_aware_batch", "docker", "runner", "watcher"}, false},
+		{"beads only", "[beads]\nauto_create_tasks = true\n", []string{"beads.auto_create_tasks"}, false},
+		{"invalid", "[[[", nil, true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			p := writeFile(t, t.TempDir(), "config.toml", tc.content)
+			got, err := ObsoleteKeys(p)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("err = %v, wantErr %v", err, tc.wantErr)
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("got %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestObsoleteKeys_MissingFile(t *testing.T) {
+	got, err := ObsoleteKeys(filepath.Join(t.TempDir(), "nope.toml"))
+	if err != nil || got != nil {
+		t.Errorf("missing file: got %v, %v; want nil, nil", got, err)
 	}
 }

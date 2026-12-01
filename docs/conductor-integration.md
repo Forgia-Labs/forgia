@@ -1,3 +1,5 @@
+> **Historical:** describes the execution runtime removed in v0.8.0 (FD-010). Kept for reference; it does not describe the current product.
+
 # Forgia inside Conductor — Roadmap
 
 > How to make Forgia (FD/SDD spec-driven workflow) usable inside Conductor

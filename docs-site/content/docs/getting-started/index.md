@@ -13,11 +13,11 @@ Forgia has three components: a Go CLI binary, a vault (`.forgia/`) in each proje
 
 - [mise](https://mise.jdx.dev/) — task runner and tool manager
 - [Claude Code](https://claude.ai/claude-code) — for slash commands (`/fd-new`, `/fd-review`, etc.)
-- [Docker](https://docs.docker.com/get-docker/) — optional, only for OpenHands autonomous agents
 - [GitHub CLI](https://cli.github.com/) — optional, only to create FDs from GitHub issues
 
 ## Next steps
 
+- [Migrating from 0.7](/docs/getting-started/migration) — removed commands and the new planning profile setup
 - [Installation](/docs/getting-started/installation) — build the binary and install slash commands
 - [Feature Lifecycle](/docs/getting-started/lifecycle) — how a feature moves through Forgia and which spells connect each phase
 - [Your first feature](/docs/getting-started/first-feature) — full end-to-end walkthrough

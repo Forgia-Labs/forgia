@@ -3,8 +3,7 @@
 ## Prerequisites
 
 - [mise](https://mise.jdx.dev/) — task runner and tool manager
-- [Docker](https://docs.docker.com/get-docker/) — for OpenHands agent runtime
-- [Claude Code](https://claude.ai/claude-code) — for slash commands (optional but recommended)
+- [Claude Code](https://claude.ai/claude-code) — for slash commands and as an optional planning harness (optional but recommended)
 
 ## Install Forgia
 
@@ -18,10 +17,10 @@ mise run go:build
 
 # Install Claude Code slash commands
 mise run claude:install
-
-# Pull OpenHands (optional, only if you want autonomous agents)
-mise run openhands:install
 ```
+
+Forgia does not execute SDDs. You implement them in your own external execution
+environment (an agent client, a coordinator, CI or by hand).
 
 ## Initialize a Project
 
@@ -38,7 +37,7 @@ forgia init
 This creates `.forgia/` in your project with:
 - `constitution.md` — edit with your project rules
 - `fd/` — Feature Designs
-- `sdd/` — Execution Specs
+- `sdd/` — SDDs (agent-ready specs)
 - `ops/` — Task tracking
 - `dev-guide/` — Conventions
 
@@ -92,6 +91,13 @@ export GITLAB_TOKEN=glpat-xxxxxxxxxxxxxxxxxxxx  # read_api scope
 
 In all cases, this creates `.forgia/fd/FD-NNN-kebab-title.md` with the issue title, labels, assignee, and description pre-filled.
 
+From the shell you can run the same method with a planning profile configured in your
+user config (see the [migration guide](../docs-site/content/docs/getting-started/migration.md)):
+
+```bash
+forgia skill fd-new --profile architect -- "Add user authentication"
+```
+
 ### 2. Fill in the FD
 
 Edit the FD to describe:
@@ -117,21 +123,20 @@ The review checks problem clarity, architecture diagram, interfaces, and constit
 
 This creates N SDDs in `.forgia/sdd/FD-001/`, one per component.
 
-### 5. Execute
+### 5. Validate and hand off
+
+Forgia validates SDDs and records who owns them; it does not execute them.
 
 ```bash
-# Option A: OpenHands (autonomous)
-mise run sdd .forgia/sdd/FD-001/SDD-001.md
+forgia validate .forgia/sdd/FD-001/SDD-001.md
 
-# Option B: All SDDs in parallel
-mise run sdd:batch FD-001
-
-# Option C: Claude Code (interactive)
-/sdd-assign SDD-001 claude-code
-
-# Option D: Manual
-# Read the SDD and implement yourself
+# Record the assignment (inside an agent client)
+/sdd-assign SDD-001
 ```
+
+Give the validated SDD to your external execution environment: an agent client, a
+coordinator, a CI job, or a developer who reads it as a spec. The executor fills the
+SDD Work Log.
 
 ### 6. Verify
 
@@ -155,7 +160,7 @@ Archives the FD, updates changelog, aggregates retrospectives.
 forgia doctor
 ```
 
-Checks: vault structure, Docker, OpenHands, mise, Claude commands, LLM API key.
+Checks: vault structure, config, planning profile, guardrails, git, optional tools, Claude commands.
 
 ## Using with Obsidian
 

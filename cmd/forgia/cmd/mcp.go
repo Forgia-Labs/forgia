@@ -74,8 +74,9 @@ func runMCPServeReported(cmd *cobra.Command, args []string) error {
 	err := runMCPServe(cmd, args)
 	if err != nil {
 		fmt.Fprintf(cmd.ErrOrStderr(), "forgia: %v\n", err)
+		return &ExitError{Code: 1, Err: err, Reported: true}
 	}
-	return err
+	return nil
 }
 
 func runMCPServe(cmd *cobra.Command, args []string) error {

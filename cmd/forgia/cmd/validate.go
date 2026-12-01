@@ -14,7 +14,7 @@ import (
 
 var validateCmd = &cobra.Command{
 	Use:   "validate <sdd-file | FD-NNN>",
-	Short: "Validate an SDD before execution",
+	Short: "Validate an SDD contract",
 	Long:  "Checks frontmatter, required sections, guardrails, and boundaries.",
 	Args:  cobra.ExactArgs(1),
 	RunE:  runValidate,

@@ -7,7 +7,7 @@ navigation:
 
 # Feature Lifecycle
 
-Every feature in Forgia follows a fixed pipeline. Humans own the design phase; agents own the execution phase. The slash commands (`/fd-*`, `/sdd-*`) are the gates that move work from one phase to the next.
+Every feature in Forgia follows a fixed pipeline. Humans own the design phase; an external execution environment owns the implementation phase. Forgia plans, validates and hands off. The slash commands (`/fd-*`, `/sdd-*`) are the gates that move work from one phase to the next.
 
 ## Pipeline Overview
 
@@ -47,8 +47,8 @@ Every feature in Forgia follows a fixed pipeline. Humans own the design phase; a
                            /sdd-assign
                                  │
                                  ▼
-                         agent executes
-                         fills Work Log
+                       external handoff: executor
+                       implements, fills Work Log
                                  │
                            /fd-verify
                          │           │
@@ -156,7 +156,7 @@ Any fail → status stays: planned  (fix and re-run)
 
 ## Phase 2 — Spec (Bridge)
 
-### `/fd-sdd` — Generate Execution Specs
+### `/fd-sdd` — Generate SDDs
 
 Translates the approved FD into one SDD per component.
 
@@ -172,46 +172,40 @@ FD-001 (approved)
     └──► .forgia/sdd/FD-001/SDD-003-login-ui.md
 ```
 
-Each SDD is a self-contained agent contract: scope, interfaces, constraints, best practices, test requirements, and acceptance criteria. An agent reading only the SDD has everything it needs to implement its component.
+Each SDD is a self-contained implementation contract: scope, interfaces, constraints, best practices, test requirements, and acceptance criteria. An agent reading only the SDD has everything it needs to implement its component.
 
 ---
 
-## Phase 3 — Execution (Agent)
+## Phase 3 — Implementation (external executor)
 
-### `/sdd-assign` — Run an Agent
+### `/sdd-assign` — Record the handoff
 
-Assigns one SDD to an agent for implementation.
+Records who implements one SDD. Forgia does not run the executor.
 
 ```bash
-# Interactive (Claude Code in this session)
-/sdd-assign SDD-001 claude
-
-# Autonomous (OpenHands in Docker)
-mise run sdd .forgia/sdd/FD-001/SDD-001.md
-
-# Batch all SDDs for an FD in parallel
-forgia batch FD-001
+forgia validate .forgia/sdd/FD-001/SDD-001.md
+/sdd-assign SDD-001
 ```
 
-The agent flow per SDD:
+The executor flow per SDD, in your own environment:
 
 ```
-Human: /sdd-assign SDD-001
+Human or coordinator: /sdd-assign SDD-001
   │
   ▼
-Agent reads: scope, interfaces, constraints, acceptance criteria
+Executor reads: scope, interfaces, constraints, acceptance criteria
   │
   ▼
-Agent implements code
+Executor implements code
   │
   ▼
-Agent fills Work Log: decisions made, output produced, issues found
+Executor fills Work Log: decisions made, output produced, issues found
   │
   ▼
 SDD status → done
 ```
 
-The Work Log is mandatory. It records what the agent decided, what it produced, and any issues encountered.
+The Work Log is mandatory. It records what the executor decided, what it produced, and any issues encountered.
 
 ---
 
@@ -230,7 +224,7 @@ Checks:
 - All Work Logs are filled
 - Acceptance criteria from the FD pass
 
-Failures send the relevant SDD back to `/sdd-assign`.
+Failures send the relevant SDD back to its executor.
 
 ---
 
@@ -272,7 +266,7 @@ FD status:    (all SDDs done) ──► verified ──► closed
 | `/fd-threat-model` | Design | Claude | advisory | STRIDE security analysis, writes threat model file |
 | `/fd-review` | Design | Claude | **gate** | Enforce design quality, blocks on failure |
 | `/fd-sdd` | Spec | Claude | — | Generate SDDs from approved FD |
-| `/sdd-assign` | Execution | Human/Auto | — | Assign SDD to agent |
+| `/sdd-assign` | Handoff | Human | — | Record who implements the SDD |
 | `/fd-verify` | Close | Claude | **gate** | Check all SDDs done and criteria met |
 | `/fd-close` | Close | Human | — | Archive and consolidate |
 | `/fd-status` | Any | Human | — | Dashboard of all FDs and SDDs |

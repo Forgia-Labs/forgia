@@ -1,6 +1,3 @@
-# OpenHands local config (contains API keys)
-modules/openhands/config.toml
-
 # OS
 .DS_Store
 

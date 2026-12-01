@@ -26,20 +26,20 @@ messages below are examples, not a required output locale.
    - Argument matches `gl#[0-9]+` → GitLab; use `--gitlab-host` (default `gitlab.com`) and `--repo`
    - Argument matches `#[0-9]+` or bare `[0-9]+` → GitHub (default)
    - Anything else → free-text
-   - Reject malformed references with: `"Riferimento issue non riconosciuto: <argument>. Usa un URL GitHub/GitLab, #N, gl#N, o una descrizione testuale."`
+   - Reject malformed references with: `"Unrecognized issue reference: <argument>. Use a GitHub/GitLab URL, #N, gl#N, or a text description."`
 
 2. **Pre-flight checks**:
-   - Verify `.forgia/fd/` exists. If not, tell the user: "Vault non inizializzato. Esegui `/project-init` prima."
-   - If the argument is a **GitHub issue reference**, verify `gh` CLI is installed by running `command -v gh`. If not found, tell the user: "gh CLI non trovato. Installa GitHub CLI: https://cli.github.com/"
+   - Verify `.forgia/fd/` exists. If not, tell the user: "Vault not initialized. Run `/project-init` first."
+   - If the argument is a **GitHub issue reference**, verify `gh` CLI is installed by running `command -v gh`. If not found, tell the user: "gh CLI not found. Install GitHub CLI: https://cli.github.com/"
    - If the argument is a **GitLab issue reference**, verify that at least one of the following is available:
      - `GITLAB_TOKEN` environment variable is set (non-empty)
      - `glab` CLI is installed (`command -v glab`)
-       If neither is available, tell the user: "GitLab source richiede GITLAB_TOKEN o glab CLI. Installa glab: https://gitlab.com/gitlab-org/cli oppure esporta GITLAB_TOKEN." — then stop execution and create no FD file.
+       If neither is available, tell the user: "A GitLab source requires GITLAB_TOKEN or the glab CLI. Install glab: https://gitlab.com/gitlab-org/cli or export GITLAB_TOKEN." — then stop execution and create no FD file.
 
 ### Step 2.5: Check MCP Availability
 
-1. Attempt to call `forgia_fd_list` (or `tools/list`) with a 3-second timeout
-2. If successful: note "MCP vault tools available — using forgia_fd_create for hash-based ID" and set `MCP_AVAILABLE=true`
+1. Attempt to call `forgia_vault_fd_list` (or `tools/list`) with a 3-second timeout
+2. If successful: note "MCP vault tools available — using forgia_vault_fd_create" and set `MCP_AVAILABLE=true`
 3. If failed/timeout: note "MCP vault tools not available — using direct file creation with sequential ID" and set `MCP_AVAILABLE=false`
 4. Cache this result — do not re-check MCP on subsequent steps
 
@@ -96,7 +96,7 @@ messages below are examples, not a required output locale.
    glab api "projects/{owner%2Frepo}/issues/{number}/notes?per_page=20"
    ```
 
-   **API error handling:** If either API call fails, tell the user the HTTP status code and the error — for example: `"Errore GitLab API: HTTP 401 — token non valido o scaduto."` / `"Errore GitLab API: HTTP 404 — issue non trovata o repository non accessibile."` — then stop execution and create no FD file. Never silently continue after an API error.
+   **API error handling:** If either API call fails, tell the user the HTTP status code and the error — for example: `"GitLab API error: HTTP 401 — invalid or expired token."` / `"GitLab API error: HTTP 404 — issue not found or repository not accessible."` — then stop execution and create no FD file. Never silently continue after an API error.
 
    Extract from the issue response:
 
@@ -131,7 +131,7 @@ messages below are examples, not a required output locale.
 
 6. **Determine the FD ID**:
 
-   **If MCP_AVAILABLE**: skip manual ID generation — the `forgia_fd_create` tool will generate a hash-based ID automatically via `vault.NewFDID(title, author)` (e.g., `FD-a3f2`).
+   **If MCP_AVAILABLE**: prefer to pass an explicit `id` to `forgia_vault_fd_create` so an uncertain create can be reconciled with `forgia_vault_fd_get`. In ordinary mode the tool generates a hash-based ID (e.g., `FD-a3f2`) when `id` is omitted; in authoring mode (`--authoring`) an `id` should always be supplied (`FD-<alnum>`, taken from the highest existing number plus one when sequential IDs are used).
 
    **If MCP_AVAILABLE=false** (fallback):
    - List existing FD files in `.forgia/fd/` (excluding `_templates/`)
@@ -143,15 +143,15 @@ messages below are examples, not a required output locale.
    ### Frontmatter
    - `id`: the new FD ID
    - `title`: cleaned title (from issue or description)
-   - `status`: "planned"
+   - `status`: "planned" (always; never an approval status)
    - `priority`: if from issue — "high" if labels contain "bug", else "medium"; if from description — "medium"
    - `effort`: "medium" (default)
    - `impact`: "medium" (default)
    - `author`: detect automatically — try `git config user.name`, fallback to `gh api user --jq '.login'`, fallback to empty
    - `assignee`: from issue assignee if available, or empty
    - `created`: today's date
-   - `reviewed`: false
-   - `reviewer`: ""
+   - `reviewed`: false (always)
+   - `reviewer`: "" (always empty — only an independent reviewer sets it)
    - `tags`: from issue labels if available, else `[]`
    - `upstream_issue`: if from an issue source, use format `"owner/repo#number"`:
      - GitHub: `"owner/repo#42"`
@@ -201,31 +201,31 @@ messages below are examples, not a required output locale.
 
    ### 7b. Write the FD file
 
-   **If MCP_AVAILABLE**: call `forgia_fd_create` with these parameters:
+   **If MCP_AVAILABLE**: call `forgia_vault_fd_create` with these parameters:
    - `title`: the cleaned title
    - `author`: the detected author
-   - `status`: "planned"
    - `priority`: determined priority value
    - `tags`: from issue labels or `[]`
    - `upstream_issue`: the upstream reference (if from issue source)
    - `body`: the complete markdown body (all sections from Problem through Notes, assembled as a single string)
 
-   The tool returns `{"id": "FD-xxxx", "path": ".forgia/fd/FD-xxxx-kebab-title.md"}`. Use the returned `id` and `path` for subsequent steps.
+   Do not pass `status`, `reviewed` or `reviewer`: the tool creates the FD as `planned` and unreviewed. The result contains `id`, `path`, `frontmatter`, `body` and `revision`. Use the returned `id` and `path` for subsequent steps.
 
-   **Error handling**: if `forgia_fd_create` fails, fall back to the direct Write path below — do not fail the command.
+   **Error handling**: if `forgia_vault_fd_create` fails because the tool is unavailable, fall back to the direct Write path below. If it fails with `conflict` (the ID already exists) or `policy_denied`, report the error and stop instead of writing around it.
 
    **If MCP_AVAILABLE=false** (or MCP fallback after error): write the file directly using the Write tool at `.forgia/fd/FD-NNN-kebab-title.md` using the sequential ID determined in step 6.
 
 8. **Verify the FD was NOT overwritten**: confirm no existing file was modified — only a new file was created.
 
 9. **Show the user** the created file path and suggest next steps:
-   - "FD creato: `.forgia/fd/<FD-ID>-kebab-title.md`"
-   - "Prossimo passo: `/fd-review <FD-ID>`"
-   - If MCP was used, note: "ID generato con hash: `<FD-ID>`"
+   - "FD created: `.forgia/fd/<FD-ID>-kebab-title.md`"
+   - "Next step: `/fd-review <FD-ID>` (the reviewer must be independent of the author)"
+   - If MCP was used, note: "ID generated with hash: `<FD-ID>`"
 
 ## Important
 
 - Never modify existing FD files when creating a new one
+- **Never set review or approval fields.** A new FD is always `status: planned`, `reviewed: false`, empty `reviewer`. Approval comes only from an independent `/fd-review`
 - Use `.forgia/fd/` as the vault path (project-local)
 - Follow the template exactly — do not skip sections. `/fd-review` will reject the FD if sections are missing
 - The Problem section must be a clean rewrite, NOT a raw dump of the issue body

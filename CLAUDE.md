@@ -18,7 +18,7 @@ FD (Feature Design)  →  SDD (Spec-Driven Development)  →  Code
 
 - **CLI**: `cmd/forgia/` (Go, Cobra)
 - **Task runner**: mise (install, run, status, doctor)
-- **Agent runtime**: OpenHands (Docker, headless mode)
+- **Agent runtime**: none in Forgia; SDDs are handed off to an external execution environment
 - **Vault**: Obsidian (dataview, kanban, templater)
 - **AI commands**: Claude Code slash commands (`/fd-*`, `/sdd-*`, `/project-init`)
 
@@ -27,7 +27,7 @@ FD (Feature Design)  →  SDD (Spec-Driven Development)  →  Code
 1. FD is a design document — humans decide
 2. SDD is an agent-ready prompt — agents execute
 3. 1 FD produces N SDD (one per component/crate/service)
-4. Each SDD runs in isolation (worktree or container)
+4. Each SDD is implemented in isolation by the external execution environment (worktree or container)
 5. Work Log in SDD is mandatory — tracks decisions, output, retrospective
 6. Constitution is the immutable ruleset applied to every change
 

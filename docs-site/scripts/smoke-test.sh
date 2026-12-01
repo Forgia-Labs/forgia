@@ -13,6 +13,9 @@ PAGES=(
   "docs/fd/index.html"
   "docs/sdd/index.html"
   "docs/cli/index.html"
+  "docs/cli/skill/index.html"
+  "docs/sdd/handoff/index.html"
+  "docs/getting-started/migration/index.html"
   "docs/constitution/index.html"
 )
 

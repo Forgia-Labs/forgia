@@ -104,6 +104,6 @@ git tag v1.2.0
 git push origin v1.2.0
 ```
 
-The GitHub Actions workflow (`.github/workflows/docs.yml`) runs `pnpm generate`, uploads `.output/public/`, and deploys to GitHub Pages via OIDC — no PAT required.
+The GitHub Actions workflow (`.github/workflows/ci.yml`, jobs `site` and `pages`) runs `pnpm generate` and the smoke test on every PR, main push and tag; on a release tag it uploads `.output/public/` and, after the release job succeeds, deploys to GitHub Pages via OIDC — no PAT required.
 
 Pushing to `main` or opening a PR does **not** trigger a deploy.

@@ -27,14 +27,6 @@ mise run claude:install
 
 This copies the `/fd-new`, `/fd-review`, `/fd-sdd`, `/fd-verify`, `/fd-close`, and other commands into your Claude Code configuration.
 
-## Install OpenHands (optional)
-
-OpenHands runs SDDs autonomously in a Docker container. Skip this if you plan to use Claude Code interactively.
-
-```bash
-mise run openhands:install
-```
-
 ## Initialize a project
 
 Run this inside any project directory:
@@ -53,7 +45,7 @@ This creates `.forgia/` with:
 |------|---------|
 | `constitution.md` | Immutable project rules — edit to match your standards |
 | `fd/` | Feature Designs |
-| `sdd/` | Execution specs |
+| `sdd/` | SDDs (agent-ready specs) |
 | `dev-guide/` | Coding, commit, and review conventions |
 | `guardrails/deny.toml` | Files and commands agents are never allowed to touch |
 
@@ -63,4 +55,4 @@ This creates `.forgia/` with:
 forgia doctor
 ```
 
-Checks: vault structure, Docker, OpenHands, mise, Claude commands, LLM API key.
+Checks: vault structure, config, planning profile, guardrails, git, optional tools, Claude commands.

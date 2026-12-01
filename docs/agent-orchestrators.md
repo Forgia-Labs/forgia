@@ -1,3 +1,5 @@
+> **Historical:** describes the execution runtime removed in v0.8.0 (FD-010). Kept for reference; it does not describe the current product.
+
 # Agent Orchestrators — Reference Landscape
 
 > Reference catalog for tools and frameworks that orchestrate coding agents

@@ -51,22 +51,16 @@ On pass: status changes to `approved`.
 
 Creates `N` files in `.forgia/sdd/FD-001/`, one per component. Each SDD is a self-contained execution contract: scope, interfaces, constraints, best practices, test requirements, acceptance criteria.
 
-## 4. Execute
+## 4. Validate and hand off
 
-Assign each SDD to an agent:
+Forgia does not execute SDDs. Validate each SDD, then give it to your external execution environment:
 
 ```bash
-# Interactive (Claude Code)
-/sdd-assign SDD-001 claude
-
-# Autonomous (OpenHands in Docker)
-mise run sdd .forgia/sdd/FD-001/SDD-001.md
-
-# Parallel batch
-forgia batch FD-001
+forgia validate .forgia/sdd/FD-001/SDD-001.md
+/sdd-assign SDD-001
 ```
 
-The agent reads the SDD, implements the code, and fills in the Work Log.
+The executor reads the SDD, implements the code, and fills in the Work Log. See [Handing off an SDD](/docs/sdd/handoff).
 
 ## 5. Verify
 

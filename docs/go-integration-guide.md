@@ -1,3 +1,5 @@
+> **Historical:** describes the execution runtime removed in v0.8.0 (FD-010). Kept for reference; it does not describe the current product.
+
 # Go Integration Guide
 
 > Design decisions and patterns for the Forgia Go binary. Read this before writing any implementation code.

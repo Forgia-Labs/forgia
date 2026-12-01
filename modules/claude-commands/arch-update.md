@@ -6,27 +6,29 @@ Given FD identifier: $ARGUMENTS
 
 1. **Parse the FD identifier**:
    - Extract the FD number from `$ARGUMENTS` (e.g., `FD-010`)
-   - If no argument is provided, refuse: "Specificare un identificativo FD (es. `/arch-update FD-010`)."
+   - If no argument is provided, refuse: "Specify an FD identifier (for example `/arch-update FD-010`)."
 
 2. **Pre-flight checks**:
 
-   a. Verify `.forgia/architecture/` exists AND contains at least one `.yaml` file. If not, refuse and tell the user:
-      "Nessuna architettura trovata. Esegui `/arch-init` per creare l'architettura di progetto."
+   a. Verify that authored architecture exists: `forgia_vault_architecture_get` must report at least one slot with `state: "authored"` (without the vault tools: `.forgia/architecture/` contains at least one `.yaml` file that is not the untouched scaffold template). If not, refuse and tell the user:
+      "No authored architecture found. Run `/arch-init` to create the project architecture."
       — then stop. Do NOT continue.
 
    b. Read the FD file from `.forgia/fd/FD-NNN*.md` (match the FD number from the argument).
-      If the file does not exist, refuse: "FD non trovato: FD-NNN."
+      If the file does not exist, refuse: "FD not found: FD-NNN."
 
    c. Read the FD frontmatter and check the `status` field.
       If the status is NOT "closed", refuse:
-      "FD-NNN non e' chiuso. Esegui `/fd-close FD-NNN` prima."
+      "FD-NNN is not closed. Run `/fd-close FD-NNN` first."
       — then stop. Do NOT continue.
 
 3. **Check MCP Availability** (Step 0.5):
 
+   The knowledge step is optional and is used only if the knowledge-graph tools (for example `forgia_arch_coherence`) are available; the native authoring tools do not provide them.
+
    a. Attempt to call `forgia_arch_coherence` (or `tools/list`) with a 3-second timeout.
    b. If successful: note "Knowledge graph available — using MCP composite skills for enhanced architecture analysis" and set `MCP_AVAILABLE=true`.
-   c. If failed/timeout: note "Knowledge graph not available — using Work Log reading" and set `MCP_AVAILABLE=false`.
+   c. If failed/timeout: note "Knowledge graph not available — using Work Log reading only (no code analysis)" and set `MCP_AVAILABLE=false`.
    d. Cache this result — do not re-check MCP on subsequent steps.
 
    > MCP communication is local-only (stdio, same user) — no network exposure.
@@ -39,11 +41,11 @@ Given FD identifier: $ARGUMENTS
       - The **Retrospective / Retrospettiva** section (what worked, what didn't, suggestions)
       - The **Output** section (files created/modified)
    c. If ALL SDD Work Logs still contain only template placeholders (e.g., `<!-- decision 1: what and why -->` or `<!-- timestamp -->`), warn:
-      "Nessun dato trovato nei Work Log — nulla da aggiornare."
+      "No data found in the Work Logs — nothing to update."
       — then stop. Do NOT continue.
    d. Collect all filled Work Log entries into a structured list for analysis.
 
-5. **Read current architecture and context files**:
+5. **Read current architecture and context files** with `forgia_vault_architecture_get` and `forgia_vault_context_get` (keep the returned revisions), or directly from `.forgia/` when the vault tools are not available:
 
    - Read all `.forgia/architecture/*.yaml` files:
      - `system-context.yaml`
@@ -84,15 +86,15 @@ Given FD identifier: $ARGUMENTS
 
    If more than 3 files will be modified, present the planned changes to the user BEFORE applying them:
    ```
-   === Modifiche pianificate da FD-NNN ===
+   === Planned changes from FD-NNN ===
 
    File: .forgia/architecture/containers.yaml
-     + Aggiunta container: <name> (da SDD-XXX: "<excerpt>")
+     + Added container: <name> (from SDD-XXX: "<excerpt>")
 
    File: .forgia/contexts/<name>.yaml
-     ~ Aggiornata interfaccia con <other>: protocol http → grpc (da SDD-YYY: "<excerpt>")
+     ~ Updated interface with <other>: protocol http → grpc (from SDD-YYY: "<excerpt>")
 
-   Procedere con le modifiche? (Y/n)
+   Apply these changes? (Y/n)
    ```
    Wait for user confirmation before proceeding.
 
@@ -100,7 +102,7 @@ Given FD identifier: $ARGUMENTS
 
 8. **Apply updates**:
 
-   For each change identified in step 5, modify the target YAML file:
+   For each change identified in step 6, modify the target YAML file. Write with `forgia_vault_architecture_write` (`path` relative to `.forgia`, e.g. `architecture/containers.yaml`) or `forgia_vault_context_write` (`name`), using `mode: "update"` and the `expected_revision` you read in step 5; the content is the complete updated YAML document. A `conflict` error means the file changed since you read it: read it again and recompute the change, never retry blindly. Without the vault tools, edit the files directly under the same rules. Read each slot back after writing and compare `content` and `revision`.
 
    - **YAML modification rules**:
      - Read the current file content before modifying
@@ -153,31 +155,31 @@ Given FD identifier: $ARGUMENTS
    After all updates are applied, produce a detailed report:
 
    ```
-   === Aggiornamento Architettura da FD-NNN ===
+   === Architecture update from FD-NNN ===
 
-   Modifiche applicate:
+   Applied changes:
 
-   1. [containers.yaml] Aggiunto container "<name>"
-      Motivo (SDD-XXX Decisioni #N): "<excerpt from Work Log>"
+   1. [containers.yaml] Added container "<name>"
+      Reason (SDD-XXX Decisions #N): "<excerpt from Work Log>"
 
-   2. [contexts/<name>.yaml] Aggiornata interfaccia con <other>
-      Motivo (SDD-YYY Decisioni #M): "<excerpt from Work Log>"
+   2. [contexts/<name>.yaml] Updated interface with <other>
+      Reason (SDD-YYY Decisions #M): "<excerpt from Work Log>"
 
-   3. [glossary.yaml] Aggiunto termine "<term>"
-      Motivo (SDD-ZZZ Decisioni #K): "<excerpt from Work Log>"
+   3. [glossary.yaml] Added term "<term>"
+      Reason (SDD-ZZZ Decisions #K): "<excerpt from Work Log>"
 
-   Totale: N file modificati, M modifiche applicate.
+   Total: N files modified, M changes applied.
    ```
 
    Each change MUST include the Work Log excerpt that motivated it — the user must see exactly what changed and why.
 
    If no changes were detected after analyzing all Work Logs:
-   "Architettura aggiornata — nessuna modifica necessaria dai Work Log di FD-NNN."
+   "Architecture is up to date — no changes needed from the FD-NNN Work Logs."
 
 10. **Trigger architecture review**:
 
    After all updates are applied and reported, automatically run `/arch-review` to validate the updated architecture:
-   "Eseguo `/arch-review` per validare la coerenza dell'architettura aggiornata..."
+   "Running `/arch-review` to validate the coherence of the updated architecture..."
 
    Then execute the `/arch-review` skill to perform the coherence checks.
 
@@ -188,6 +190,7 @@ Given FD identifier: $ARGUMENTS
 - Preserve existing YAML structure and comments — add/update fields, never rewrite entire files
 - Each update must be traceable: report the SDD and Work Log excerpt that motivated it
 - NEVER close or modify the FD file itself — this skill only updates architecture and context files
+- **Never set review or approval fields.** Do not change `reviewed`, `reviewer` or any approval status in any document (including the `status.reviewed` field of a context); review is performed by an independent reviewer outside this command
 - Do NOT read files matching guardrail deny patterns: `**/.env`, `**/*.pem`, `**/*.key`, `**/.ssh/id_*`, `**/.aws/credentials`
 - Do NOT write to: `.forgia/constitution.md`, `.forgia/config.toml`, `.forgia/guardrails/deny.toml`
 - If a Work Log mentions something ambiguous, prefer NOT updating over making a wrong update — report it as a suggestion instead

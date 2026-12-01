@@ -71,60 +71,6 @@ func TestParseOPSFile_MinimalFields(t *testing.T) {
 	}
 }
 
-func TestParseExecLog_Valid(t *testing.T) {
-	t.Parallel()
-
-	data := []byte(`{
-  "sdd": "SDD-001",
-  "fd": "FD-004",
-  "runner": "claude",
-  "started": "2026-03-28T22:31:54.105216+01:00",
-  "completed": "2026-03-28T22:36:23.72396+01:00",
-  "duration_seconds": 269,
-  "exit_code": 0,
-  "status": "success"
-}`)
-	log, err := parseExecLog(data)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if log.SDD != "SDD-001" {
-		t.Errorf("expected SDD SDD-001, got %q", log.SDD)
-	}
-	if log.DurationSeconds != 269 {
-		t.Errorf("expected duration 269, got %d", log.DurationSeconds)
-	}
-	if log.Status != "success" {
-		t.Errorf("expected status success, got %q", log.Status)
-	}
-	if log.ExitCode != 0 {
-		t.Errorf("expected exit code 0, got %d", log.ExitCode)
-	}
-}
-
-func TestParseExecLog_EmptySDD(t *testing.T) {
-	t.Parallel()
-
-	data := []byte(`{"sdd":"","status":"success","duration_seconds":10}`)
-	log, err := parseExecLog(data)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if log.SDD != "" {
-		t.Errorf("expected empty SDD, got %q", log.SDD)
-	}
-}
-
-func TestParseExecLog_InvalidJSON(t *testing.T) {
-	t.Parallel()
-
-	data := []byte(`not json at all`)
-	_, err := parseExecLog(data)
-	if err == nil {
-		t.Error("expected error for invalid JSON")
-	}
-}
-
 func TestFormatRelativeTime(t *testing.T) {
 	t.Parallel()
 
@@ -163,14 +109,6 @@ func TestPrintOPSTasks_EmptyDir(t *testing.T) {
 	printOPSTasks(t.Context(), dir)
 }
 
-func TestPrintExecLogs_EmptyDir(t *testing.T) {
-	t.Parallel()
-
-	dir := t.TempDir()
-	// No logs dir — should not panic.
-	printExecLogs(t.Context(), dir)
-}
-
 func TestPrintOPSTasks_WithFiles(t *testing.T) {
 	t.Parallel()
 
@@ -187,24 +125,6 @@ func TestPrintOPSTasks_WithFiles(t *testing.T) {
 
 	// Should not panic; output goes to stdout.
 	printOPSTasks(t.Context(), dir)
-}
-
-func TestPrintExecLogs_WithFiles(t *testing.T) {
-	t.Parallel()
-
-	dir := t.TempDir()
-	logsDir := filepath.Join(dir, "logs")
-	if err := os.MkdirAll(logsDir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-
-	content := []byte(`{"sdd":"SDD-001","status":"success","duration_seconds":120,"started":"2026-03-28T10:00:00Z"}`)
-	if err := os.WriteFile(filepath.Join(logsDir, "exec-SDD-001-2026-03-28.json"), content, 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	// Should not panic; output goes to stdout.
-	printExecLogs(t.Context(), dir)
 }
 
 func TestPrintBeadsReady_Graceful(t *testing.T) {

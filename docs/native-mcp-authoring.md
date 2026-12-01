@@ -40,6 +40,7 @@ forgia mcp serve --project-root /absolute/path/to/project --authoring
 - Without the flags, `forgia mcp serve` keeps its ordinary current-directory mode
   (see [Ordinary mode changes](#ordinary-mode-changes)).
 - Stdout carries JSON-RPC frames only; logs and startup errors go to stderr.
+- `forgia skill` starts this same server for the duration of a shell planning run; see the `forgia skill` page of the documentation site.
 
 Example client configuration:
 

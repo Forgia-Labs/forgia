@@ -518,24 +518,6 @@ func TestE2E_Version(t *testing.T) {
 	assertContains(t, output, "forgia")
 }
 
-func TestE2E_ExecDryRun(t *testing.T) {
-	t.Skip("requires claude CLI for dry-run execution")
-}
-
-func TestE2E_BatchDryRun(t *testing.T) {
-	t.Skip("requires claude CLI for batch dry-run execution")
-}
-
-func TestE2E_ExecMissingFile(t *testing.T) {
-	t.Parallel()
-	dir := t.TempDir()
-
-	_, code := runForgia(t, dir, "exec", "nonexistent.md")
-	if code == 0 {
-		t.Error("expected non-zero exit for exec with missing file")
-	}
-}
-
 func TestE2E_NoArgs(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -599,7 +581,7 @@ func TestE2E_TemplateContent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read config.toml: %v", err)
 	}
-	for _, section := range []string{"[runner]", "default"} {
+	for _, section := range []string{"[beads]", "[knowledge]", "[mcp]"} {
 		if !strings.Contains(string(configContent), section) {
 			t.Errorf("config.toml missing %q", section)
 		}
@@ -761,15 +743,9 @@ func TestE2E_Init_ConfigSections(t *testing.T) {
 	initVault(t, dir)
 
 	cfg := filepath.Join(dir, ".forgia", "config.toml")
-	assertFileContains(t, cfg, "[runner]")
-	assertFileContains(t, cfg, "[runner.claude]")
-	assertFileContains(t, cfg, "[runner.openhands]")
-	assertFileContains(t, cfg, "[watcher]")
 	assertFileContains(t, cfg, "[beads]")
 	assertFileContains(t, cfg, "[knowledge]")
-	assertFileContains(t, cfg, "auto_approve")
-	assertFileContains(t, cfg, "max_turns")
-	assertFileContains(t, cfg, "debounce")
+	assertFileContains(t, cfg, "[mcp]")
 	assertFileContains(t, cfg, `provider = "codebase-memory-mcp"`)
 	assertFileContains(t, cfg, "auto_index")
 }
@@ -878,19 +854,6 @@ func TestE2E_Validate_FDDirectory(t *testing.T) {
 	}
 }
 
-// --- Batch: missing FD directory (from e2e-beads-autospec.sh) ---
-
-func TestE2E_Batch_MissingFD(t *testing.T) {
-	t.Parallel()
-	dir := t.TempDir()
-	initVault(t, dir)
-
-	_, code := runForgia(t, dir, "batch", "FD-NOPE")
-	if code == 0 {
-		t.Error("expected non-zero exit for batch on nonexistent FD")
-	}
-}
-
 // --- Doctor: missing guardrails (from e2e-guardrails.sh) ---
 
 func TestE2E_Doctor_MissingGuardrails(t *testing.T) {
@@ -906,7 +869,7 @@ func TestE2E_Doctor_MissingGuardrails(t *testing.T) {
 	assertContains(t, output, "guardrails")
 }
 
-// --- Doctor: checks fswatch, yq, beads (from e2e-beads-autospec.sh) ---
+// --- Doctor: tool checks; no runtime (docker/openhands/fswatch/claude) checks ---
 
 func TestE2E_Doctor_ToolChecks(t *testing.T) {
 	t.Parallel()
@@ -915,13 +878,54 @@ func TestE2E_Doctor_ToolChecks(t *testing.T) {
 
 	output, code := runForgia(t, dir, "doctor")
 	assertExitCode(t, code, 0)
-	assertContains(t, output, "fswatch")
 	assertContains(t, output, "yq")
+	for _, removed := range []string{"fswatch", "docker", "openhands"} {
+		if strings.Contains(strings.ToLower(output), removed) {
+			t.Errorf("doctor output must not mention %q:\n%s", removed, output)
+		}
+	}
 }
 
-// --- Runner: default is claude (from e2e.sh) ---
+// --- Doctor: reports obsolete runtime keys as ignored ---
 
-func TestE2E_Init_DefaultRunnerClaude(t *testing.T) {
+func TestE2E_Doctor_ObsoleteKeys(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	initVault(t, dir)
+
+	cfg := filepath.Join(dir, ".forgia", "config.toml")
+	if err := os.WriteFile(cfg, []byte("[runner]\ndefault = \"claude\"\n[watcher]\nenabled = true\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	output, code := runForgia(t, dir, "doctor")
+	assertExitCode(t, code, 0)
+	assertContains(t, output, "obsolete, ignored")
+	assertContains(t, output, "runner, watcher")
+}
+
+// --- Removed runtime commands are unknown ---
+
+func TestE2E_RemovedCommandsUnknown(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	help, code := runForgia(t, dir, "--help")
+	assertExitCode(t, code, 0)
+	for _, name := range []string{"exec", "batch", "watch", "report"} {
+		_, code := runForgia(t, dir, name)
+		if code == 0 {
+			t.Errorf("%q must be an unknown command (non-zero exit)", name)
+		}
+		for _, line := range strings.Split(help, "\n") {
+			if strings.HasPrefix(strings.TrimSpace(line), name+" ") {
+				t.Errorf("--help lists removed command %q: %q", name, line)
+			}
+		}
+	}
+}
+
+// --- Scaffold has no runtime sections ---
+
+func TestE2E_Init_NoRuntimeSections(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	initVault(t, dir)
@@ -930,7 +934,11 @@ func TestE2E_Init_DefaultRunnerClaude(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read config: %v", err)
 	}
-	assertContains(t, string(cfg), `default = "claude"`)
+	for _, removed := range []string{"[runner", "[docker]", "[watcher]", "auto_create_tasks", "auto_close_tasks", "dependency_aware_batch"} {
+		if strings.Contains(string(cfg), removed) {
+			t.Errorf("scaffolded config.toml still contains %q", removed)
+		}
+	}
 }
 
 // --- Slash command content: fd-review (from e2e-guardrails.sh, e2e-beads-autospec.sh) ---

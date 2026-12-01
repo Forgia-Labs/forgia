@@ -1,3 +1,5 @@
+> **Historical:** describes the execution runtime removed in v0.8.0 (FD-010). Kept for reference; it does not describe the current product.
+
 # Forgia on Claude Code Workflows — Design (deferred)
 
 > Design note, not yet implemented. Captures how Forgia's FD→SDD→exec→verify

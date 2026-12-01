@@ -22,6 +22,9 @@ logs and startup errors go to stderr.
   model, knowledge provider, installer, tracker or implementation agent. Either
   flag alone is an error reported on stderr before any file is touched.
 
+From the shell, [`forgia skill`](/docs/cli/skill) starts the authoring server for you
+(bound to the project root) for the duration of a planning run.
+
 The complete reference is [`docs/native-mcp-authoring.md`](https://github.com/Forgia-Labs/forgia/blob/main/docs/native-mcp-authoring.md)
 in the repository. This page summarizes it.
 

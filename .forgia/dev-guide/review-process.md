@@ -2,11 +2,11 @@
 
 ## Gates
 
-Forgia enforces 3 gates before code reaches production:
+Forgia enforces 3 gates before code reaches production. Forgia does not execute SDDs: after SDD generation, validated SDDs are handed off to an external execution environment, and Gate 2 verifies the result:
 
 ```
 FD Review ──→ Arch Review ──→ Threat Model ──→ SDD Generation ──→ Implementation ──→ Verification ──→ Close
- /fd-review   /fd-arch-review  /fd-threat-model  /fd-sdd           agent executes     /fd-verify       /fd-close
+ /fd-review   /fd-arch-review  /fd-threat-model  /fd-sdd           external handoff   /fd-verify       /fd-close
  GATE 1        (optional)       (optional)                                               GATE 2           GATE 3
 ```
 
@@ -39,7 +39,7 @@ Between FD Review and SDD Generation, run `/fd-threat-model FD-NNN` for security
 
 ### Gate 2: Verification (`/fd-verify`)
 
-After all SDDs are executed:
+After all SDDs are implemented by the external execution environment:
 - All acceptance criteria met
 - All tests pass
 - Work Log completed in every SDD

@@ -7,61 +7,17 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 
 	toml "github.com/pelletier/go-toml/v2"
 )
 
 // Config is the root configuration structure.
 type Config struct {
-	Runner    RunnerConfig    `toml:"runner"`
 	Board     BoardConfig     `toml:"board"`
 	MCP       MCPConfig       `toml:"mcp"`
 	Beads     BeadsConfig     `toml:"beads"`
-	Watcher   WatcherConfig   `toml:"watcher"`
 	Knowledge KnowledgeConfig `toml:"knowledge"`
-	Docker    DockerConfig    `toml:"docker"`
-}
-
-// RunnerConfig selects and configures execution backends.
-type RunnerConfig struct {
-	Default     string             `toml:"default"` // claude, openhands
-	Parallel    bool               `toml:"parallel"`
-	MaxParallel int                `toml:"max_parallel"`
-	Claude      ClaudeRunnerConfig `toml:"claude"`
-	OpenHands   OpenHandsConfig    `toml:"openhands"`
-}
-
-// ClaudeRunnerConfig configures the Claude Code runner.
-type ClaudeRunnerConfig struct {
-	PermissionMode  string `toml:"permission_mode"` // default, auto, bypassPermissions
-	MaxTurns        int    `toml:"max_turns"`
-	Sandbox         string `toml:"sandbox"` // none, apple-container, docker
-	UseRTK          bool   `toml:"use_rtk"`
-	RTKTrackSavings bool   `toml:"rtk_track_savings"`
-
-	// Sandbox options.
-	SandboxImage         string   `toml:"sandbox_image"`
-	SandboxNetworkAllow  []string `toml:"sandbox_network_allow"`
-	SandboxWorkspaceMount string  `toml:"sandbox_workspace_mount"`
-	SandboxSeccompFromDeny bool   `toml:"sandbox_seccomp_from_deny"`
-	SandboxAuditLog      bool     `toml:"sandbox_audit_log"`
-	SandboxServicesFromSDD bool   `toml:"sandbox_services_from_sdd"`
-
-	// Agent Teams.
-	TeamEnabled      bool   `toml:"team_enabled"`
-	TeamLeadModel    string `toml:"team_lead_model"`
-	TeamDefaultModel string `toml:"team_default_model"`
-	TeamMaxTeammates int    `toml:"team_max_teammates"`
-	TeamSandbox      string `toml:"team_sandbox"`
-}
-
-// OpenHandsConfig configures the OpenHands runner.
-type OpenHandsConfig struct {
-	Image          string `toml:"image"`
-	Model          string `toml:"model"`
-	WorkspaceMount string `toml:"workspace_mount"`
-	MaxIterations  int    `toml:"max_iterations"`
-	UIPort         int    `toml:"ui_port"`
 }
 
 // BoardConfig selects the project board backend.
@@ -101,17 +57,7 @@ type MCPProviderConfig struct {
 
 // BeadsConfig for local cache integration.
 type BeadsConfig struct {
-	Enabled              bool `toml:"enabled"`
-	AutoCreateTasks      bool `toml:"auto_create_tasks"`
-	AutoCloseTasks       bool `toml:"auto_close_tasks"`
-	DependencyAwareBatch bool `toml:"dependency_aware_batch"`
-}
-
-// WatcherConfig for forgia watch.
-type WatcherConfig struct {
-	Enabled  bool   `toml:"enabled"`
-	Path     string `toml:"path"`
-	Debounce int    `toml:"debounce"` // seconds
+	Enabled bool `toml:"enabled"`
 }
 
 // KnowledgeConfig for Tier 3 knowledge layer.
@@ -119,15 +65,6 @@ type KnowledgeConfig struct {
 	Provider  string `toml:"provider"` // codebase-memory-mcp
 	AutoIndex bool   `toml:"auto_index"`
 	AutoSync  bool   `toml:"auto_sync"`
-}
-
-// DockerConfig for sandbox container management via Engine API.
-type DockerConfig struct {
-	Host           string   `toml:"host"` // unix:///var/run/docker.sock, tcp://, ssh://
-	SandboxImage   string   `toml:"sandbox_image"`
-	NetworkAllow   []string `toml:"sandbox_network_allow"`
-	WorkspaceMount string   `toml:"sandbox_workspace_mount"`
-	ExtraMounts    []string `toml:"sandbox_extra_mounts"`
 }
 
 // LoadConfig reads config.toml + config.local.toml with merge.
@@ -160,32 +97,43 @@ func loadTOMLInto(path string, dst any) error {
 	return toml.Unmarshal(data, dst)
 }
 
-// DefaultConfig returns sensible defaults.
+// DefaultConfig returns sensible defaults. There are no runtime defaults:
+// Forgia no longer runs agents.
 func DefaultConfig() *Config {
-	return &Config{
-		Runner: RunnerConfig{
-			Default:     "claude",
-			MaxParallel: 3,
-			Claude: ClaudeRunnerConfig{
-				PermissionMode:   "default",
-				MaxTurns:         200,
-				Sandbox:          "none",
-				TeamEnabled:      false,
-				TeamLeadModel:    "sonnet",
-				TeamDefaultModel: "sonnet",
-				TeamMaxTeammates: 5,
-			},
-			OpenHands: OpenHandsConfig{
-				Image:          "ghcr.io/openhands/openhands:latest",
-				Model:          "claude-sonnet-4-20250514",
-				WorkspaceMount: "/workspace",
-				MaxIterations:  100,
-				UIPort:         3000,
-			},
-		},
-		Watcher: WatcherConfig{
-			Path:     ".forgia/sdd",
-			Debounce: 5,
-		},
+	return &Config{}
+}
+
+// ObsoleteKeys lists the obsolete runtime keys/tables present in the config
+// file at path, sorted: "docker", "runner", "watcher", "beads.<key>". A missing
+// file yields no keys and no error. The keys are ignored by LoadConfig.
+func ObsoleteKeys(path string) ([]string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("read %s: %w", path, err)
 	}
+	var raw map[string]any
+	if err := toml.Unmarshal(data, &raw); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", path, err)
+	}
+	// Top-level tables and [beads] keys of the removed SDD execution runtime.
+	obsoleteTables := []string{"runner", "watcher", "docker"}
+	obsoleteBeadsKeys := []string{"auto_close_tasks", "auto_create_tasks", "dependency_aware_batch"}
+	var found []string
+	for _, t := range obsoleteTables {
+		if _, ok := raw[t]; ok {
+			found = append(found, t)
+		}
+	}
+	if beads, ok := raw["beads"].(map[string]any); ok {
+		for _, k := range obsoleteBeadsKeys {
+			if _, ok := beads[k]; ok {
+				found = append(found, "beads."+k)
+			}
+		}
+	}
+	sort.Strings(found)
+	return found, nil
 }

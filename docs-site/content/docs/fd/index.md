@@ -22,7 +22,7 @@ SDD answers: HOW an agent should build one component
 | **Solutions Considered** | At least 2 options with pros/cons, one chosen |
 | **Architecture** | Integration context diagram + data flow diagram (Mermaid) |
 | **Interfaces** | Component contracts — inputs, outputs, protocols |
-| **Planned SDDs** | Which components will become separate execution specs |
+| **Planned SDDs** | Which components will become separate SDDs |
 | **Constraints** | Technical, time, and budget limits |
 | **Verification** | Testable acceptance criteria |
 

@@ -1,6 +1,6 @@
 ---
 title: "Generating SDDs"
-description: "Use /fd-sdd to generate agent-ready execution specs from an approved Feature Design."
+description: "Use /fd-sdd to generate agent-ready SDDs from an approved Feature Design."
 navigation:
   title: "Generating"
 ---
@@ -37,7 +37,7 @@ Each SDD is populated with:
 - **Test requirements** specific to that component
 - **Acceptance criteria** traceable to the FD's verification section
 - **Context** — pointers to existing files the agent must read first
-- **Work Log** — empty, ready to be filled by the executing agent
+- **Work Log** — empty, ready to be filled by the executor
 
 ## The integration wiring SDD
 
@@ -57,4 +57,4 @@ Review each generated SDD for completeness:
 - Interfaces should match between adjacent SDDs
 - Acceptance criteria should be objectively verifiable
 
-Then execute: see [Executing SDDs](/docs/sdd/executing).
+Then validate and hand off: see [Handing off an SDD](/docs/sdd/handoff).

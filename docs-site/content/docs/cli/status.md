@@ -11,7 +11,7 @@ navigation:
 forgia status
 ```
 
-Displays the full Forgia dashboard: all Feature Designs, their SDDs, active ops tasks, recent executions, and knowledge layer stats.
+Displays the Forgia dashboard: all Feature Designs, their SDDs, active ops tasks, and knowledge layer stats.
 
 ## Output
 
@@ -32,7 +32,6 @@ FD-003   dashboard-redesign       closed      high      alice
 Additional sections appear when data is present:
 
 - **Active Tasks** — ops tasks from `.forgia/ops/active/`
-- **Last Executions** — recent `forgia exec` runs from `.forgia/logs/`
 - **Beads** — ready tasks from the Beads circuit (if `bd` is installed)
 - **Knowledge Layer** — codebase index stats (if `codebase-memory-mcp` is installed)
 

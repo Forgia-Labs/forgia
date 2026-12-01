@@ -18,7 +18,7 @@ Initializes the Forgia vault in the current directory (or `--dir`). Safe to re-r
 ```
 .forgia/
 ├── constitution.md          # Immutable project rules
-├── config.toml              # Runner and tool configuration
+├── config.toml              # Beads, knowledge and MCP provider configuration
 ├── dev-guide/
 │   ├── principles/
 │   │   ├── clean-code.md
@@ -34,7 +34,7 @@ Initializes the Forgia vault in the current directory (or `--dir`). Safe to re-r
 │       └── sdd-template.md
 ├── guardrails/
 │   └── deny.toml            # Denied file patterns and operations
-├── logs/                    # Execution reports (gitignored)
+├── logs/                    # Local-only files (gitignored)
 └── .gitignore
 ```
 
@@ -63,4 +63,5 @@ The detected language determines which `dev-guide/lang/` convention file is gene
 1. Review and customize `.forgia/constitution.md` — add project-specific rules
 2. Review `.forgia/guardrails/deny.toml` — add paths that agents must never modify
 3. Commit `.forgia/` to share with your team
-4. Create your first FD: `forgia skill fd-new`
+4. Configure a planning profile in your user config (`~/.config/forgia/config.toml`); see [`forgia skill`](/docs/cli/skill)
+5. Create your first FD: `forgia skill fd-new --profile NAME`, or `/fd-new` in an agent client

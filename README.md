@@ -6,19 +6,21 @@
   ██║     ╚██████╔╝██║  ██║╚██████╔╝██║██║  ██║
   ╚═╝      ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚═╝╚═╝  ╚═╝
 
-  Forge specs into code. FD → SDD → Agent execution framework.
+  Forge specs into code. FD → SDD → handoff to your agents.
 ```
 
 > Spec-driven development framework for AI agents.
-> Forgia turns human design decisions into execution contracts for autonomous agents.
+> Forgia turns human design decisions into execution contracts that agents implement.
+> Forgia plans, validates and hands off. It does not execute SDDs: implementation
+> happens in your own external execution environment.
 
 ## The Model
 
 ```
-You ──→ FD (what & why) ──→ SDD (how, for agents) ──→ Agent ──→ Code
-         functional           execution contract        OpenHands
-         design               agent-ready prompt        Claude Code
-         1 per feature        N per FD                  parallel
+You ──→ FD (what & why) ──→ SDD (how, for agents) ──→ handoff ──→ Agent ──→ Code
+         functional           execution contract        validated     in your
+         design               agent-ready prompt        by Forgia     environment
+         1 per feature        N per FD
 ```
 
 | Layer | Who | What |
@@ -26,7 +28,7 @@ You ──→ FD (what & why) ──→ SDD (how, for agents) ──→ Agent �
 | **FD** (Feature Design) | Human + AI | Architecture, trade-offs, interfaces |
 | **SDD** (Spec-Driven Dev) | AI generates, human approves | Scope, constraints, tests, acceptance criteria |
 | **Constitution** | Human | Immutable project rules |
-| **Code** | Agent | Implementation guided by SDD |
+| **Code** | Agent in an external execution environment | Implementation guided by SDD |
 
 ## Quick Start
 
@@ -49,7 +51,7 @@ mise trust
 # Install Claude Code slash commands
 mise run claude:install
 
-# Install optional tools (fswatch, yq)
+# Install optional tools (yq)
 mise run tools:install
 
 # Install Beads task tracker (optional)
@@ -59,6 +61,52 @@ mise run bd:install
 cd /path/to/your/project
 forgia init
 ```
+
+### Plan from the shell: configure a planning profile
+
+`forgia skill` runs a planning method (`arch-init`, `arch-update`, `fd-new`,
+`fd-review`, `fd-sdd`) on a harness **you configure explicitly**. Forgia never
+picks one for you. Profiles live only in your user config
+(`$XDG_CONFIG_HOME/forgia/config.toml`, default `~/.config/forgia/config.toml`);
+a `[planning]` table in a project file is ignored.
+
+```toml
+# ~/.config/forgia/config.toml
+[planning]
+default_profile = "architect"
+
+[planning.profiles.architect]
+adapter = "claude"          # runs the Claude Code CLI
+command = "claude"
+model   = "opus"            # required for the claude adapter
+```
+
+```bash
+forgia doctor                                  # shows the resolved planning profile
+forgia skill fd-new --profile architect -- "Add rate limiting to the API"
+forgia skill show fd-new                       # print the method text, runs nothing
+```
+
+The harness writes only through the Forgia authoring MCP server, and the run ends
+with a report of the changes found under `.forgia/`. Completion never means review
+approval. Details: [`forgia skill`](docs-site/content/docs/cli/skill.md).
+
+### Plan from an agent client (MCP)
+
+Agent clients can use Forgia directly over MCP:
+
+```bash
+forgia mcp serve                                                   # current directory, vault tools
+forgia mcp serve --project-root /absolute/path --authoring         # native authoring tools
+```
+
+See the [native MCP authoring guide](docs/native-mcp-authoring.md).
+
+### Migrating from 0.7
+
+Version 0.8.0 removes the `exec`, `batch` and `watch` commands, the container-based
+agent runtime and the `[runner]`, `[docker]` and `[watcher]` config.
+See the [migration guide](docs-site/content/docs/getting-started/migration.md).
 
 ## Workflow
 
@@ -83,7 +131,7 @@ After `forgia init`, your project gets:
 ```
 your-project/
   .forgia/
-    config.toml               # runner, beads, knowledge, watcher config
+    config.toml               # beads, knowledge, MCP provider config
     constitution.md            # immutable project rules
     _dashboard.md              # Obsidian dataview overview
     guardrails/
@@ -108,7 +156,9 @@ your-project/
 
 ## Spells (Slash Commands)
 
-> Claude Code slash commands — the core workflow. Run via `/command` in Claude Code or `forgia skill <name>`.
+> Methods used by agent clients as slash commands (`/command` in Claude Code). Five of
+> them (`arch-init`, `arch-update`, `fd-new`, `fd-review`, `fd-sdd`) can also be run from
+> the shell with `forgia skill <name> --profile NAME`; the others need an agent client.
 
 ### Feature Design
 
@@ -127,13 +177,13 @@ your-project/
 | `/fd-feedback` | **Learn from the forge** — route Work Log insights to architecture/learnings |
 | `/fd-status` | **Forge status** — FD + SDD dashboard |
 
-### SDD Execution
+### SDD Handoff
 
 | Spell | What it does |
 |-------|--------------|
-| `/sdd-dry-run` | **Test the fire** — simulate SDD execution, feasibility report (GO/NO-GO) |
-| `/sdd-assign` | **Hand the hammer** — assign SDD to agent backend |
-| `/sdd-status` | **Check the anvil** — execution status of all SDDs |
+| `/sdd-dry-run` | **Test the fire** — simulate an implementation on paper, feasibility report (GO/NO-GO) |
+| `/sdd-assign` | **Hand the hammer** — record who implements an SDD (external handoff) |
+| `/sdd-status` | **Check the anvil** — status of all SDDs as recorded in the vault |
 
 ### Architecture (DDD)
 
@@ -154,15 +204,13 @@ your-project/
 | Command | What it does |
 |---------|--------------|
 | `forgia init` | Scaffold the vault in the current project |
-| `forgia status` | Dashboard: FDs, SDDs, OPS tasks, exec logs, Beads, knowledge stats |
-| `forgia doctor` | Health check: vault, tools, Docker, API keys, knowledge layer |
-| `forgia validate <sdd>` | Validate an SDD before execution |
-| `forgia exec <sdd>` | Execute an SDD (`--runner`, `--dry-run`, `--mode`) |
-| `forgia batch <FD-NNN>` | Execute all pending SDDs for an FD |
-| `forgia watch <FD-NNN>` | Watch and auto-execute new SDDs |
+| `forgia status` | Dashboard: FDs, SDDs, OPS tasks, Beads, knowledge stats |
+| `forgia doctor` | Health check: vault, config, planning profile, guardrails, tools, knowledge layer |
+| `forgia validate <sdd>` | Validate an SDD before handing it off |
 | `forgia sync` | Sync vault with project board (GitHub Projects) |
-| `forgia skill <name>` | Execute a slash command via Claude CLI |
-| `forgia skills` | List all available slash commands |
+| `forgia skill <method>` | Run a planning method on the configured planning profile (`--profile`, `--model`, `--timeout`, `--project-root`, `--json`) |
+| `forgia skill show <method>` | Print a method's text; runs nothing |
+| `forgia skills` | List all available methods and MCP tools |
 | `forgia mcp serve` | Serve the vault over MCP; `--project-root <dir> --authoring` enables native project authoring ([guide](docs/native-mcp-authoring.md)) |
 | `forgia version` | Show version |
 
@@ -170,38 +218,25 @@ your-project/
 > before validating any SDD. If the file cannot be read or parsed, the command
 > stops with an explicit error and preserves the underlying cause. A present,
 > valid policy, including an empty or comment-only file, retains the parser's
-> existing semantics. This guarantee applies to `forgia validate`; `forgia exec`
-> and the MCP server load guardrails separately and are not covered by this fix.
+> existing semantics. The MCP server and `forgia skill` also fail closed on a
+> missing or malformed policy.
 
-### Runners
+### Handing off an SDD
+
+Forgia does not run SDDs. Validate one, then give it to your external execution
+environment (an agent client, a coordinator, a CI job, or a developer):
 
 ```bash
-# Claude Code — uses your Max subscription
-forgia exec .forgia/sdd/FD-001/SDD-001.md --runner=claude
-
-# OpenHands — autonomous, N parallel containers
-forgia exec .forgia/sdd/FD-001/SDD-001.md --runner=openhands
-
-# Dry run — simulate without executing
-forgia exec .forgia/sdd/FD-001/SDD-001.md --dry-run
-
-# Guardrail enforcement mode
-forgia exec .forgia/sdd/FD-001/SDD-001.md --mode=guard
-
-# Default from config.toml
-forgia exec .forgia/sdd/FD-001/SDD-001.md
+forgia validate .forgia/sdd/FD-001/SDD-001.md
 ```
 
-| Runner | When to use |
-|--------|-------------|
-| **Claude Code** | Interactive, Max subscription, git worktree isolation |
-| **OpenHands** | Autonomous, N parallel containers, API keys |
-| **Dry Run** | Feasibility check before committing to execution |
-| **Manual** | Read the SDD and implement yourself |
+The executor reads the SDD, implements it within its scope and constraints, and fills
+the Work Log. Acceptance is done by an independent reviewer. See the
+[handoff guide](docs-site/content/docs/sdd/handoff.md).
 
 ## Guardrails
 
-Security deny patterns in `.forgia/guardrails/deny.toml` control what agents can and cannot do:
+Security deny patterns in `.forgia/guardrails/deny.toml` control what Forgia's own file access and the planning context may read or write:
 
 ```toml
 [read]    # Files agents must NEVER read (.env, *.pem, .ssh/*, etc.)
@@ -209,10 +244,9 @@ Security deny patterns in `.forgia/guardrails/deny.toml` control what agents can
 [write]   # Files agents must NEVER modify (constitution.md, config.toml, deny.toml)
 ```
 
-Guardrails are **fail-closed** — if a pattern matches, the action is blocked. Three enforcement modes:
-- **careful** — warns on destructive commands
-- **freeze** — restricts writes to SDD boundaries
-- **guard** — careful + freeze combined
+Guardrails are **fail-closed** — if a pattern matches, the action is blocked, and a
+missing or malformed policy stops the command. Forgia does not sandbox the harness
+you configure; see the security notes in the `forgia skill` page.
 
 ## Beads Integration
 
@@ -226,10 +260,9 @@ must be preserved when changing trackers.
 bd ready              # inspect tasks considered ready by Beads
 ```
 
-The current `forgia batch` implementation iterates SDD files sequentially; it does
-not use `bd ready` as a dependency scheduler. Some CLI integrations detect Beads
-by availability, so `beads.enabled = false` alone does not reliably disable every
-call. A Dolt remote is optional and must be configured and authorized before sync.
+Some CLI integrations detect Beads by availability, so `beads.enabled = false`
+alone does not reliably disable every call. A Dolt remote is optional and must be
+configured and authorized before sync.
 
 ## Document Language
 
@@ -241,7 +274,7 @@ paths, and parser-required headings remain unchanged.
 
 ## Knowledge Stack
 
-Every agent automatically loads:
+Planning methods load (through the policy-checked context):
 
 ```
 .forgia/dev-guide/
@@ -256,7 +289,7 @@ Optional: [codebase-memory-mcp](https://github.com/nicobailey-ai/codebase-memory
 
 ## Work Log
 
-Every SDD includes a mandatory Work Log — filled by the agent or developer:
+Every SDD includes a mandatory Work Log — filled by whoever implements it in the external execution environment:
 
 ```yaml
 work_log:
@@ -280,10 +313,8 @@ work_log:
 |------|----------|---------|---------|
 | `go` | Yes | Build the CLI | [go.dev](https://go.dev/dl/) (1.25+) |
 | `mise` | Yes | Task runner | [mise.jdx.dev](https://mise.jdx.dev) |
-| `claude` | Yes | Claude Code CLI | [claude.ai/claude-code](https://claude.ai/claude-code) |
-| `docker` | Optional | OpenHands runner | [docker.com](https://docker.com) |
+| `claude` | Optional | Claude Code CLI: slash commands, and the `claude` planning adapter | [claude.ai/claude-code](https://claude.ai/claude-code) |
 | `bd` | Optional | Beads task tracker | `mise run bd:install` |
-| `fswatch` | Optional | `forgia watch` | `brew install fswatch` |
 | `yq` | Optional | YAML SDD validation | `brew install yq` |
 | `codebase-memory-mcp` | Optional | Knowledge layer (Tier 3) | [GitHub](https://github.com/nicobailey-ai/codebase-memory-mcp) |
 
@@ -292,7 +323,6 @@ work_log:
 - [AutoSpec](https://github.com/ariel-frischer/autospec) — YAML specs, auto-validation, session isolation
 - [Beads](https://github.com/steveyegge/beads) — distributed graph issue tracker for AI agents
 - [GitHub Spec Kit](https://github.com/github/spec-kit) — spec/plan separation, constitution
-- [OpenHands](https://github.com/all-hands-ai/OpenHands) — sandboxed agent runtime
 
 ## License
 

@@ -20,22 +20,19 @@ Checks that the vault, tools, and configuration are set up correctly. Always exi
 
   ✓ vault — .forgia/ found and valid
   ✓ config — config.toml parsed
+  ○ planning profile — no default_profile in ~/.config/forgia/config.toml (pass --profile to forgia skill)
   ✓ guardrails — deny.toml parsed
   ✓ git
-  ✓ claude
-  ○ docker — not found (optional)
   ○ bd — not found (optional)
-  ○ fswatch — not found (optional)
   ○ yq — not found (optional)
-  ○ openhands image — docker not available
-  ○ openhands container — stopped
-  ✓ claude-commands — 12 commands
+  ✓ claude-commands — 15 commands
   ○ beads circuit-breaker — no circuit breaker files
-  ✓ llm api key
   ○ codebase-memory-mcp — not installed (optional)
 
 All checks passed.
 ```
+
+The `claude-commands` count is the number of embedded methods (15 in this release). Optional tools such as `bd` and `yq` show `✓` when installed. `doctor` never checks or reads provider credentials such as `ANTHROPIC_API_KEY`.
 
 Icons: `✓` pass, `✗` fail, `○` skipped/optional.
 
@@ -45,50 +42,27 @@ Icons: `✓` pass, `✗` fail, `○` skipped/optional.
 |-------|----------|---------|
 | `vault` | Yes | `.forgia/` exists and is readable |
 | `config` | Yes | `config.toml` parses without error |
+| `obsolete keys` | — | Lists obsolete runtime keys (`runner`, `docker`, `watcher`, some `beads.*` keys) found in a project config; they are ignored |
+| `planning config` | — | Reports a `[planning]` table in a project config file; it is ignored (planning is configured only in the user config) |
+| `planning profile` | — | Resolves the default planning profile of the user config. It only checks the profile and never launches the harness |
 | `guardrails` | Yes | `deny.toml` parses without error |
 | `git` | Yes | `git` is in PATH |
-| `claude` | Yes | `claude` CLI is in PATH |
-| `docker` | Optional | Needed for OpenHands autonomous agents |
 | `bd` | Optional | Beads task tracker |
-| `fswatch` | Optional | File watcher for `forgia watch` |
 | `yq` | Optional | YAML processing |
-| `openhands image` | Optional | Docker image pulled for OpenHands |
-| `openhands container` | Optional | OpenHands container currently running |
 | `claude-commands` | — | `/fd-*` and `/sdd-*` slash commands installed |
 | `beads circuit-breaker` | — | Beads circuit breaker is closed (not tripped) |
-| `llm api key` | Yes | `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is set |
 | `codebase-memory-mcp` | Optional | Knowledge layer for codebase indexing |
 
 ## Common fixes
 
-**claude not found**
+**planning profile not configured**
 
-Install Claude Code: [claude.ai/claude-code](https://claude.ai/claude-code)
+Add a profile to the user config. See [`forgia skill`](/docs/cli/skill).
 
 **claude-commands not installed**
 
 ```bash
 mise run claude:install
-```
-
-**Docker not running**
-
-Start Docker Desktop, or on Linux:
-
-```bash
-sudo systemctl start docker
-```
-
-**OpenHands image not pulled**
-
-```bash
-mise run openhands:install
-```
-
-**llm api key missing**
-
-```bash
-export ANTHROPIC_API_KEY=sk-ant-...
 ```
 
 Running `forgia doctor` after fixing issues confirms everything is in order before you start work.

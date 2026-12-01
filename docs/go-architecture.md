@@ -1,3 +1,5 @@
+> **Historical:** describes the execution runtime removed in v0.8.0 (FD-010). Kept for reference; it does not describe the current product.
+
 # Go Architecture — Explicit Component Design & Evolutionary Pattern
 
 > Architecture of the Forgia Go binary: how packages compose, how they evolve
