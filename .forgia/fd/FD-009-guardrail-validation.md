@@ -1,6 +1,6 @@
 ---
 id: "FD-009"
-title: "Validazione SDD: errori espliciti nel caricamento dei guardrail"
+title: "SDD validation: explicit errors when loading guardrails"
 status: closed
 revision: 2
 reviewed: true
@@ -13,43 +13,43 @@ author: "codex-coordinator"
 tags: [go, cli, validation, guardrails]
 ---
 
-# FD-009 — Validazione affidabile dei guardrail
+# FD-009 — Reliable guardrail validation
 
-## Problema e obiettivo
+## Problem and objective
 
-`forgia validate` può segnalare una SDD valida anche quando non riesce a leggere
-o interpretare `.forgia/guardrails/deny.toml`: `runValidate` registra un warning,
-ignora l'errore del parser e sostituisce la policy con regole vuote. Il comando
-deve invece interrompere la validazione con un errore esplicito, senza dichiarare
-valide SDD non controllate contro la policy del progetto.
+`forgia validate` can report an SDD as valid even when it cannot read or parse
+`.forgia/guardrails/deny.toml`: `runValidate` logs a warning, ignores the parser
+error, and replaces the policy with empty rules. The command must instead stop
+validation with an explicit error, without declaring SDDs valid when they have
+not been checked against the project's policy.
 
-Questa piccola modifica esercita il ciclo specifica, esecuzione isolata, verifica
-e correzione. Non implementa l'intero nuovo modello dei contratti FD/SDD.
+This small change exercises the specification, isolated execution, verification,
+and correction cycle. It does not implement the entire new FD/SDD contract model.
 
-## Alternative e decisione proposta
+## Alternatives and proposed decision
 
-1. **Warning e policy vuota:** comportamento corrente; scartato perché un errore
-   di configurazione viene trasformato implicitamente in assenza di vincoli.
-2. **Interruzione all'errore di lettura o parsing:** scelta proposta. Riutilizza
-   le interfacce esistenti, mantiene la causa dell'errore ed evita di iniziare
-   l'elaborazione dei documenti senza una policy caricata correttamente.
-   Contro: i vault privi di deny.toml dovranno ripristinare il file prima di
-   usare il comando; il precedente successo non viene mantenuto.
+1. **Warning and empty policy:** current behavior; rejected because it implicitly
+   turns a configuration error into an absence of constraints.
+2. **Stop on a read or parse error:** proposed choice. It reuses existing
+   interfaces, preserves the error cause, and prevents document processing from
+   starting without a successfully loaded policy.
+   Drawback: vaults without deny.toml must restore the file before using the
+   command; the previous successful outcome is not preserved.
 
-Una policy presente e sintatticamente valida, anche vuota, conserva la semantica
-attuale di `guardrails.Parse`. Rifiutare policy vuote, campi sconosciuti o glob
-invalidi richiederebbe una decisione distinta sul formato della policy.
+A policy that is present and syntactically valid, even if empty, retains the
+current semantics of `guardrails.Parse`. Rejecting empty policies, unknown fields,
+or invalid globs would require a separate decision on the policy format.
 
-## Architettura e interfacce
+## Architecture and interfaces
 
 ```mermaid
 flowchart LR
   C[forgia validate] --> V[vault.Open]
   V --> R[GuardrailsRaw]
   R --> P[guardrails.Parse]
-  P --> S[Validazione SDD singola o FD]
-  R -->|errore| E[Errore esplicito, nessun esito valido]
-  P -->|errore| E
+  P --> S[Single SDD or FD validation]
+  R -->|error| E[Explicit error, no valid result]
+  P -->|error| E
   classDef existing fill:#e5e7eb,stroke:#6b7280,color:#111827
   classDef added fill:#dcfce7,stroke:#16a34a,color:#14532d
   class C,V,R,P,S existing
@@ -63,80 +63,83 @@ sequenceDiagram
   participant P as guardrails.Parse
   participant S as validateSDD
   C->>V: GuardrailsRaw(ctx)
-  alt errore di lettura
-    V-->>C: errore
-    C-->>C: restituisce errore contestualizzato
-  else lettura riuscita
-    V-->>C: bytes della policy
+  alt read error
+    V-->>C: error
+    C-->>C: return contextualized error
+  else successful read
+    V-->>C: policy bytes
     C->>P: Parse(bytes)
-    alt errore di parsing
-      P-->>C: errore
-      C-->>C: restituisce errore contestualizzato
-    else policy valida
-      P-->>C: guardrail caricati
-      C->>S: valida documenti con policy
-      S-->>C: risultati delle verifiche
+    alt parse error
+      P-->>C: error
+      C-->>C: return contextualized error
+    else valid policy
+      P-->>C: guardrails loaded
+      C->>S: validate documents against policy
+      S-->>C: validation results
     end
   end
 ```
 
-Restano invariate le firme `runValidate`, `Vault.GuardrailsRaw` e
-`guardrails.Parse`. Il caricamento precede entrambe le modalità di validazione.
-Il coordinatore esegue test e build; l'esecutore modifica solo i file assegnati.
+The signatures of `runValidate`, `Vault.GuardrailsRaw`, and `guardrails.Parse`
+remain unchanged. Loading precedes both validation modes. The coordinator runs
+tests and builds; the implementer changes only the assigned files.
 
-## Ambito e limiti
+## Scope and limitations
 
-- Modifiche applicative: `cmd/forgia/cmd/validate.go` e relativi test.
-- Documentazione: nota del comportamento in `README.md`, vicino al comando validate.
-- Nessuna modifica a costituzione, deny list, parser condiviso, runner, MCP,
-  dipendenze, formato delle SDD o topologia del vault.
-- Nessuna promessa che questa verifica dimostri correttezza semantica del codice
-  o capacità del runtime di imporre tutti i vincoli.
-- I caricamenti permissivi in `cmd/forgia/cmd/exec.go` e `cmd/forgia/cmd/mcp.go`
-  restano fuori ambito e richiedono un intervento distinto, registrato nel tracker
-  come `forgia-7c9`.
-  La documentazione deve dire esplicitamente che questa correzione riguarda
-  `forgia validate` e non garantisce il controllo equivalente negli altri comandi.
+- Application changes: `cmd/forgia/cmd/validate.go` and its tests.
+- Documentation: a behavior note in `README.md`, near the validate command.
+- No changes to the constitution, deny list, shared parser, runners, MCP,
+  dependencies, SDD format, or vault topology.
+- No claim that this check proves the semantic correctness of the code or the
+  runtime's ability to enforce every constraint.
+- Permissive loading in `cmd/forgia/cmd/exec.go` and `cmd/forgia/cmd/mcp.go`
+  remains out of scope and requires a separate change, recorded in the tracker
+  as `forgia-7c9`.
+  Documentation must explicitly state that this fix concerns `forgia validate`
+  and does not guarantee equivalent checks in other commands.
 
-## Piano SDD
+## SDD plan
 
-Una sola SDD comprende il caricamento fail-closed in `validate.go`, i test in
-`validate_test.go`, la nota README e il Work Log. Il cablaggio di integrazione è
-incluso: il comando Cobra esistente continua a chiamare `runValidate`, senza nuove
-registrazioni o flag; test dal percorso reale e prova del binario CLI dimostrano
-il passaggio dall'ingresso pubblico alla lettura e al parser della policy.
-Il coordinatore esegue build, test e prova CLI; nessuna dipendenza da altre SDD.
+A single SDD covers fail-closed loading in `validate.go`, tests in
+`validate_test.go`, the README note, and the Work Log. Integration wiring is
+included: the existing Cobra command continues to call `runValidate`, without
+new registrations or flags; tests of the real code path and a CLI binary check
+demonstrate the path from the public entry point to policy reading and parsing.
+The coordinator runs builds, tests, and CLI checks; there are no dependencies on
+other SDDs.
 
-## Review e revisioni
+## Review and revisions
 
-Prima review AI: FAIL; il coordinatore ha aggiunto piano SDD e cablaggio,
-frontmatter coerente con il modello corrente, sequence diagram, destinazione
-README e limiti dei percorsi exec/MCP. Seconda review Claude Opus: PASS il
-1 dicembre 2026. Nessuna firma umana attribuita.
+First AI review: FAIL; the coordinator added the SDD plan and wiring,
+frontmatter consistent with the current model, a sequence diagram, the README
+destination, and limitations of the exec/MCP paths. Second Claude Opus review:
+PASS on 1 December 2026. No human signature attributed.
 
-## Accettazione
+## Acceptance
 
-- File policy mancante, illeggibile o TOML malformato: errore esplicito e nessun
-  esito di validazione positivo, sia per una SDD sia per una FD.
-- L'errore distingue lettura e parsing e conserva la causa con wrapping Go.
-- Policy valida: restano funzionanti sia l'accettazione di una SDD consentita
-  sia il rifiuto di un percorso vietato. Policy vuota valida: semantica invariata.
-- Test del percorso reale `runValidate`, senza simulare soltanto helper.
-- Nessuna scrittura sui file del vault durante la validazione.
-- Formattazione Go, test, vet e build passano; review indipendente e Work Log
-  registrano risultati osservati, problemi e correzioni effettive.
+- Missing or unreadable policy file, or malformed TOML: an explicit error and
+  no successful validation result, for both an SDD and an FD.
+- The error distinguishes reading from parsing and preserves its cause through
+  Go error wrapping.
+- Valid policy: accepting an allowed SDD and rejecting a forbidden path both
+  continue to work. Valid empty policy: unchanged semantics.
+- Tests exercise the real `runValidate` path, rather than only simulating helpers.
+- No writes to vault files during validation.
+- Go formatting, tests, vet, and builds pass; independent review and the Work Log
+  record observed results, issues, and actual corrections.
 
 ## Constitution Check
 
-Specifica prima del codice; esecuzione in worktree dedicato; nessun gate aggirato;
-errori espliciti; test significativi; nessun segreto o ampliamento dei permessi;
-commit con riferimento FD e attribuzione AI. Gate 1 superato sulla revisione 2.
+Specification before code; execution in a dedicated worktree; no bypassed gates;
+explicit errors; meaningful tests; no secrets or expanded permissions; commits
+with an FD reference and AI attribution. Gate 1 passed on revision 2.
 
-## Verifica e chiusura
+## Verification and closure
 
-Gate 2 verificato il 1 dicembre: SDD-001 completata, suite completa Go 1.25.14,
-test comando/vet/build Go 1.27.4, 18 casi CLI e review indipendente superati.
-Incompatibilità preesistente della suite MCP con Go 1.27.4 riprodotta sulla
-baseline e tracciata separatamente in `forgia-c2z`. Gate 3: Work Log e retrospettiva
-aggregati in `.forgia/CHANGELOG.md`. Chiusura tecnica del pilota; non attesta una
-release pubblicata né la realizzazione del futuro framework di contratti.
+Gate 2 verified on 1 December: SDD-001 completed; the full Go 1.25.14 suite,
+command tests/vet/build on Go 1.27.4, 18 CLI cases, and independent review passed.
+The pre-existing MCP suite incompatibility with Go 1.27.4 was reproduced on the
+baseline and tracked separately as `forgia-c2z`. Gate 3: the Work Log and
+retrospective were aggregated in `.forgia/CHANGELOG.md`. This is the pilot's
+technical closure; it does not attest to a published release or implementation
+of the future contract framework.

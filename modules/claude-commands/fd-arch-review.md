@@ -212,4 +212,4 @@ Assemble the final report with this exact structure:
 - **Never silently skip a section**: Always report all 5 sections, even if a section finds nothing (e.g., "No anti-patterns detected").
 - **Language-aware**: Use the loaded language conventions from `.forgia/dev-guide/lang/` to guide pattern detection and anti-pattern checks. Do not apply Go patterns to a Python codebase or vice versa.
 - **Advisory, not a gate**: This command produces a report for human review. It does NOT block `/fd-review` or `/fd-sdd`. Do not set or modify any FD frontmatter fields.
-- **Italian for user-facing messages**: Error messages in Italian. Report structure labels in English for consistency with other Forgia reports.
+- **Language continuity**: saved reports follow the FD/vault language or an explicit project decision; user-facing messages follow the conversation language. Preserve parser-required report labels.

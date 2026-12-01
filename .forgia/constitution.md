@@ -39,8 +39,16 @@
 
 ## Communication
 
-- Italian for documentation and communication
+- Follow explicit user/project language decisions; otherwise preserve the language
+  of an existing document, inherit the parent FD language for SDDs, and use the
+  established vault language for new FDs. Ask if no language is established.
+- Forgia's own new documentation and specifications use English. The chat language
+  does not change artifact language; user conversations follow the user's language.
+- Preserve machine-readable keys, IDs, status values, and parser-required headings.
 - English for code, variable names, comments in code
+
+Language policy revised on 2026-12-01 at the user's explicit request; versioned
+in Git. This supersedes the earlier Italian-only documentation requirement.
 
 ---
 

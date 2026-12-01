@@ -6,7 +6,7 @@ Spec-driven development framework. Forge specs into code.
 
 ```
 FD (Feature Design)  →  SDD (Spec-Driven Development)  →  Code
- "cosa e perche"         "agent-ready prompt"              output
+ "what and why"         "agent-ready prompt"              output
  1 FD                    N SDD                             N agent
 ```
 
@@ -33,7 +33,9 @@ FD (Feature Design)  →  SDD (Spec-Driven Development)  →  Code
 
 ## Conventions
 
-- Italian for docs/communication, English for code
+- Preserve the established language of project documents; SDDs inherit their FD's language, new FDs inherit the vault's language. An explicit user/project decision takes precedence. Do not infer document language from the chat.
+- Forgia's own new documentation and specifications use English. User conversations follow the user's language. Keep code, identifiers, and parser-required section markers unchanged.
+- Beads is optional; follow the source-of-truth and tracking rules in `AGENTS.md`. Preserve existing tracker records and do not require a Dolt push without a configured, authorized remote.
 - Commit format: `feat|fix|docs|refactor: description`
 - FD-linked commits: `feat(FD-NNN): description`
 - `Co-Authored-By` when AI-generated

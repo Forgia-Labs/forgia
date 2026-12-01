@@ -2,6 +2,13 @@ Create a new Feature Design (FD) in the Forgia vault.
 
 ## Instructions
 
+Before writing the FD, resolve its document language from an explicit user/project
+decision or the established language of existing FDs and the vault. Ask if there
+is no clear convention. Do not switch document language to match a chat or an
+issue's wording. Preserve schema keys, IDs, status values, paths, and required
+section markers. User-facing messages follow the conversation language; quoted
+messages below are examples, not a required output locale.
+
 1. Parse arguments from: $ARGUMENTS
    Format: `[description or GitHub/GitLab issue URL/reference] [--repo owner/repo] [--gitlab-host hostname] [--context path]`
    - First argument can be:
