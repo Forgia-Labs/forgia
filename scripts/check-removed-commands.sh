@@ -5,17 +5,19 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-paths=(README.md CLAUDE.md CONTRIBUTING.md install.sh docs-site/content modules/claude-commands)
+paths=(README.md CLAUDE.md CONTRIBUTING.md install.sh docs docs-site/content modules/claude-commands)
 
 for p in "${paths[@]}"; do
   [ -e "$p" ] || { echo "missing path: $p" >&2; exit 2; }
 done
 
-# Intentionally not scanned: docs/ (historical design documents) and
-# .forgia/fd, .forgia/sdd (planning records) may mention removed features.
+# Intentionally not scanned: docs/history/ (archived pre-0.8 design documents),
+# docs/release-notes/ (they name removed features on purpose), and
+# .forgia/fd, .forgia/sdd (planning records) which may mention removed features.
 # grep exit status: 0 match, 1 no match, >=2 error (which must fail the gate).
 rc=0
-matches=$(grep -rnE 'forgia (exec|batch|watch)\b|[Oo][Pp][Ee][Nn][Hh][Aa][Nn][Dd][Ss]' "${paths[@]}") || rc=$?
+matches=$(grep -rnE --exclude-dir=history --exclude-dir=release-notes \
+  'forgia (exec|batch|watch)\b|[Oo][Pp][Ee][Nn][Hh][Aa][Nn][Dd][Ss]' "${paths[@]}") || rc=$?
 if [ "$rc" -ge 2 ]; then
   echo "grep failed with status $rc" >&2
   exit "$rc"

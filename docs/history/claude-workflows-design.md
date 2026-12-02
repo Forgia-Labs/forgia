@@ -139,4 +139,4 @@ return outcomes.filter(Boolean)
 - **Complements** Conductor: Conductor is human-driven worktrees on macOS;
   workflows are script-driven fan-out inside one session. Use workflows for
   batch/parallel SDD exec, Conductor for interactive single-branch work.
-- Cross-refs: `docs/conductor-integration.md`, `docs/agent-orchestrators.md`.
+- Cross-refs: `docs/history/conductor-integration.md`, `docs/history/agent-orchestrators.md`.

@@ -7,26 +7,24 @@ navigation:
 
 # Forgia
 
-Forgia is a spec-driven development framework that transforms Feature Designs into agent-ready specs. Forgia plans, validates and hands off; it does not execute SDDs.
+Forgia is a spec-driven development framework. It turns an idea into an architecture, a Feature Design (FD) and agent-ready specs (SDDs), and keeps them in a `.forgia/` vault inside your repository. **Forgia plans, validates and hands off; it does not execute SDDs.** Implementation happens in an external environment of your choice: an agent client, a coordinator, CI, or a developer.
 
 ```
 FD (Feature Design)  →  SDD (Spec-Driven Dev)  →  Code
-humans decide            agents implement           output
+humans decide            external executors         output
 ```
 
-## How it works
+## Start here
 
-1. **Create a Feature Design** — describe what to build and why, with architecture and trade-offs
-2. **Review the FD** — a gate ensures problem clarity, diagrams, and interfaces are defined
-3. **Generate SDDs** — one execution spec per component, ready for agents
-4. **Validate and hand off** — give each SDD to your external execution environment, or implement it manually
-5. **Verify and close** — confirm work logs are filled, acceptance criteria met
+- [Getting Started](/docs/getting-started) — one linear path: install, initialize, plan, validate, hand off
+- [CLI Reference](/docs/cli) — every `forgia` command, flags and expected output
+- [MCP](/docs/mcp) — connect an MCP client, ordinary and authoring modes, tools and revisions
+- [Examples](/docs/examples) — a runnable example repository with a checked-in sample vault and a smoke test
 
-## Quick links
+## Going deeper
 
-- [Getting Started](/docs/getting-started) — install and run your first workflow
-- [FD Guide](/docs/fd) — create, review, and close Feature Designs
-- [SDD Guide](/docs/sdd) — generate Spec-Driven Dev specs and hand them off
-- [Migrating from 0.7](/docs/getting-started/migration) — what changed in 0.8
-- [CLI Reference](/docs/cli) — all `forgia` commands
+- [Feature Designs](/docs/fd) — create, review and close FDs
+- [Spec-Driven Dev](/docs/sdd) — generate SDDs and [hand them off](/docs/sdd/handoff)
 - [Constitution](/docs/constitution) — project rules and conventions
+- [Feature Lifecycle](/docs/getting-started/lifecycle) — how a feature moves through Forgia
+- [Migrating from 0.7](/docs/getting-started/migration) — what changed in 0.8

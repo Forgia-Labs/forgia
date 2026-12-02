@@ -852,7 +852,7 @@ flowchart TD
 ## References
 
 - [go-integration-guide.md](go-integration-guide.md) — Go code patterns, process management
-- [Forgia README](../README.md) — user-facing documentation
+- [Forgia README](../../README.md) — user-facing documentation
 - [Doc 09 — Architecture-Driven Development](../../docs/spec-driven-development/09-architecture-driven-development.md) — conceptual model (in ai-bots knowledge base)
 - [C4 Model](https://c4model.com/)
 - [DDD Bounded Context](https://martinfowler.com/bliki/BoundedContext.html)

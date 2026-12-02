@@ -5,27 +5,32 @@ Spec-driven development framework. Forge specs into code.
 ## Architecture
 
 ```
-FD (Feature Design)  →  SDD (Spec-Driven Development)  →  Code
- "what and why"         "agent-ready prompt"              output
- 1 FD                    N SDD                             N agent
+FD (Feature Design)  →  SDD (Spec-Driven Development)  →  handoff
+ "what and why"         "agent-ready prompt"              to an external
+ 1 FD                    N SDD                             execution environment
 ```
 
 - **FD** = functional design document for humans (decisions, trade-offs, architecture)
 - **SDD** = structured execution contract for agents (scope, interfaces, constraints, tests, acceptance criteria)
 - **Constitution** = immutable project rules (style, security, conventions)
 
+Forgia plans, validates and hands off. It does not execute SDDs. See
+`docs/architecture.md` for the current design.
+
 ## Stack
 
 - **CLI**: `cmd/forgia/` (Go, Cobra)
-- **Task runner**: mise (install, run, status, doctor)
+- **Task runner**: mise (build, test, optional tool installs)
 - **Agent runtime**: none in Forgia; SDDs are handed off to an external execution environment
-- **Vault**: Obsidian (dataview, kanban, templater)
-- **AI commands**: Claude Code slash commands (`/fd-*`, `/sdd-*`, `/project-init`)
+- **MCP server**: `forgia mcp serve` (ordinary mode) and `--authoring` mode, see `docs/native-mcp-authoring.md`
+- **Planning harness**: `forgia skill` runs a planning method on a user-configured profile
+- **Vault**: `.forgia/` directory, Obsidian-compatible (dataview, kanban, templater)
+- **Methods**: `/fd-*`, `/sdd-*`, `/arch-*`, `/project-init` as optional Claude Code slash commands
 
 ## Key Concepts
 
 1. FD is a design document — humans decide
-2. SDD is an agent-ready prompt — agents execute
+2. SDD is an agent-ready prompt — an agent in the external execution environment implements it
 3. 1 FD produces N SDD (one per component/crate/service)
 4. Each SDD is implemented in isolation by the external execution environment (worktree or container)
 5. Work Log in SDD is mandatory — tracks decisions, output, retrospective
@@ -40,3 +45,4 @@ FD (Feature Design)  →  SDD (Spec-Driven Development)  →  Code
 - FD-linked commits: `feat(FD-NNN): description`
 - `Co-Authored-By` when AI-generated
 - Shell: `set -euo pipefail`, local vars, explicit errors
+- Do not describe removed commands (`exec`, `batch`, `watch`) or the former agent runtime in current docs; `scripts/check-removed-commands.sh` enforces this outside `docs/history/` and `docs/release-notes/`.

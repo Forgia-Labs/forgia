@@ -43,7 +43,7 @@ navigation:
 
 ## On pass
 
-FD status changes to `approved`. Work can proceed to `/fd-sdd`.
+A passing review does not change the FD status. A person then records the approval in the FD frontmatter (`status: approved`, `reviewed: true`, `reviewer`). Work can proceed to `/fd-sdd` once that is recorded.
 
 ## On failure
 

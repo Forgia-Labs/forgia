@@ -236,7 +236,7 @@ parses it — that stays a Forgia concern.
 
 ## References
 
-- `docs/agent-orchestrators.md` — landscape of agent orchestrators
+- `docs/history/agent-orchestrators.md` — landscape of agent orchestrators
 - Hermellino ADR-004 — Mission schema
 - Conductor docs (sparse): https://www.conductor.build/docs
 - OpenCode Zen Go model catalog and endpoint matrix:
