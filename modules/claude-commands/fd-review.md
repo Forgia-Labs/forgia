@@ -4,6 +4,8 @@ Perform mandatory review of a Feature Design before SDD generation.
 
 Given FD identifier: $ARGUMENTS
 
+0. **Independence.** This command may record a review (`reviewed`, `reviewer`, `status`) only when you are the reviewing agent and are independent of the FD's author: a session that wrote or revised this FD must not approve it. If you authored it, perform no approval and tell the user to run `/fd-review` in a separate reviewer session. Record only a review that actually happened; never record one on someone else's behalf.
+
 1. Read the specified FD file from `.forgia/fd/`
 2. Read the project constitution from `.forgia/constitution.md`
 3. Read the dev-guide conventions from `.forgia/dev-guide/` (general files)
@@ -38,29 +40,30 @@ Given FD identifier: $ARGUMENTS
 - [ ] Security guardrails reviewed (`.forgia/guardrails/deny.toml`)
 - [ ] No proposed interfaces expose or require secrets in plaintext
 - [ ] No file patterns in the FD would violate deny.toml read/write/execute rules
-- [ ] **Threat model** (advisory) — check if `.forgia/fd/FD-NNN-threat-model.md` exists. If present, note "Threat model available" and verify it covers the FD's components. If missing, flag as advisory: "Threat model non presente — considera `/fd-threat-model FD-NNN` per analisi di sicurezza." This is NOT a blocker — the FD can still pass review without a threat model.
+- [ ] **Threat model** (advisory) — check if `.forgia/fd/FD-NNN-threat-model.md` exists. If present, note "Threat model available" and verify it covers the FD's components. If missing, flag as advisory: "Threat model not present — consider `/fd-threat-model FD-NNN` for a security analysis." This is NOT a blocker — the FD can still pass review without a threat model.
 
 ### Verification
 - [ ] Verification criteria are defined and sufficient
 - [ ] Each criterion is objectively testable
 
 5. If ALL checks pass (excluding advisory items):
-   - Set `reviewed: true` and `reviewer: "claude"` in frontmatter
+   - Set `reviewed: true` and `reviewer: "<your actual identity, e.g. the agent and model name>"` in frontmatter (use `forgia_vault_fd_update` with the revision you reviewed, or edit the frontmatter directly)
    - Update status to "approved"
    - **Competitive FD check**: if the FD has `competes_with` entries, warn the user:
-     "ATTENZIONE: Approvare FD-NNN rejecta automaticamente i competitor: FD-XXX, FD-YYY. Procedere? (Y/n)"
+     "WARNING: Approving FD-NNN automatically rejects the competitors: FD-XXX, FD-YYY. Proceed? (Y/n)"
      If confirmed, set competitor FDs to `status: rejected`, `superseded_by: FD-NNN`, `rejected_reason: "Superseded by FD-NNN after review"`.
      If the user declines, set `reviewed: true` but keep `status: planned` (reviewed but not yet approved — team decision pending).
-   - Report: "APPROVATO — FD pronto per generazione SDD. Usa /fd-sdd FD-NNN"
+   - Report: "APPROVED — FD ready for SDD generation. Use /fd-sdd FD-NNN"
    - If any advisory items have recommendations, include them after the approval as "Note advisory" (e.g., missing threat model suggestion)
 
 6. If ANY non-advisory check fails:
    - Keep `reviewed: false`
    - List all failed checks with specific feedback
-   - Report: "REVISIONE RICHIESTA" with action items
+   - Report: "CHANGES REQUIRED" with action items
 
 ## Important
 
 - This is a GATE — the FD CANNOT proceed to SDD generation without passing review
 - Be strict: vague problems, missing diagrams, or undefined interfaces are failures
 - Always check against the constitution
+- Forgia stores the review fields but cannot verify them. Never set `reviewed: true` or an approval status unless every blocking check above passed in this session

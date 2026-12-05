@@ -1,6 +1,3 @@
-# OpenHands local config (contains API keys)
-modules/openhands/config.toml
-
 # OS
 .DS_Store
 
@@ -27,3 +24,6 @@ dist/
 .data/
 .output/
 dist/
+
+# nuxt generate symlink (absolute path, never commit)
+/docs-site/dist

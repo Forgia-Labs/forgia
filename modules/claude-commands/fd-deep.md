@@ -19,6 +19,8 @@ Given FD identifier: $ARGUMENTS
 
 ## Important
 
+- **Limitation:** this method needs an agent client that can launch sub-agents and read the project source. It is not available from `forgia skill` (the shell harness has only the Forgia authoring tools and no source access). If sub-agents or source reading are not available in this session, say so explicitly, state which of the four analyses could not be performed, and do not write a synthesis that pretends they were done
+
 - This command is for COMPLEX problems that benefit from multi-angle analysis
 - For simple FDs, use /fd-explore instead
 - Always preserve existing FD content — append the analysis, don't overwrite

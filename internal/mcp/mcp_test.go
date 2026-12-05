@@ -27,6 +27,17 @@ func (m *mockProvider) Call(ctx context.Context, tool string, params map[string]
 	return fmt.Sprintf("called %s", tool), nil
 }
 
+// nativeMockProvider wraps mockProvider and implements NativeMCPResultProvider,
+// simulating a subprocess MCP provider whose Call results are already a
+// conformant CallToolResult envelope that must not be re-wrapped.
+type nativeMockProvider struct {
+	mockProvider
+}
+
+func (m *nativeMockProvider) ReturnsMCPResult() bool { return true }
+
+var _ NativeMCPResultProvider = (*nativeMockProvider)(nil)
+
 func TestNewProviderRegistry(t *testing.T) {
 	r := NewProviderRegistry()
 	if r == nil {

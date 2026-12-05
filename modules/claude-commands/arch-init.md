@@ -11,17 +11,27 @@ Given arguments: $ARGUMENTS
 
 2. **Pre-flight checks**:
 
-   a. Verify `.forgia/` exists. If not, tell the user: "Vault non inizializzato. Esegui `/project-init` prima."
+   a. Verify `.forgia/` exists. If not, tell the user: "Vault not initialized. Run `/project-init` first."
 
-   b. Check if `.forgia/architecture/` directory already exists AND contains any `.yaml` files. If it does, **refuse** and tell the user:
-      "Architettura gia' presente in `.forgia/architecture/`. Usa `/arch-update` per modificarla."
-      — then stop. Do NOT overwrite existing architecture files.
+   b. Determine whether authored architecture already exists. Call `forgia_vault_architecture_get` and `forgia_vault_context_get` (no arguments). Each slot reports a `state`:
+      - `missing` or `template` (the file is absent or byte-for-byte the untouched scaffold template): the slot is **initializable**. A vault that was just scaffolded contains only template files, so this is the normal starting point.
+      - `authored`: someone has already written content in the slot.
+
+      If **any** architecture slot or any context is `authored`, **refuse** and tell the user:
+      "Architecture already exists in `.forgia/architecture/`. Use `/arch-update` to change it."
+      — then stop. Do NOT overwrite authored files.
+
+      If the tools report `conflict: true` (legacy architecture data such as `architecture/system.yaml` is present), stop and tell the user to resolve the legacy files first; do not write.
+
+      If the Forgia vault tools are not available in this session, inspect `.forgia/architecture/*.yaml` and `.forgia/contexts/*.yaml` directly instead: a file whose bytes equal the scaffold template in `modules/vault-template/` counts as initializable, any other content counts as authored.
 
 3. **Check MCP Availability** (Step 0.5):
 
+   The knowledge step is **optional**. It is used only if the knowledge-graph tool `forgia_arch_init` is available; the native authoring tools (`forgia_vault_*`) do not provide it.
+
    a. Attempt to call `forgia_arch_init` (or `tools/list`) with a 3-second timeout.
    b. If successful: note "Knowledge graph available — using MCP composite skills for enhanced architecture extraction" and set `MCP_AVAILABLE=true`.
-   c. If failed/timeout: note "Knowledge graph not available — using direct directory scanning" and set `MCP_AVAILABLE=false`.
+   c. If failed/timeout/not registered: note "Knowledge graph not available — the design is brief-driven (built from the brief and the files read in the next steps)" and set `MCP_AVAILABLE=false`. This is the normal case in authoring mode and when the planning method runs from the shell; do not treat it as an error.
    d. Cache this result — do not re-check MCP on subsequent steps.
 
    > MCP communication is local-only (stdio, same user) — no network exposure.
@@ -39,14 +49,7 @@ Given arguments: $ARGUMENTS
    - `.forgia/config.toml`
    - Actually **read the content** of discovered files — do not just list them.
 
-5. **Read vault template schemas** — these define the exact YAML structure for output:
-   - `modules/vault-template/architecture/system-context.yaml`
-   - `modules/vault-template/architecture/containers.yaml`
-   - `modules/vault-template/architecture/technology-decisions.yaml`
-   - `modules/vault-template/architecture/quality-attributes.yaml`
-   - `modules/vault-template/architecture/constraints.yaml`
-   - `modules/vault-template/architecture/glossary.yaml`
-   - `modules/vault-template/contexts/_template.yaml`
+5. **Read the rules and templates** — they define the exact YAML structure for output. Call `forgia_vault_authoring_context` with `kind: "architecture"`: it returns the constitution, the deny policy, the developer guides, the six architecture files, `contexts/_template.yaml` and every authored context, with their revisions. Without the Forgia vault tools, read these files directly from `.forgia/` (the schema templates are also in `modules/vault-template/architecture/` and `modules/vault-template/contexts/_template.yaml` in the Forgia source).
 
 6. **Optional enrichment** — only if `--enrich` flag was provided:
 
@@ -56,7 +59,7 @@ Given arguments: $ARGUMENTS
       - `get_architecture` — retrieve existing architecture knowledge
       - `search_graph` with relevant terms from the brief — find relationships, routes, packages, call paths
    c. If codebase-memory-mcp is NOT available, warn the user:
-      "codebase-memory-mcp non disponibile. Procedo senza enrichment dal codice."
+      "codebase-memory-mcp not available. Continuing without code enrichment."
       — then continue without enrichment. Do NOT fail.
    d. Merge enrichment data with the brief: enrichment fills gaps, brief takes precedence for explicit choices.
 
@@ -64,7 +67,7 @@ Given arguments: $ARGUMENTS
 
    **If MCP_AVAILABLE**: use `forgia_arch_init` to extract architecture knowledge from the codebase knowledge graph. The tool maps the output to `.forgia/architecture/` YAML structure (system-context, containers, technology-decisions). Merge MCP results with the brief — brief takes precedence for explicit choices, MCP fills gaps.
 
-   **If MCP_AVAILABLE=false** (or fallback): analyze the brief and project context manually.
+   **If MCP_AVAILABLE=false** (or fallback): the design is brief-driven — analyze the brief and the project context manually. Say so in the final report.
 
    Determine:
    - **System name**: inferred from README, project directory, or brief
@@ -76,7 +79,9 @@ Given arguments: $ARGUMENTS
 
    If the brief is empty or not provided, generate placeholder structures with TODO markers for every field.
 
-8. **Generate architecture files** — create these files in `.forgia/architecture/`:
+8. **Generate architecture files** — write these files in `.forgia/architecture/`.
+
+   Write each file with `forgia_vault_architecture_write`: `path` is relative to `.forgia` (for example `architecture/system-context.yaml`), `mode` is `initialize`, and `expected_revision` is the revision returned by `forgia_vault_architecture_get` for that slot (`"absent"` for a missing file). `initialize` replaces an untouched template or creates the file and refuses authored content. After writing, read the slot back and compare `content` and `revision` with what you sent. Without the vault tools, write the files directly under the same rules.
 
    ### `.forgia/architecture/system-context.yaml`
    ```yaml
@@ -175,7 +180,7 @@ Given arguments: $ARGUMENTS
    - Extract domain-specific terms from the brief
    - If no terms detected, create one placeholder with TODO comments
 
-9. **Generate bounded context files** — create one file per detected context in `.forgia/contexts/`:
+9. **Generate bounded context files** — write one file per detected context in `.forgia/contexts/` with `forgia_vault_context_write` (`name` is the kebab-case context name, `mode` is `initialize`, `expected_revision` from `forgia_vault_context_get`, `"absent"` for a new context). The YAML `name` must equal the requested `name`:
 
    ### `.forgia/contexts/<context-name>.yaml`
    ```yaml
@@ -218,12 +223,14 @@ Given arguments: $ARGUMENTS
 
 11. **Report results** to the user:
     - List all created files
-    - Show counts: "Creati N container e M bounded context."
-    - Suggest next step: "Prossimo passo: rivedi i file generati e poi esegui `/arch-review` per la validazione."
+    - Show counts: "Created N containers and M bounded contexts."
+    - State whether the design was brief-driven (no knowledge graph) or enriched
+    - Suggest next step: "Next step: review the generated files, then run `/arch-review` to validate them."
 
 ## Important
 
-- **Never overwrite** existing `.forgia/architecture/` or `.forgia/contexts/` files — if they exist, refuse and suggest `/arch-update`
+- **Never overwrite authored** `.forgia/architecture/` or `.forgia/contexts/` files — if any is authored, refuse and suggest `/arch-update`. Untouched scaffold templates are not authored content and are initialized normally
+- **Never set review or approval fields.** Do not change `reviewed`, `reviewer` or any approval status anywhere; every generated context keeps `reviewed: false`. Review is performed by an independent reviewer outside this command
 - The brief is the primary input — generate best-effort architecture from it
 - With `--enrich`, codebase-memory-mcp is supplementary — brief always takes precedence
 - Without `--enrich`, do NOT attempt to use codebase-memory-mcp

@@ -2,15 +2,16 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"log/slog"
-	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 
 	forgia "github.com/forgia-labs/forgia"
 	"github.com/forgia-labs/forgia/internal/config"
-	"github.com/forgia-labs/forgia/internal/guardrails"
 	"github.com/forgia-labs/forgia/internal/mcp"
 	"github.com/forgia-labs/forgia/internal/skill"
 	"github.com/forgia-labs/forgia/internal/vault"
@@ -26,36 +27,127 @@ var mcpServeCmd = &cobra.Command{
 	Use:   "serve",
 	Short: "Start Forgia as an MCP server on stdio",
 	Long:  "Starts a JSON-RPC 2.0 MCP server reading from stdin and writing to stdout. Blocks until SIGINT/SIGTERM or stdin EOF.",
-	RunE:  runMCPServe,
+	RunE:  runMCPServeReported,
 }
 
 func init() {
 	rootCmd.AddCommand(mcpCmd)
 	mcpCmd.AddCommand(mcpServeCmd)
+	addServeFlags(mcpServeCmd)
+}
+
+func addServeFlags(cmd *cobra.Command) {
+	cmd.Flags().String("project-root", "", "existing project directory to bind (requires --authoring)")
+	cmd.Flags().Bool("authoring", false, "serve the root-bound native authoring tools (requires --project-root)")
+}
+
+// serveOptions is the validated startup selection.
+type serveOptions struct {
+	projectRoot string
+	authoring   bool
+}
+
+// parseServeOptions enforces the paired-flag contract before any filesystem
+// access: both flags together select authoring, neither keeps ordinary
+// current-directory mode, and any other combination is a usage error.
+func parseServeOptions(cmd *cobra.Command) (serveOptions, error) {
+	flags := cmd.Flags()
+	root, _ := flags.GetString("project-root")
+	authoring, _ := flags.GetBool("authoring")
+	rootSet := flags.Changed("project-root")
+	switch {
+	case rootSet && strings.TrimSpace(root) == "":
+		return serveOptions{}, errors.New("mcp serve: --project-root must not be empty")
+	case rootSet && !authoring:
+		return serveOptions{}, errors.New("mcp serve: --project-root requires --authoring")
+	case authoring && !rootSet:
+		return serveOptions{}, errors.New("mcp serve: --authoring requires an explicit --project-root")
+	}
+	return serveOptions{projectRoot: root, authoring: authoring}, nil
+}
+
+// runMCPServeReported runs the server and writes a startup/serve failure and
+// its cause exactly once to stderr. The root command silences Cobra's own error
+// printing for every command, so this surface reports its own; stdout stays
+// reserved for protocol frames.
+func runMCPServeReported(cmd *cobra.Command, args []string) error {
+	err := runMCPServe(cmd, args)
+	if err != nil {
+		fmt.Fprintf(cmd.ErrOrStderr(), "forgia: %v\n", err)
+		return &ExitError{Code: 1, Err: err, Reported: true}
+	}
+	return nil
 }
 
 func runMCPServe(cmd *cobra.Command, args []string) error {
-	logger := slog.With("command", "mcp-serve")
+	opts, err := parseServeOptions(cmd)
+	if err != nil {
+		return err
+	}
 
 	// Context with signal-based cancellation.
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()
 
-	// 1. Open vault.
+	if opts.authoring {
+		return serveAuthoring(ctx, opts.projectRoot, cmd.InOrStdin(), cmd.OutOrStdout())
+	}
+	return serveOrdinary(ctx, cmd.InOrStdin(), cmd.OutOrStdout())
+}
+
+// serveAuthoring binds one project root and exposes only the native authoring
+// tools. Providers, composite skills, enrichment and every optional process are
+// bypassed; an existing vault's policy must load before anything is served.
+func serveAuthoring(ctx context.Context, root string, in io.Reader, out io.Writer) error {
+	logger := slog.With("command", "mcp-serve", "mode", "authoring")
+	store, err := vault.OpenStore(root)
+	if err != nil {
+		return fmt.Errorf("mcp serve: bind project root: %w", err)
+	}
+	defer store.Close()
+	if _, err := store.State(ctx); err != nil {
+		return fmt.Errorf("mcp serve: inspect vault: %w", err)
+	}
+	registry := mcp.NewProviderRegistry()
+	registry.Register(mcp.NewVaultProvider(store, mcp.ModeAuthoring, nil))
+	server := mcp.NewMCPServer(mcp.NewStdioTransport(in, out), registry, nil, Version)
+	logger.InfoContext(ctx, "starting MCP server on stdio", "root", store.RootPath())
+	return finishServe(ctx, logger, server.Serve(ctx))
+}
+
+func serveOrdinary(ctx context.Context, in io.Reader, out io.Writer) error {
+	logger := slog.With("command", "mcp-serve", "mode", "ordinary")
+
+	// 1. Open vault and bind the safe store to the current directory.
 	v, err := vault.Open(".")
 	if err != nil {
 		return fmt.Errorf("mcp serve: open vault: %w", err)
 	}
 	logger.InfoContext(ctx, "vault opened", "dir", v.Dir())
+	store, err := vault.OpenStore(".")
+	if err != nil {
+		return fmt.Errorf("mcp serve: bind project root: %w", err)
+	}
+	defer store.Close()
 
-	// 2. Load config.
+	// 2. The actual deny policy must load and parse before any provider starts.
+	state, err := store.State(ctx)
+	if err != nil {
+		return fmt.Errorf("mcp serve: load guardrails policy: %w", err)
+	}
+	if state != vault.VaultPresent {
+		return errors.New("mcp serve: vault not found")
+	}
+	logger.InfoContext(ctx, "guardrails policy loaded")
+
+	// 3. Load config.
 	cfg, err := config.LoadConfig(ctx, v.Dir())
 	if err != nil {
 		return fmt.Errorf("mcp serve: load config: %w", err)
 	}
 	logger.InfoContext(ctx, "config loaded")
 
-	// 3. Wire providers (create + start).
+	// 4. Wire providers (create + start).
 	providers, err := mcp.WireProviders(ctx, cfg)
 	if err != nil {
 		return fmt.Errorf("mcp serve: wire providers: %w", err)
@@ -63,44 +155,37 @@ func runMCPServe(cmd *cobra.Command, args []string) error {
 	defer providers.StopAll()
 	logger.InfoContext(ctx, "providers wired")
 
-	// 4. Load skill registry with embedded slash commands.
+	// 5. Load skill registry with embedded slash commands.
 	skills := skill.NewRegistry()
 	if err := skills.LoadEmbedded(forgia.SlashCommandFS()); err != nil {
 		return fmt.Errorf("mcp serve: load embedded skills: %w", err)
 	}
 	logger.InfoContext(ctx, "embedded skills loaded")
 
-	// 5. Register composite skills (knowledge graph wrappers).
+	// 6. Register composite skills (knowledge graph wrappers).
 	if err := skill.RegisterCompositeSkills(skills, providers, v.(skill.VaultReader)); err != nil {
 		return fmt.Errorf("mcp serve: register composite skills: %w", err)
 	}
 	logger.InfoContext(ctx, "composite skills registered")
 
-	// 6. Register vault provider (FD/SDD CRUD tools).
-	var g *guardrails.Guardrails
-	if gData, err := v.GuardrailsRaw(ctx); err == nil {
-		g, _ = guardrails.Parse(gData)
-	}
-	vaultProvider := mcp.NewVaultProvider(v, g, providers)
-	providers.Register(vaultProvider)
+	// 7. Register the policy-aware vault provider (FD/SDD tools).
+	providers.Register(mcp.NewVaultProvider(store, mcp.ModeOrdinary, providers))
 	logger.InfoContext(ctx, "vault provider registered")
 
-	// 7. Create MCP server.
-	transport := mcp.NewStdioTransport(os.Stdin, os.Stdout)
-	server := mcp.NewMCPServer(transport, providers, skills)
-
-	// 8. Serve — blocks until signal or stdin EOF.
+	// 8. Create MCP server and serve until signal or stdin EOF.
+	server := mcp.NewMCPServer(mcp.NewStdioTransport(in, out), providers, skills, Version)
 	logger.InfoContext(ctx, "starting MCP server on stdio")
+	return finishServe(ctx, logger, server.Serve(ctx))
+}
 
-	if err := server.Serve(ctx); err != nil {
+func finishServe(ctx context.Context, logger *slog.Logger, serveErr error) error {
+	if serveErr != nil {
 		if ctx.Err() != nil {
-			// 9. Graceful shutdown via signal — providers stopped by defer.
 			logger.InfoContext(ctx, "MCP server stopped (signal)")
 			return nil
 		}
-		return fmt.Errorf("mcp serve: %w", err)
+		return fmt.Errorf("mcp serve: %w", serveErr)
 	}
-
 	logger.InfoContext(ctx, "MCP server stopped (stdin EOF)")
 	return nil
 }

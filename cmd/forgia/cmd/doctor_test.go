@@ -3,78 +3,9 @@ package cmd
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
-
-func TestCheckAPIKeys_BothSet(t *testing.T) {
-	// t.Setenv is incompatible with t.Parallel in Go.
-
-	t.Setenv("ANTHROPIC_API_KEY", "test-key-value")
-	t.Setenv("OPENAI_API_KEY", "test-key-value")
-
-	r := checkAPIKeys()
-	if r.status != "pass" {
-		t.Errorf("expected pass when both keys set, got %s", r.status)
-	}
-	if r.name != "llm api key" {
-		t.Errorf("expected name 'llm api key', got %q", r.name)
-	}
-}
-
-func TestCheckAPIKeys_AnthropicOnly(t *testing.T) {
-	// t.Setenv is incompatible with t.Parallel in Go.
-
-	t.Setenv("ANTHROPIC_API_KEY", "test-key-value")
-	t.Setenv("OPENAI_API_KEY", "")
-
-	r := checkAPIKeys()
-	if r.status != "pass" {
-		t.Errorf("expected pass when ANTHROPIC_API_KEY set, got %s", r.status)
-	}
-}
-
-func TestCheckAPIKeys_OpenAIOnly(t *testing.T) {
-	// t.Setenv is incompatible with t.Parallel in Go.
-
-	t.Setenv("ANTHROPIC_API_KEY", "")
-	t.Setenv("OPENAI_API_KEY", "test-key-value")
-
-	r := checkAPIKeys()
-	if r.status != "pass" {
-		t.Errorf("expected pass when OPENAI_API_KEY set, got %s", r.status)
-	}
-}
-
-func TestCheckAPIKeys_NoneSet(t *testing.T) {
-	// t.Setenv is incompatible with t.Parallel in Go.
-
-	t.Setenv("ANTHROPIC_API_KEY", "")
-	t.Setenv("OPENAI_API_KEY", "")
-
-	r := checkAPIKeys()
-	if r.status != "fail" {
-		t.Errorf("expected fail when no keys set, got %s", r.status)
-	}
-}
-
-func TestCheckAPIKeys_NeverLogsValue(t *testing.T) {
-	// t.Setenv is incompatible with t.Parallel in Go.
-
-	t.Setenv("ANTHROPIC_API_KEY", "super-secret-key-12345")
-	t.Setenv("OPENAI_API_KEY", "")
-
-	r := checkAPIKeys()
-	if r.status != "pass" {
-		t.Fatalf("expected pass, got %s", r.status)
-	}
-	// Verify the detail never contains the key value.
-	if r.detail != "" && r.detail != "super-secret-key-12345" {
-		// detail is empty on pass — this is correct
-	}
-	if r.detail == "super-secret-key-12345" {
-		t.Error("API key value leaked into check detail")
-	}
-}
 
 func TestParseCircuitBreakerState_Open(t *testing.T) {
 	t.Parallel()
@@ -217,23 +148,48 @@ func TestCheckBeadsCircuitBreaker_NoFiles(t *testing.T) {
 	}
 }
 
-func TestCheckOpenHandsImage_NoDocker(t *testing.T) {
-	t.Parallel()
+func TestDoctorResults_NoRuntimeChecks(t *testing.T) {
+	// An empty PATH keeps every optional tool probe inert.
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("PATH", t.TempDir())
+	t.Chdir(t.TempDir())
 
-	// If docker is missing from PATH, this should skip gracefully.
-	// We can't mock exec.LookPath easily, so just verify it doesn't panic.
-	r := checkOpenHandsImage(t.Context())
-	if r.name != "openhands image" {
-		t.Errorf("expected name 'openhands image', got %q", r.name)
+	// Forgia never needs or reads provider credentials: the result list must
+	// not depend on them.
+	t.Setenv("ANTHROPIC_API_KEY", "")
+	t.Setenv("OPENAI_API_KEY", "")
+	for _, r := range doctorResults(t.Context()) {
+		if strings.Contains(r.name, "api key") {
+			t.Errorf("unexpected credential check %q", r.name)
+		}
+		for _, banned := range []string{"docker", "openhands", "fswatch", "claude"} {
+			if strings.Contains(r.name, banned) && r.name != "claude-commands" {
+				t.Errorf("unexpected runtime check %q", r.name)
+			}
+		}
 	}
 }
 
-func TestCheckOpenHandsContainer_NoDocker(t *testing.T) {
-	t.Parallel()
-
-	r := checkOpenHandsContainer(t.Context())
-	if r.name != "openhands container" {
-		t.Errorf("expected name 'openhands container', got %q", r.name)
+func TestCheckObsoleteKeysIn(t *testing.T) {
+	dir := t.TempDir()
+	if got := checkObsoleteKeysIn(dir); len(got) != 0 {
+		t.Fatalf("no files: got %v", got)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "config.toml"), []byte("[runner]\ndefault=\"claude\"\n[docker]\nhost=\"x\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "config.local.toml"), []byte("[beads]\nauto_close_tasks=true\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := checkObsoleteKeysIn(dir)
+	if len(got) != 2 {
+		t.Fatalf("got %v, want 2 results", got)
+	}
+	if got[0].status == "fail" || !strings.Contains(got[0].detail, "config.toml: docker, runner") || !strings.Contains(got[0].detail, "obsolete, ignored") {
+		t.Errorf("unexpected detail %q (%s)", got[0].detail, got[0].status)
+	}
+	if !strings.Contains(got[1].detail, "config.local.toml: beads.auto_close_tasks") {
+		t.Errorf("unexpected detail %q", got[1].detail)
 	}
 }
 
@@ -245,4 +201,62 @@ func TestCheckKnowledgeLayer_NoTool(t *testing.T) {
 	if r.name != "codebase-memory-mcp" {
 		t.Errorf("expected name 'codebase-memory-mcp', got %q", r.name)
 	}
+}
+
+func writeUserConfig(t *testing.T, content string) {
+	t.Helper()
+	xdg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", xdg)
+	if err := os.MkdirAll(filepath.Join(xdg, "forgia"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(xdg, "forgia", "config.toml"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCheckPlanning(t *testing.T) {
+	bin := t.TempDir()
+	marker := filepath.Join(t.TempDir(), "ran")
+	harness := filepath.Join(bin, "harness")
+	if err := os.WriteFile(harness, []byte("#!/bin/sh\ntouch '"+marker+"'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	vault := t.TempDir()
+
+	t.Run("no config", func(t *testing.T) {
+		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+		got := checkPlanning(vault)
+		if len(got) != 1 || got[0].status != "skip" {
+			t.Errorf("got %+v", got)
+		}
+	})
+	t.Run("default resolves without launching", func(t *testing.T) {
+		writeUserConfig(t, "[planning]\ndefault_profile = \"p\"\n[planning.profiles.p]\nadapter = \"command\"\ncommand = \""+harness+"\"\n")
+		got := checkPlanning(vault)
+		if len(got) != 1 || got[0].status != "pass" || !strings.Contains(got[0].detail, harness) {
+			t.Errorf("got %+v", got)
+		}
+		if _, err := os.Stat(marker); err == nil {
+			t.Error("doctor launched the harness")
+		}
+	})
+	t.Run("unresolvable default fails", func(t *testing.T) {
+		writeUserConfig(t, "[planning]\ndefault_profile = \"p\"\n[planning.profiles.p]\nadapter = \"command\"\ncommand = \"/nonexistent/h\"\n")
+		got := checkPlanning(vault)
+		if len(got) != 1 || got[0].status != "fail" {
+			t.Errorf("got %+v", got)
+		}
+	})
+	t.Run("project-level planning reported", func(t *testing.T) {
+		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+		v := t.TempDir()
+		if err := os.WriteFile(filepath.Join(v, "config.local.toml"), []byte("[planning]\ndefault_profile=\"x\"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		got := checkPlanning(v)
+		if len(got) != 2 || got[0].name != "planning config" || !strings.Contains(got[0].detail, "config.local.toml") {
+			t.Errorf("got %+v", got)
+		}
+	})
 }

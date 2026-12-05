@@ -1,4 +1,4 @@
-Show execution status of all SDDs.
+Show the status of all SDDs as recorded in the vault.
 
 ## Instructions
 
@@ -9,15 +9,15 @@ Show execution status of all SDDs.
 ### Format
 
 ```
-=== SDD Execution Status ===
+=== SDD Status ===
 
 FD-001: My Feature
-  SDD-001  [done]         component-a     openhands   2h 15m   3 commits
+  SDD-001  [done]         component-a     external    2h 15m   3 commits
   SDD-002  [in-progress]  component-b     claude-code started 10m ago
   SDD-003  [planned]      component-c     (unassigned)
 
 FD-002: Another Feature
-  SDD-001  [assigned]     setup           openhands   (not started)
+  SDD-001  [assigned]     setup           external    (not started)
 
 Summary: 4 SDDs — 1 done, 1 in-progress, 1 assigned, 1 planned
 ```
@@ -35,4 +35,4 @@ Summary: 4 SDDs — 1 done, 1 in-progress, 1 assigned, 1 planned
 ## Important
 
 - This is a READ-ONLY operation
-- If checking OpenHands container status is possible (docker ps), include it
+- Status is what the SDD files record (frontmatter and Work Log). Forgia does not run or monitor executors, so it cannot tell whether an external executor is still running; treat a stale "in-progress" as something to ask the executor about

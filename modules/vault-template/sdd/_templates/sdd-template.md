@@ -95,7 +95,7 @@ tags: []
 
 ### Agent / Agente
 
-- **Executor**: <!-- openhands | claude-code | manual | name -->
+- **Executor**: <!-- claude-code | manual | name -->
 - **Started**: <!-- timestamp -->
 - **Completed**: <!-- timestamp -->
 - **Duration / Durata**: <!-- total time -->

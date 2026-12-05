@@ -49,7 +49,7 @@ func printDashboard(ctx context.Context, v vault.Vault) error {
 
 	if len(fds) == 0 {
 		fmt.Println("No Feature Designs found.")
-		fmt.Println("Create one with: forgia skill fd-new")
+		fmt.Println("Create one with: forgia skill fd-new --profile NAME (configure a planning profile in the user config first)")
 		return nil
 	}
 
@@ -122,7 +122,6 @@ func printDashboard(ctx context.Context, v vault.Vault) error {
 
 	// New enrichment sections — each degrades gracefully.
 	printOPSTasks(ctx, v.Dir())
-	printExecLogs(ctx, v.Dir())
 	printBeadsReady(ctx)
 	printKnowledgeStats(ctx)
 
@@ -223,85 +222,6 @@ func printOPSTasks(ctx context.Context, vaultDir string) {
 	fmt.Fprintf(w, "──\t─────\t────────\n")
 	for _, t := range tasks {
 		fmt.Fprintf(w, "%s\t%s\t%s\n", t.ID, t.Title, t.Priority)
-	}
-	w.Flush()
-}
-
-// ExecLog holds parsed fields from an execution JSON report.
-type ExecLog struct {
-	SDD             string `json:"sdd"`
-	FD              string `json:"fd"`
-	Runner          string `json:"runner"`
-	Started         string `json:"started"`
-	Completed       string `json:"completed"`
-	DurationSeconds int    `json:"duration_seconds"`
-	ExitCode        int    `json:"exit_code"`
-	Status          string `json:"status"`
-}
-
-// parseExecLog parses a JSON execution report.
-func parseExecLog(data []byte) (ExecLog, error) {
-	var log ExecLog
-	if err := json.Unmarshal(data, &log); err != nil {
-		return log, fmt.Errorf("parse exec log: %w", err)
-	}
-	return log, nil
-}
-
-// printExecLogs reads .forgia/logs/exec-*.json and displays a summary table.
-func printExecLogs(ctx context.Context, vaultDir string) {
-	logsDir := filepath.Join(vaultDir, "logs")
-	entries, err := os.ReadDir(logsDir)
-	if err != nil {
-		return
-	}
-
-	var logs []ExecLog
-	for _, e := range entries {
-		if e.IsDir() || !strings.HasPrefix(e.Name(), "exec-") || !strings.HasSuffix(e.Name(), ".json") {
-			continue
-		}
-		data, err := os.ReadFile(filepath.Join(logsDir, e.Name()))
-		if err != nil {
-			slog.WarnContext(ctx, "failed to read exec log", "file", e.Name(), "error", err)
-			continue
-		}
-		log, err := parseExecLog(data)
-		if err != nil {
-			slog.WarnContext(ctx, "failed to parse exec log", "file", e.Name(), "error", err)
-			continue
-		}
-		logs = append(logs, log)
-	}
-
-	if len(logs) == 0 {
-		return
-	}
-
-	// Sort by started timestamp descending (most recent first).
-	sort.Slice(logs, func(i, j int) bool {
-		return logs[i].Started > logs[j].Started
-	})
-
-	// Show at most 10 entries.
-	if len(logs) > 10 {
-		logs = logs[:10]
-	}
-
-	fmt.Println()
-	fmt.Println("--- Last Executions ---")
-
-	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintf(w, "SDD\tSTATUS\tDURATION\n")
-	fmt.Fprintf(w, "───\t──────\t────────\n")
-	for _, l := range logs {
-		sddLabel := l.SDD
-		if sddLabel == "" {
-			sddLabel = "(unknown)"
-		}
-		mins := l.DurationSeconds / 60
-		secs := l.DurationSeconds % 60
-		fmt.Fprintf(w, "%s\t[%s]\t%dm%ds\n", sddLabel, l.Status, mins, secs)
 	}
 	w.Flush()
 }

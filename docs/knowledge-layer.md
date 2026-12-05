@@ -1,55 +1,34 @@
-# Knowledge Layer — codebase-memory-mcp
+# Knowledge layer: codebase-memory-mcp (optional)
 
-The knowledge layer gives Forgia agents deep codebase understanding via
-[codebase-memory-mcp](https://github.com/nicobailey/codebase-memory-mcp),
-an MCP server that builds a semantic graph of your code (symbols, relations,
-call chains).
+The knowledge layer is an optional integration. When the `codebase-memory-mcp`
+binary is on your `PATH`, Forgia can use it as a code-graph provider (symbols,
+relations, call chains). Forgia works fully without it.
 
-In Forgia's tiered knowledge architecture this is **Tier 3** — structural
-intelligence that goes beyond file contents (Tier 1) and dev-guide conventions
-(Tier 2).
+In Forgia's tiered knowledge model this is **Tier 3**: structural intelligence that
+goes beyond file contents (Tier 1) and dev-guide conventions (Tier 2).
 
 ## Install
 
-### Binary download
-
-Download the latest release for your platform and place it in your `PATH`:
-
-```bash
-# macOS (Apple Silicon)
-curl -Lo codebase-memory-mcp \
-  https://github.com/nicobailey/codebase-memory-mcp/releases/latest/download/codebase-memory-mcp-darwin-arm64
-chmod +x codebase-memory-mcp
-sudo mv codebase-memory-mcp /usr/local/bin/
-```
-
-### From source (Go >= 1.22)
-
-```bash
-go install github.com/nicobailey/codebase-memory-mcp@latest
-```
-
-Verify installation:
+Forgia does not install `codebase-memory-mcp` and does not document its release
+assets. Install it by following the instructions of the `codebase-memory-mcp`
+project, then check that it is found:
 
 ```bash
 command -v codebase-memory-mcp   # should print the path
 ```
 
-## Setup
+## What `forgia init` does
 
-Once installed, `forgia init` handles everything automatically:
+`forgia init` always scaffolds the vault. If `codebase-memory-mcp` is available it
+also:
 
-```bash
-forgia init
-```
+1. Indexes the codebase, unless `auto_index = false` (see below). A failed index
+   is a warning, not an error.
+2. Creates `.mcp.json` with a `codebase-memory-mcp` stdio server entry, or merges
+   the entry into an existing `.mcp.json` without overwriting an entry that
+   already exists. No other tool is needed for the merge.
 
-This will:
-
-1. Index the codebase — builds a semantic graph of symbols and relations.
-2. Generate `.mcp.json` — configures Claude Code to use the MCP server.
-
-If `.mcp.json` already exists with other servers, the entry is merged (requires
-`jq`).
+If the binary is not available, this step is skipped silently.
 
 ## Verification
 
@@ -57,23 +36,13 @@ If `.mcp.json` already exists with other servers, the entry is merged (requires
 forgia doctor
 ```
 
-Look for the `codebase-memory-mcp` line:
-
-```
-  codebase-memory-mcp       OK    1234 symbols, 5678 edges, synced 5m ago
-```
-
-`forgia status` also shows a **Knowledge Layer** section when an index exists:
-
-```
-── Knowledge Layer ──
-  Tier 3: codebase-memory-mcp  1234 symbols  5678 edges  synced 5m ago
-```
+`doctor` reports a `codebase-memory-mcp` line: not installed (optional), installed
+but no index, or installed with the index statistics. `forgia status` shows a
+**Knowledge Layer** section when an index exists.
 
 ## Manual setup
 
-If you prefer not to use `forgia init`, create `.mcp.json` manually in your
-project root:
+If you prefer not to rely on `forgia init`, create `.mcp.json` in your project root:
 
 ```json
 {
@@ -94,8 +63,7 @@ codebase-memory-mcp cli index_repository path=./
 
 ## Config reference
 
-The `[knowledge]` section in `.forgia/config.toml` controls the knowledge
-layer:
+The `[knowledge]` section in `.forgia/config.toml`:
 
 ```toml
 [knowledge]
@@ -104,52 +72,21 @@ auto_index = true
 auto_sync = true
 ```
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `provider` | string | `"codebase-memory-mcp"` | Name of the knowledge provider binary. Must be in PATH. |
-| `auto_index` | bool | `true` | Run indexing during `forgia init`. Set to `false` to skip. |
-| `auto_sync` | bool | `true` | Reserved for future use — live re-indexing on file changes. |
+| Field | Type | Description |
+|-------|------|-------------|
+| `provider` | string | Name of the knowledge provider binary; must be on `PATH`. When set, `forgia mcp serve` (ordinary mode) registers it as a provider in the `code` namespace. |
+| `auto_index` | bool | Index during `forgia init`. Set to `false` to skip. |
+| `auto_sync` | bool | Parsed but not acted on; reserved. |
 
-When the `[knowledge]` section is missing entirely, all fields default to the
-values shown above.
+The `[knowledge]` provider is used by ordinary `forgia mcp serve`; authoring mode
+(`--authoring`) never starts a knowledge provider.
 
 ## Troubleshooting
 
-### Binary not in PATH
-
-```
-  codebase-memory-mcp       WARN  not installed (optional)
-```
-
-Ensure the binary is in your `PATH`. Check with `command -v codebase-memory-mcp`.
-
-### Stale or empty index
-
-```
-  codebase-memory-mcp       WARN  installed but no index (run forgia init)
-```
-
-Re-index by running:
-
-```bash
-forgia init        # if vault exists, answer y to overwrite prompt
-# or directly:
-codebase-memory-mcp cli index_repository path=./
-```
-
-### Missing .mcp.json
-
-Claude Code won't discover the MCP server without `.mcp.json`. Run
-`forgia init` to generate it, or create it manually (see Manual setup above).
-
-### jq not available for merge
-
-If `.mcp.json` already exists and `jq` is not installed, `forgia init` cannot
-merge the entry automatically. Install `jq` (`brew install jq`) or add the
-entry manually.
-
-### Indexing disabled by config
-
-If `auto_index = false` in `[knowledge]`, `forgia init` will skip indexing.
-To re-enable, set `auto_index = true` in `.forgia/config.toml` and re-run
-`forgia init`.
+- **Binary not on `PATH`:** `doctor` reports it as not installed (optional). Check
+  `command -v codebase-memory-mcp`.
+- **No index:** run `codebase-memory-mcp cli index_repository path=./` in the
+  project root.
+- **`.mcp.json` missing:** re-run `forgia init` or create it manually (see above).
+- **Indexing skipped:** `auto_index = false` in `[knowledge]` disables it during
+  `forgia init`.

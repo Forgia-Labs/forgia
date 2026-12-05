@@ -115,7 +115,7 @@ if command -v mise >/dev/null 2>&1; then
   (cd "$REPO_DIR" && mise run claude:install) || echo "  ⚠ Failed (non-blocking)"
 
   echo ""
-  echo "→ Installing optional tools (fswatch, yq)..."
+  echo "→ Installing optional tools (yq)..."
   (cd "$REPO_DIR" && mise run tools:install) || echo "  ⚠ Some tools failed (non-blocking)"
 else
   echo ""

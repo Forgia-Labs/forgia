@@ -16,8 +16,8 @@ Show the Forgia dashboard — current status of all FDs and SDDs.
   FD-001  [approved]   my-feature        effort:large   (3 SDDs)
   FD-002  [planned]    another-thing     effort:medium  (0 SDDs)
 
---- Execution Specs ---
-  FD-001/SDD-001  [done]        component-a     agent:openhands
+--- SDDs ---
+  FD-001/SDD-001  [done]        component-a     agent:external
   FD-001/SDD-002  [in-progress] component-b     agent:claude-code
   FD-001/SDD-003  [planned]     component-c     (unassigned)
 

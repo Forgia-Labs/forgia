@@ -115,7 +115,9 @@ func runInit(cmd *cobra.Command, args []string) error {
 	fmt.Println("  1. Edit .forgia/constitution.md with your project rules")
 	fmt.Println("  2. Review .forgia/dev-guide/lang/ conventions for your stack")
 	fmt.Println("  3. Commit .forgia/ to share with your team")
-	fmt.Println("  4. Use: forgia skill fd-new to create your first Feature Design")
+	fmt.Println("  4. Configure a planning profile in your user config (~/.config/forgia/config.toml,")
+	fmt.Println("     or $XDG_CONFIG_HOME/forgia/config.toml), table [planning]; project files cannot set it")
+	fmt.Println("  5. Use: forgia skill fd-new --profile NAME to create your first Feature Design")
 
 	return nil
 }

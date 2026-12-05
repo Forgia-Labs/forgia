@@ -293,5 +293,16 @@ func extractToolResult(t *testing.T, resp map[string]any) map[string]any {
 		}
 		t.Fatalf("cannot extract result from response: %v", resp)
 	}
+	// Standard MCP envelope: the application JSON is the first text block.
+	if content, ok := result["content"].([]any); ok && len(content) > 0 {
+		if block, ok := content[0].(map[string]any); ok {
+			if text, ok := block["text"].(string); ok {
+				var inner map[string]any
+				if err := json.Unmarshal([]byte(text), &inner); err == nil {
+					return inner
+				}
+			}
+		}
+	}
 	return result
 }

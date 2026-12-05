@@ -14,8 +14,8 @@ language as an implicit override. Apply the same rule to file and MCP creation.
 
 ### Step 2.5: Check MCP Availability
 
-1. Attempt to call `forgia_sdd_list` (or `tools/list`) with a 3-second timeout
-2. If successful: note "MCP vault tools available — using forgia_sdd_create for SDD creation" and set `MCP_AVAILABLE=true`
+1. Attempt to call `forgia_vault_sdd_list` (or `tools/list`) with a 3-second timeout
+2. If successful: note "MCP vault tools available — using forgia_vault_sdd_create for SDD creation" and set `MCP_AVAILABLE=true`
 3. If failed/timeout: note "MCP vault tools not available — using direct file creation" and set `MCP_AVAILABLE=false`
 4. Cache this result — do not re-check MCP on subsequent steps
 
@@ -68,23 +68,21 @@ language as an implicit override. Apply the same rule to file and MCP creation.
 
    ### Write each SDD file
 
-   **If MCP_AVAILABLE**: for each SDD, call `forgia_sdd_create` with these parameters:
+   **If MCP_AVAILABLE**: for each SDD, call `forgia_vault_sdd_create` with these parameters:
    - `fd`: the FD identifier (e.g., `FD-006` or `FD-a3f2`)
    - `title`: the SDD title
-   - `scope`: the scope description
-   - `constraints`: `{"language": "...", "framework": "..."}` as applicable
-   - `acceptance_criteria`: array of acceptance criteria strings
+   - `body`: the complete SDD Markdown body (without frontmatter) with all required sections (`## Scope`, `## Interfaces`, `## Constraints`, `## Test Requirements`, `## Acceptance Criteria`, `## Context`, `## Constitution Check`, `## Work Log`); in ordinary mode the optional `scope`, `constraints` and `acceptance_criteria` fields may be used instead of a full body
    - `tags`: from FD tags or `[]`
 
-   The tool returns `{"id": "SDD-NNN", "path": ".forgia/sdd/FD-XXX/SDD-NNN-kebab.md"}`. The tool auto-generates sequential SDD IDs within the FD directory. Use the returned paths when reporting to the user.
+   The tool requires a parent FD that is reviewed and `approved` (or `in-progress`), creates the SDD as `planned`, and allocates the next sequential SDD ID unless an `id` is given. Do not pass `status`, `agent` or `assigned_to`. Use the returned paths when reporting to the user. Afterwards call `forgia_vault_validate` with the `fd` to check the SDD structure.
 
-   **Error handling**: if `forgia_sdd_create` fails for any SDD, fall back to the direct Write path for that SDD — do not fail the entire command.
+   **Error handling**: if `forgia_vault_sdd_create` is unavailable, fall back to the direct Write path for that SDD. If it fails with `conflict`, `policy_denied` or a parent-FD error, report it and stop instead of writing around it.
 
    **If MCP_AVAILABLE=false** (or MCP fallback after error):
    - Create directory `.forgia/sdd/FD-NNN/`
    - Create `SDD-001-kebab-name.md`, `SDD-002-kebab-name.md`, etc. using the Write tool directly
 
-11. Update the FD status to "in-progress"
+11. Update the FD status to "in-progress" (this is a lifecycle change, not a review: leave `reviewed` and `reviewer` exactly as the independent review recorded them)
 12. **Optional Beads integration** (only when the project has selected Beads for
     this work and `bd` is available with an initialized `.beads/`):
    - Create a bd epic for the FD: `bd create "FD-NNN: <title>" --type=epic`
@@ -96,13 +94,14 @@ language as an implicit override. Apply the same rule to file and MCP creation.
    - Beads epic and task IDs (if created)
    - Suggested next steps:
      - Review each SDD for completeness
-     - Execute directly: `forgia exec .forgia/sdd/FD-NNN/SDD-001.md`
-     - Batch execute: `forgia batch FD-NNN`
+     - Validate each SDD: `forgia validate .forgia/sdd/FD-NNN/SDD-001.md` (or `forgia_vault_validate` through an agent client)
+     - Hand off each validated SDD to your external execution environment (agent client, coordinator or developer); Forgia does not execute SDDs. See the handoff guide in the documentation
      - If Beads is the selected tracker, check ready tasks: `bd ready`
 
 ## Important
 
 - NEVER generate SDDs from an unapproved FD
+- **Never set review or approval fields.** Do not set or change `reviewed`, `reviewer` or an approval `status` on the FD or an SDD; only an independent reviewer records them
 - Each SDD must be self-contained — an agent should be able to execute it without reading the FD
 - The SDD is an agent-ready prompt, not traditional documentation
 - Include enough context that the agent can work autonomously

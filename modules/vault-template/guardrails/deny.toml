@@ -1,6 +1,6 @@
 # Forgia Guardrails — Deny List
 # Patterns the agent must NEVER access during SDD execution.
-# Loaded by runners and injected into agent prompts.
+# Loaded by validation and MCP, and injected into planning context.
 #
 # Syntax: glob patterns, one per line in the array.
 # These are fail-closed — if in doubt, deny.

@@ -56,7 +56,7 @@ func TestIntegration_ServerFullStack_ToolsCallProvider(t *testing.T) {
 
 	// 1. Initialize handshake.
 	initResp := serverTestHelper(t, server, inW, outR, jsonrpcRequest{
-		JSONRPC: jsonrpcVersion, ID: 1, Method: "initialize",
+		JSONRPC: jsonrpcVersion, ID: idJSON(1), Method: "initialize",
 	})
 	if initResp.Error != nil {
 		t.Fatalf("initialize error: %v", initResp.Error)
@@ -64,7 +64,7 @@ func TestIntegration_ServerFullStack_ToolsCallProvider(t *testing.T) {
 
 	// 2. List tools — should contain provider + skill tools.
 	listResp := serverTestHelper(t, server, inW, outR, jsonrpcRequest{
-		JSONRPC: jsonrpcVersion, ID: 2, Method: "tools/list",
+		JSONRPC: jsonrpcVersion, ID: idJSON(2), Method: "tools/list",
 	})
 	if listResp.Error != nil {
 		t.Fatalf("tools/list error: %v", listResp.Error)
@@ -83,7 +83,7 @@ func TestIntegration_ServerFullStack_ToolsCallProvider(t *testing.T) {
 
 	// 3. Call provider tool.
 	callResp := serverTestHelper(t, server, inW, outR, jsonrpcRequest{
-		JSONRPC: jsonrpcVersion, ID: 3, Method: "tools/call",
+		JSONRPC: jsonrpcVersion, ID: idJSON(3), Method: "tools/call",
 		Params: map[string]any{
 			"name":      "forgia_code_search_graph",
 			"arguments": map[string]any{"query": "auth"},
@@ -92,10 +92,7 @@ func TestIntegration_ServerFullStack_ToolsCallProvider(t *testing.T) {
 	if callResp.Error != nil {
 		t.Fatalf("tools/call provider error: %v", callResp.Error)
 	}
-	var provResult map[string]any
-	if err := json.Unmarshal(callResp.Result, &provResult); err != nil {
-		t.Fatalf("unmarshal provider result: %v", err)
-	}
+	provResult := decodeWrappedTextResult(t, callResp.Result)
 	if provResult["tool"] != "search_graph" {
 		t.Errorf("expected tool 'search_graph', got %v", provResult["tool"])
 	}
@@ -105,7 +102,7 @@ func TestIntegration_ServerFullStack_ToolsCallProvider(t *testing.T) {
 
 	// 4. Call skill tool.
 	skillResp := serverTestHelper(t, server, inW, outR, jsonrpcRequest{
-		JSONRPC: jsonrpcVersion, ID: 4, Method: "tools/call",
+		JSONRPC: jsonrpcVersion, ID: idJSON(4), Method: "tools/call",
 		Params: map[string]any{
 			"name":      "blast_radius",
 			"arguments": map[string]any{},
@@ -114,17 +111,14 @@ func TestIntegration_ServerFullStack_ToolsCallProvider(t *testing.T) {
 	if skillResp.Error != nil {
 		t.Fatalf("tools/call skill error: %v", skillResp.Error)
 	}
-	var skillResult map[string]any
-	if err := json.Unmarshal(skillResp.Result, &skillResult); err != nil {
-		t.Fatalf("unmarshal skill result: %v", err)
-	}
+	skillResult := decodeWrappedTextResult(t, skillResp.Result)
 	if skillResult["source"] != "mock_skill" {
 		t.Errorf("expected source 'mock_skill', got %v", skillResult["source"])
 	}
 
 	// 5. Call unknown tool → error.
 	unknownResp := serverTestHelper(t, server, inW, outR, jsonrpcRequest{
-		JSONRPC: jsonrpcVersion, ID: 5, Method: "tools/call",
+		JSONRPC: jsonrpcVersion, ID: idJSON(5), Method: "tools/call",
 		Params: map[string]any{
 			"name":      "forgia_unknown_tool",
 			"arguments": map[string]any{},
@@ -151,7 +145,7 @@ func TestIntegration_Server_OversizedRequest(t *testing.T) {
 
 	transport := NewStdioTransport(inR, outW)
 	providers := NewProviderRegistry()
-	server := NewMCPServer(transport, providers, nil)
+	server := NewMCPServer(transport, providers, nil, "test")
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -225,7 +219,7 @@ func TestIntegration_Server_SkillPriorityOverProvider(t *testing.T) {
 	go server.Serve(ctx)
 
 	resp := serverTestHelper(t, server, inW, outR, jsonrpcRequest{
-		JSONRPC: jsonrpcVersion, ID: 1, Method: "tools/call",
+		JSONRPC: jsonrpcVersion, ID: idJSON(1), Method: "tools/call",
 		Params: map[string]any{
 			"name":      "forgia_code_search",
 			"arguments": map[string]any{},
@@ -236,10 +230,7 @@ func TestIntegration_Server_SkillPriorityOverProvider(t *testing.T) {
 		t.Fatalf("unexpected error: %v", resp.Error)
 	}
 
-	var result map[string]any
-	if err := json.Unmarshal(resp.Result, &result); err != nil {
-		t.Fatalf("unmarshal: %v", err)
-	}
+	result := decodeWrappedTextResult(t, resp.Result)
 
 	// Skill should win over provider.
 	if result["source"] != "skill" {
