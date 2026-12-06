@@ -1,0 +1,9 @@
+Starts a JSON-RPC 2.0 MCP server reading from stdin and writing to stdout. Blocks until SIGINT/SIGTERM or stdin EOF.
+
+Usage:
+  forgia mcp serve [flags]
+
+Flags:
+      --authoring             serve the root-bound native authoring tools (requires --project-root)
+  -h, --help                  help for serve
+      --project-root string   existing project directory to bind (requires --authoring)

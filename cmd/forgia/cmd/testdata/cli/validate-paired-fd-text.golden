@@ -1,0 +1,7 @@
+$ forgia validate FD-t1
+exit: 0
+--- stdout
+✓ FD-t1 — valid
+✓ SDD-001 — valid
+limitation: Prose outside generated blocks is not semantically compared; reviewing it remains a human or reviewer duty.
+--- stderr

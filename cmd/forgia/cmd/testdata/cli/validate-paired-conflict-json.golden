@@ -1,0 +1,5 @@
+$ forgia validate FD-t1 --json
+exit: 3
+--- stdout
+{"error":{"code":"conflict","message":"FD-t1 exists in the legacy and the paired layout; resolve the duplicate identity first"},"ok":false}
+--- stderr

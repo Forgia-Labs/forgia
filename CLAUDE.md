@@ -24,6 +24,7 @@ Forgia plans, validates and hands off. It does not execute SDDs. See
 - **Agent runtime**: none in Forgia; SDDs are handed off to an external execution environment
 - **MCP server**: `forgia mcp serve` (ordinary mode) and `--authoring` mode, see `docs/native-mcp-authoring.md`
 - **Planning harness**: `forgia skill` runs a planning method on a user-configured profile
+- **Archive**: `forgia archive` packs finished FDs and SDDs into verified ZIP packs (optional, 0.9)
 - **Vault**: `.forgia/` directory, Obsidian-compatible (dataview, kanban, templater)
 - **Methods**: `/fd-*`, `/sdd-*`, `/arch-*`, `/project-init` as optional Claude Code slash commands
 
@@ -33,7 +34,7 @@ Forgia plans, validates and hands off. It does not execute SDDs. See
 2. SDD is an agent-ready prompt — an agent in the external execution environment implements it
 3. 1 FD produces N SDD (one per component/crate/service)
 4. Each SDD is implemented in isolation by the external execution environment (worktree or container)
-5. Work Log in SDD is mandatory — tracks decisions, output, retrospective
+5. Work Log in SDD is mandatory (legacy) / generated `WORKLOG.md` from attempt records (paired) — tracks decisions, output, retrospective
 6. Constitution is the immutable ruleset applied to every change
 
 ## Conventions

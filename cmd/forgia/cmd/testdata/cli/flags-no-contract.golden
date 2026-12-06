@@ -1,0 +1,5 @@
+$ forgia contract create FD-t1 --rationale r --actor a
+exit: 2
+--- stdout
+--- stderr
+Error: --contract is required

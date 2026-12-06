@@ -1,0 +1,5 @@
+$ forgia validate FD-nope --json
+exit: 1
+--- stdout
+{"error":{"code":"invalid_input","message":"read SDD directory FD-nope: open .forgia/sdd/FD-nope: no such file or directory"},"ok":false}
+--- stderr

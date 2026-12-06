@@ -1,0 +1,8 @@
+Scaffolds .forgia/ with templates, dev-guide, guardrails, and optional beads integration.
+
+Usage:
+  forgia init [flags]
+
+Flags:
+      --dir string   Target directory (default ".")
+  -h, --help         help for init

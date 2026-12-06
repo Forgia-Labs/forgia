@@ -1,0 +1,5 @@
+$ forgia archive repack --all --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"notes":[],"packs":[{"members":21,"name":"<pack>","sha256":"<sha256>","size":<n>}],"sources":["<pack>","<pack>"],"state":"done","txn":"<txn>","written":true}}
+--- stderr

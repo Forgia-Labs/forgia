@@ -1,0 +1,6 @@
+$ forgia archive resolve legacy-fd:FD-200
+exit: 2
+--- stdout
+--- stderr
+Error: no archived item for legacy-fd:FD-200
+  [item_not_found] : no archived item for legacy-fd:FD-200 (repair: check the identity and revision; an item is archived once 'forgia archive pack' completed (after an interrupted pack run 'forgia archive recover'))

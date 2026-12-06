@@ -1,0 +1,11 @@
+## 2 two releases
+$ forgia archive resolve sdd:FD-arc/SDD-001 --json | exit 0 | ok=true result{archived_at,contract_revision,fd,files,id,identity,item_revision,kind,sequence,terminal,warnings}
+$ forgia archive resolve sdd:FD-arc/SDD-002 --json | exit 0 | ok=true result{archived_at,contract_revision,fd,files,id,identity,item_revision,kind,sequence,terminal,warnings}
+$ forgia archive resolve fd:FD-arc --json | exit 0 | ok=true result{archived_at,contract_revision,files,id,identity,item_revision,kind,sequence,terminal,warnings}
+$ forgia archive resolve legacy-fd:FD-L001 --json | exit 0 | ok=true result{archived_at,files,id,identity,item_revision,kind,sequence,terminal,warnings}
+$ forgia archive resolve sdd:FD-arc/SDD-001@<sha256> --json | exit 0 | ok=true result{archived_at,contract_revision,fd,files,id,identity,item_revision,kind,sequence,terminal,warnings}
+$ forgia archive release create r-1 --summary First release. sdd:FD-arc/SDD-001@<sha256> fd:FD-arc@<sha256> --json | exit 0 | ok=true result{created_at,items,release,summary,view_written,written}
+$ forgia archive release create r-2 --summary Second release. sdd:FD-arc/SDD-001@<sha256> legacy-fd:FD-L001@<sha256> --json | exit 0 | ok=true result{created_at,items,release,summary,view_written,written}
+$ forgia archive release create r-1 --summary First release. sdd:FD-arc/SDD-001@<sha256> fd:FD-arc@<sha256> --json | exit 0 | ok=true result{created_at,items,release,summary,view_written,written}
+$ forgia archive release show r-1 --json | exit 0 | ok=true result{created_at,items,release,summary,view_written,written}
+$ forgia archive release show r-2 --json | exit 0 | ok=true result{created_at,items,release,summary,view_written,written}

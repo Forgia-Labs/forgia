@@ -13,6 +13,8 @@ reviewer: ""
 tags: []
 ---
 
+<!-- Legacy layout. Paired features are created with `contract_create` (or `forgia contract create`), which generates the Markdown. -->
+
 # {{ID}}: {{TITLE}}
 
 ## Problem / Problema

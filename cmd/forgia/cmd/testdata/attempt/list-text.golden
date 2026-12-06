@@ -1,0 +1,7 @@
+$ forgia attempt list FD-t1 SDD-001
+exit: 0
+--- stdout
+FD-t1/SDD-001
+  a-1              accepted  sequence 1 rounds 1 verified true outcome delivered
+  verified: true
+--- stderr

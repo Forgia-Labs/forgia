@@ -1,0 +1,3 @@
+$ forgia archive verify --json
+# exit 0
+# result keys: counts,issues,verified

@@ -1,0 +1,36 @@
+INFO vault opened command=mcp-serve mode=ordinary dir=.forgia
+INFO guardrails policy loaded command=mcp-serve mode=ordinary
+INFO config loaded command=mcp-serve mode=ordinary
+INFO providers wired command=mcp-serve mode=ordinary
+INFO embedded skills loaded command=mcp-serve mode=ordinary
+INFO composite skills registered command=mcp-serve mode=ordinary
+INFO vault provider registered command=mcp-serve mode=ordinary
+INFO starting MCP server on stdio command=mcp-serve mode=ordinary
+INFO tools/call component=mcp-server tool=forgia_vault_fd_list
+INFO tools/call component=mcp-server tool=forgia_vault_fd_list
+INFO tools/call component=mcp-server tool=forgia_vault_fd_get
+INFO tools/call component=mcp-server tool=forgia_vault_fd_get
+INFO tools/call component=mcp-server tool=forgia_vault_fd_get
+WARN vault tool failed code=conflict error="conflict: 2 documents declare FD FD-dup; resolve the duplicate identity first"
+INFO tools/call component=mcp-server tool=forgia_vault_fd_get
+WARN vault tool failed code=invalid_input error="invalid_input: FD FD-nope not found"
+INFO tools/call component=mcp-server tool=forgia_vault_sdd_list
+INFO tools/call component=mcp-server tool=forgia_vault_sdd_list
+INFO tools/call component=mcp-server tool=forgia_vault_sdd_list
+INFO tools/call component=mcp-server tool=forgia_vault_sdd_get
+INFO tools/call component=mcp-server tool=forgia_vault_sdd_get
+INFO tools/call component=mcp-server tool=forgia_vault_sdd_get
+WARN vault tool failed code=invalid_input error="invalid_input: SDD SDD-404 not found"
+INFO tools/call component=mcp-server tool=forgia_vault_validate
+INFO tools/call component=mcp-server tool=forgia_vault_validate
+INFO tools/call component=mcp-server tool=forgia_vault_validate
+INFO tools/call component=mcp-server tool=forgia_vault_validate
+INFO tools/call component=mcp-server tool=forgia_vault_validate
+WARN vault tool failed code=conflict error="conflict: 2 documents declare FD FD-dup; resolve the duplicate identity first"
+INFO tools/call component=mcp-server tool=forgia_vault_validate
+INFO tools/call component=mcp-server tool=forgia_vault_validate
+WARN vault tool failed code=invalid_input error="invalid_input: either path or fd is required"
+INFO tools/call component=mcp-server tool=forgia_vault_status
+INFO tools/call component=mcp-server tool=forgia_vault_threat_model_get
+INFO tools/call component=mcp-server tool=forgia_vault_threat_model_get
+INFO MCP server stopped (stdin EOF) command=mcp-serve mode=ordinary

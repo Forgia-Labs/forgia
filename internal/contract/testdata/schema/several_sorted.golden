@@ -1,0 +1,6 @@
+schema		"additional properties 'zzz' not allowed"
+schema	/goal	"got number, want string"
+schema	/interfaces/0/kind	"value must be one of 'provides', 'consumes'"
+schema	/scope/includes/0	"minLength: got 0, want 1"
+schema	/title	"minLength: got 0, want 1"
+schema	/title	"value does not match pattern '^[^\\x00-\\x1f\\x7f-\\x9f\\x{2028}\\x{2029}]+$'"

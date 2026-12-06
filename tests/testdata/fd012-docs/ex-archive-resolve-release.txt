@@ -1,0 +1,3 @@
+$ forgia archive resolve --release r-1 --json
+# exit 0
+# result keys: items,items_resolved,release,warnings

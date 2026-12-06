@@ -13,7 +13,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # internal/archive crash, race-row and scale tests take ~8 min on a 10-core host
+    timeout-minutes: 40
     permissions:
       contents: read
     steps:
@@ -45,7 +46,9 @@ jobs:
 
   test-go127:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # the archive package alone takes about 8 minutes (pack bytes and deflate output
+    # depend on the toolchain, so the FD-012 packages run on Go 1.27 as well)
+    timeout-minutes: 40
     permissions:
       contents: read
     steps:
@@ -53,8 +56,32 @@ jobs:
       - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
         with:
           go-version: '1.27.4'
-      - run: go test -count=1 -timeout 300s ./internal/mcp ./internal/planning
-      - run: go test -count=1 -timeout 300s ./tests -run 'FD010|FD011'
+      - run: go test -count=1 -timeout 30m ./internal/contract/... ./internal/records/... ./internal/archive/... ./internal/vault/... ./internal/mcp/... ./internal/planning/... ./cmd/...
+      - run: go test -count=1 -timeout 30m ./tests -run 'FD010|FD011|FD012'
+
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: '1.25.14'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: forgia-binary
+          path: demo-bin
+      - run: chmod +x demo-bin/forgia
+      - name: Scripted demonstration (FD-012)
+        run: bash scripts/demo-fd012.sh demo-bin/forgia demo-out
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: demo-fd012-log
+          path: demo-out
 
   removed-commands-gate:
     runs-on: ubuntu-latest
@@ -99,7 +126,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [build, test-go127, site, removed-commands-gate]
+    needs: [build, test-go127, site, removed-commands-gate, demo]
     permissions:
       contents: write
     steps:

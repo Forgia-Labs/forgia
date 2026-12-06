@@ -1,0 +1,5 @@
+$ forgia archive release create r-1 --summary Another summary. sdd:FD-t1/SDD-001@<sha256> --json
+exit: 3
+--- stdout
+{"error":{"code":"conflict","details":[{"message":"release r-1 already exists with different content","path":"","repair":"","rule":"release_conflict"}],"message":"release r-1 already exists with different content"},"ok":false}
+--- stderr

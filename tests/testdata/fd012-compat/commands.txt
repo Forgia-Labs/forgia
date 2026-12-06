@@ -1,0 +1,27 @@
+# name<TAB>arguments, run with cwd at the fixture copy (read-only commands).
+# Both capture.sh and tests/fd012_compat_test.go read this file.
+version	version
+status	status
+validate-fd-001	validate FD-001
+validate-fd-002	validate FD-002
+validate-fd-dup	validate FD-dup
+validate-fd-missing	validate FD-nope
+validate-sdd-001	validate .forgia/sdd/FD-001/SDD-001.md
+validate-sdd-003	validate .forgia/sdd/FD-001/SDD-003.md
+validate-sdd-fd002	validate .forgia/sdd/FD-002/SDD-001.md
+validate-sdd-yaml	validate .forgia/sdd/FD-001/SDD-002.yaml
+validate-fd-file	validate .forgia/fd/FD-001.md
+validate-fd-slug-file	validate .forgia/fd/FD-002-slugged-title.md
+validate-missing-file	validate .forgia/sdd/FD-001/SDD-999.md
+help-root	--help
+help-doctor	doctor --help
+help-init	init --help
+help-mcp	mcp --help
+help-mcp-serve	mcp serve --help
+help-skill	skill --help
+help-skill-show	skill show --help
+help-skills	skills --help
+help-status	status --help
+help-sync	sync --help
+help-validate	validate --help
+help-version	version --help

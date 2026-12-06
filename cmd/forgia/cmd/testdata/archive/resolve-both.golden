@@ -1,0 +1,5 @@
+$ forgia archive resolve sdd:FD-t1/SDD-001 --release r-1
+exit: 2
+--- stdout
+--- stderr
+Error: give an identity or --release NAME, not both and not neither

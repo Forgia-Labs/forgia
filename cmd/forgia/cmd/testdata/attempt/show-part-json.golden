@@ -1,0 +1,5 @@
+$ forgia attempt show FD-t1 SDD-001 a-1 --part report --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","message":"--part prints stored bytes and cannot be combined with --json"},"ok":false}
+--- stderr

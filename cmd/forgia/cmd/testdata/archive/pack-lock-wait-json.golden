@@ -1,0 +1,5 @@
+$ forgia archive pack --all --lock-wait 100ms --json
+exit: 3
+--- stdout
+{"error":{"code":"conflict","details":[{"message":"another archive command holds .forgia/archive/.archive.lock","path":".forgia/archive/.archive.lock","repair":"wait for it to finish, or run 'forgia archive recover' after a crash","rule":"archive_locked"}],"message":"another archive command holds .forgia/archive/.archive.lock"},"ok":false}
+--- stderr

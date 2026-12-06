@@ -1,0 +1,5 @@
+$ forgia attempt review FD-t1 SDD-001 --payload - --json
+exit: 1
+--- stdout
+{"error":{"code":"precondition_failed","details":[{"message":"the reviewer has the same declared name as the executor","path":"#/actor/name","repair":"a different actor reviews","rule":"reviewer_not_independent"}],"message":"the reviewer has the same declared name as the executor"},"ok":false}
+--- stderr

@@ -1,0 +1,5 @@
+$ forgia archive verify --deep
+exit: 0
+--- stdout
+verified: true (3 packs, 3 indexes, 6 items, 0 releases)
+--- stderr

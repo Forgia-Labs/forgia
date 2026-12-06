@@ -17,6 +17,7 @@ import (
 type FileVault struct {
 	dir    string // absolute path to .forgia/
 	logger *slog.Logger
+	src    PairedSource // optional paired features source (OpenWithPaired)
 }
 
 // Dir returns the absolute path to the .forgia/ directory.
@@ -40,6 +41,17 @@ func Open(dir string) (Vault, error) {
 		dir:    forgiaDir,
 		logger: slog.With("component", "vault"),
 	}, nil
+}
+
+// OpenWithPaired opens an existing vault like Open and appends the paired
+// features of src after the legacy items in listings and lookups.
+func OpenWithPaired(dir string, src PairedSource) (Vault, error) {
+	v, err := Open(dir)
+	if err != nil {
+		return nil, err
+	}
+	v.(*FileVault).src = src
+	return v, nil
 }
 
 // InitVault creates and initializes a new .forgia/ vault at the given directory.
@@ -100,8 +112,32 @@ func (v *FileVault) Init(ctx context.Context, opts InitOptions) error {
 	return nil
 }
 
-// FDs returns an iterator over all FD files.
+// FDs returns an iterator over all FD files, then the paired features of the
+// source (a source error is logged and the paired items skipped).
 func (v *FileVault) FDs() iter.Seq[*FD] {
+	return func(yield func(*FD) bool) {
+		for fd := range v.legacyFDs() {
+			if !yield(fd) {
+				return
+			}
+		}
+		if !v.pairedPresent() {
+			return
+		}
+		paired, err := v.src.PairedFDs(context.Background())
+		if err != nil {
+			v.logger.Warn("failed to list paired FDs", "error", err)
+			return
+		}
+		for _, fd := range paired {
+			if !yield(fd) {
+				return
+			}
+		}
+	}
+}
+
+func (v *FileVault) legacyFDs() iter.Seq[*FD] {
 	return func(yield func(*FD) bool) {
 		fdDir := filepath.Join(v.dir, "fd")
 		entries, err := os.ReadDir(fdDir)
@@ -125,21 +161,93 @@ func (v *FileVault) FDs() iter.Seq[*FD] {
 	}
 }
 
-// ListFDs returns all FDs as a slice.
-func (v *FileVault) ListFDs(_ context.Context) ([]*FD, error) {
+// ListFDs returns all FDs as a slice. With a paired source the paired items
+// follow the legacy ones; an identity present in both layouts is a conflict
+// and a source error fails the listing.
+func (v *FileVault) ListFDs(ctx context.Context) ([]*FD, error) {
 	var fds []*FD
-	for fd := range v.FDs() {
+	for fd := range v.legacyFDs() {
 		fds = append(fds, fd)
 	}
-	return fds, nil
+	if !v.pairedPresent() {
+		return fds, nil
+	}
+	paired, err := v.src.PairedFDs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range paired {
+		if legacyFDOccupies(fds, p.ID) {
+			return nil, Errorf(CodeConflict, "FD %s exists in the legacy and the paired layout; resolve the duplicate identity first", p.ID)
+		}
+	}
+	return append(fds, paired...), nil
 }
 
-// GetFD returns a single FD by ID.
-func (v *FileVault) GetFD(_ context.Context, id string) (*FD, error) {
-	for fd := range v.FDs() {
-		if fd.ID == id {
-			return fd, nil
+// pairedPresent reports that a source is configured and the fd directory holds
+// a folder named like an FD identifier; a legacy-only vault never consults the
+// source, so it behaves exactly as without one.
+func (v *FileVault) pairedPresent() bool {
+	if v.src == nil {
+		return false
+	}
+	entries, err := os.ReadDir(filepath.Join(v.dir, "fd"))
+	if err != nil {
+		return false
+	}
+	for _, e := range entries {
+		if ValidateID(DocFD, e.Name()) == nil {
+			return true
 		}
+	}
+	return false
+}
+
+// legacyFDOccupies reports whether a legacy FD declares id or has it as file
+// stem (including slugged names).
+func legacyFDOccupies(fds []*FD, id string) bool {
+	for _, fd := range fds {
+		if fd.ID == id {
+			return true
+		}
+		stem := strings.TrimSuffix(filepath.Base(fd.FilePath), filepath.Ext(fd.FilePath))
+		if stem == id || strings.HasPrefix(stem, id+"-") {
+			return true
+		}
+	}
+	return false
+}
+
+// GetFD returns a single FD by ID. An ID found in both layouts is a conflict.
+func (v *FileVault) GetFD(ctx context.Context, id string) (*FD, error) {
+	var legacy []*FD
+	for fd := range v.legacyFDs() {
+		legacy = append(legacy, fd)
+	}
+	var found *FD
+	for _, fd := range legacy {
+		if fd.ID == id {
+			found = fd
+			break
+		}
+	}
+	if v.pairedPresent() {
+		paired, err := v.src.PairedFDs(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range paired {
+			if p.ID != id {
+				continue
+			}
+			if found != nil || legacyFDOccupies(legacy, id) {
+				return nil, Errorf(CodeConflict, "FD %s exists in the legacy and the paired layout; resolve the duplicate identity first", id)
+			}
+			return p, nil
+		}
+	}
+	if found != nil {
+		return found, nil
 	}
 	return nil, fmt.Errorf("FD %q not found", id)
 }
@@ -148,6 +256,9 @@ func (v *FileVault) GetFD(_ context.Context, id string) (*FD, error) {
 func (v *FileVault) CreateFD(_ context.Context, fd *FD) error {
 	if err := validateID(fd.ID); err != nil {
 		return fmt.Errorf("invalid FD: %w", err)
+	}
+	if pairedFolderExists(v.dir, "fd", fd.ID) {
+		return Errorf(CodeConflict, "FD %s is a paired feature folder; its identity is occupied", fd.ID)
 	}
 	path := filepath.Join(v.dir, "fd", fd.ID+".md")
 	if _, err := os.Stat(path); err == nil {
@@ -166,6 +277,9 @@ func (v *FileVault) CreateFD(_ context.Context, fd *FD) error {
 // UpdateFD overwrites an existing FD file, preserving the markdown body.
 func (v *FileVault) UpdateFD(_ context.Context, fd *FD) error {
 	path := fd.FilePath
+	if IsPairedPath(path) || pairedFolderExists(v.dir, "fd", fd.ID) {
+		return Errorf(CodePreconditionFailed, "FD %s is a paired contract; use forgia contract update (content) or forgia lifecycle set (status)", fd.ID)
+	}
 	if path == "" {
 		path = filepath.Join(v.dir, "fd", fd.ID+".md")
 	}
@@ -178,8 +292,32 @@ func (v *FileVault) UpdateFD(_ context.Context, fd *FD) error {
 	return v.writeFrontmatterFile(path, fd, body)
 }
 
-// SDDs returns an iterator over all SDDs for a given FD.
+// SDDs returns an iterator over all SDDs for a given FD, then the paired SDDs
+// of the source (a source error is logged and the paired items skipped).
 func (v *FileVault) SDDs(fdID string) iter.Seq[*SDD] {
+	return func(yield func(*SDD) bool) {
+		for sdd := range v.legacySDDs(fdID) {
+			if !yield(sdd) {
+				return
+			}
+		}
+		if v.src == nil || !pairedFolderExists(v.dir, "fd", fdID) {
+			return
+		}
+		paired, err := v.src.PairedSDDs(context.Background(), fdID)
+		if err != nil {
+			v.logger.Warn("failed to list paired SDDs", "fd", fdID, "error", err)
+			return
+		}
+		for _, sdd := range paired {
+			if !yield(sdd) {
+				return
+			}
+		}
+	}
+}
+
+func (v *FileVault) legacySDDs(fdID string) iter.Seq[*SDD] {
 	return func(yield func(*SDD) bool) {
 		sddDir := filepath.Join(v.dir, "sdd", fdID)
 		entries, err := os.ReadDir(sddDir)
@@ -206,18 +344,30 @@ func (v *FileVault) SDDs(fdID string) iter.Seq[*SDD] {
 	}
 }
 
-// ListSDDs returns all SDDs for a given FD.
-func (v *FileVault) ListSDDs(_ context.Context, fdID string) ([]*SDD, error) {
+// ListSDDs returns all SDDs for a given FD. Under a paired FD the paired SDDs
+// follow the legacy ones; legacy SDD files under a paired FD are a conflict
+// and a source error fails the listing.
+func (v *FileVault) ListSDDs(ctx context.Context, fdID string) ([]*SDD, error) {
 	var sdds []*SDD
-	for sdd := range v.SDDs(fdID) {
+	for sdd := range v.legacySDDs(fdID) {
 		sdds = append(sdds, sdd)
 	}
-	return sdds, nil
+	if v.src == nil || !pairedFolderExists(v.dir, "fd", fdID) {
+		return sdds, nil
+	}
+	if len(sdds) > 0 {
+		return nil, Errorf(CodeConflict, "legacy SDDs exist under paired FD %s; resolve the duplicate identity first", fdID)
+	}
+	return v.src.PairedSDDs(ctx, fdID)
 }
 
 // GetSDD returns a single SDD by FD ID and SDD ID.
-func (v *FileVault) GetSDD(_ context.Context, fdID, sddID string) (*SDD, error) {
-	for sdd := range v.SDDs(fdID) {
+func (v *FileVault) GetSDD(ctx context.Context, fdID, sddID string) (*SDD, error) {
+	sdds, err := v.ListSDDs(ctx, fdID)
+	if err != nil {
+		return nil, err
+	}
+	for _, sdd := range sdds {
 		if sdd.ID == sddID {
 			return sdd, nil
 		}
@@ -232,6 +382,9 @@ func (v *FileVault) CreateSDD(_ context.Context, sdd *SDD) error {
 	}
 	if err := validateID(sdd.FD); err != nil {
 		return fmt.Errorf("invalid SDD parent FD: %w", err)
+	}
+	if pairedFolderExists(v.dir, "fd", sdd.FD) {
+		return Errorf(CodePreconditionFailed, "FD %s is a paired contract; create its SDDs with forgia contract create", sdd.FD)
 	}
 
 	sddDir := filepath.Join(v.dir, "sdd", sdd.FD)
@@ -250,6 +403,9 @@ func (v *FileVault) CreateSDD(_ context.Context, sdd *SDD) error {
 // UpdateSDD overwrites an existing SDD file, preserving the markdown body.
 func (v *FileVault) UpdateSDD(_ context.Context, sdd *SDD) error {
 	path := sdd.FilePath
+	if IsPairedPath(path) || pairedFolderExists(v.dir, "fd", sdd.FD) {
+		return Errorf(CodePreconditionFailed, "SDD %s belongs to a paired contract; use forgia contract update (content) or forgia lifecycle set (status)", sdd.ID)
+	}
 	if path == "" {
 		path = filepath.Join(v.dir, "sdd", sdd.FD, sdd.ID+".md")
 	}

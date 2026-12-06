@@ -1,0 +1,5 @@
+$ forgia contract export FD-t1
+exit: 2
+--- stdout
+--- stderr
+Error: accepts 2 argument(s), received 1

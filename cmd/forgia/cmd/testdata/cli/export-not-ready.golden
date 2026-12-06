@@ -1,0 +1,6 @@
+$ forgia contract export FD-t1 SDD-001
+exit: 1
+--- stdout
+--- stderr
+Error: the SDD is stored planned: only a ready SDD is exported
+  [sdd_not_ready] .forgia/fd/FD-t1/sdd/SDD-001/lifecycle.json: the SDD is stored planned: only a ready SDD is exported (repair: mark the SDD ready)

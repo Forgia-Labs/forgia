@@ -1,0 +1,5 @@
+$ forgia attempt report FD-t1 SDD-001
+exit: 2
+--- stdout
+--- stderr
+Error: --payload is required

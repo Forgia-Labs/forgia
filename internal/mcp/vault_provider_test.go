@@ -111,7 +111,7 @@ func TestCatalogIsStableAcrossInitialization(t *testing.T) {
 	}
 	want := "init,authoring_context,fd_create,fd_get,fd_list,fd_update,sdd_create,sdd_get,sdd_list,sdd_update,validate," +
 		"architecture_get,architecture_write,context_get,context_write"
-	if strings.Join(after, ",") != want {
+	if len(after) < 15 || strings.Join(after[:15], ",") != want {
 		t.Fatalf("authoring tools: %v", after)
 	}
 }
@@ -542,7 +542,7 @@ func TestOrdinaryModeShapesBodyRevisionAndStatus(t *testing.T) {
 	}
 	_ = s.Close()
 	names := p.toolNames()
-	if len(names) != 11 {
+	if len(names) < 11 || strings.Join(names[:11], ",") != "fd_get,fd_list,sdd_get,sdd_list,status,validate,threat_model_get,fd_create,fd_update,sdd_create,sdd_update" {
 		t.Fatalf("ordinary catalog: %v", names)
 	}
 	r := mustOK(t, call(t, p, "fd_create", map[string]any{"title": "Legacy", "author": "a", "status": "approved"}))

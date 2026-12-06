@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgia-labs.github.io/forgia/schemas/v1/bundle.schema.json",
+  "title": "Forgia execution bundle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "fd", "sdd", "contract_revision", "markdown_sha256",
+    "fd_contract_revision", "contract", "effective_permissions", "guidelines",
+    "pins", "dependencies"
+  ],
+  "properties": {
+    "schema": {"const": "forgia.bundle/v1"},
+    "fd": {"$ref": "common.schema.json#/$defs/fdId"},
+    "sdd": {"$ref": "common.schema.json#/$defs/sddId"},
+    "contract_revision": {"$ref": "common.schema.json#/$defs/sha256"},
+    "markdown_sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+    "fd_contract_revision": {"$ref": "common.schema.json#/$defs/sha256"},
+    "contract": {"$ref": "sdd.schema.json"},
+    "effective_permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["write", "forbidden", "deny_write"],
+      "properties": {
+        "write": {"type": "array", "maxItems": 1000, "items": {"$ref": "common.schema.json#/$defs/permissionPattern"}},
+        "forbidden": {"type": "array", "maxItems": 1000, "items": {"$ref": "common.schema.json#/$defs/permissionPattern"}},
+        "deny_write": {"type": "array", "maxItems": 1000, "items": {"$ref": "common.schema.json#/$defs/text"}}
+      }
+    },
+    "guidelines": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {"$ref": "common.schema.json#/$defs/guideline"}
+    },
+    "pins": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {"$ref": "common.schema.json#/$defs/pin"}
+    },
+    "dependencies": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sdd", "requires", "state", "source"],
+        "properties": {
+          "sdd": {"type": "string", "minLength": 1, "maxLength": 128},
+          "requires": {"const": "finalized"},
+          "state": {"enum": ["finalized", "cancelled", "not-finalized", "missing"]},
+          "source": {"enum": ["active", "archive", "none"]},
+          "item_revision": {"$ref": "common.schema.json#/$defs/sha256"}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"source": {"const": "archive"}}, "required": ["source"]},
+            "then": {"required": ["item_revision"]},
+            "else": {"not": {"required": ["item_revision"]}}
+          },
+          {
+            "if": {"properties": {"state": {"const": "missing"}}, "required": ["state"]},
+            "then": {"properties": {"source": {"const": "none"}}},
+            "else": {"properties": {"source": {"enum": ["active", "archive"]}}}
+          }
+        ]
+      }
+    }
+  }
+}

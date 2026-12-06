@@ -1,0 +1,5 @@
+$ forgia contract create FD-t1 --contract - --rationale-file - --actor a
+exit: 2
+--- stdout
+--- stderr
+Error: --contract - and --rationale-file - cannot both read stdin

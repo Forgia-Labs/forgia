@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgia-labs.github.io/forgia/schemas/v1/release-index.schema.json",
+  "title": "Forgia release index v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "release",
+    "summary",
+    "created_at",
+    "items"
+  ],
+  "properties": {
+    "schema": {
+      "const": "forgia.release-index/v1"
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "created_at": {
+      "$ref": "#/$defs/time"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "identity",
+          "item_revision"
+        ],
+        "properties": {
+          "identity": {
+            "$ref": "#/$defs/identity"
+          },
+          "item_revision": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "pattern": "^[a-z0-9-]+\\.[a-z0-9.-]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 2048
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "identity": {
+      "type": "string",
+      "pattern": "^((fd|legacy-fd):FD-[A-Za-z0-9]{1,10}|sdd:FD-[A-Za-z0-9]{1,10}/SDD-[A-Za-z0-9]{1,10})$"
+    }
+  }
+}

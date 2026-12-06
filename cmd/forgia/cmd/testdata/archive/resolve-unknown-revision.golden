@@ -1,0 +1,6 @@
+$ forgia archive resolve sdd:FD-t1/SDD-001@<sha256>
+exit: 2
+--- stdout
+--- stderr
+Error: no archived item for sdd:FD-t1/SDD-001@<sha256>
+  [item_not_found] : no archived item for sdd:FD-t1/SDD-001@<sha256> (repair: check the identity and revision; an item is archived once 'forgia archive pack' completed (after an interrupted pack run 'forgia archive recover'))

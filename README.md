@@ -59,7 +59,9 @@ which lists the supported methods. Check the result with `forgia doctor`.
 
 The [`Forgia-Labs/getting-start`](https://github.com/Forgia-Labs/getting-start)
 repository holds a small, runnable example project with sample outputs and a smoke
-test.
+test. The optional external
+[`Forgia-Labs/getting-start-agent-workflow`](https://github.com/Forgia-Labs/getting-start-agent-workflow)
+is a BMAD workflow guide for planning with an agent host; Forgia does not require it.
 
 ## Using Forgia
 
@@ -74,6 +76,13 @@ test.
   planning method (`arch-init`, `arch-update`, `fd-new`, `fd-review`, `fd-sdd`) on a
   harness you configure explicitly in your user config. Forgia never picks one for
   you.
+- **Paired contracts, records and archives (0.9):** an FD or SDD can be a pair, JSON for
+  tools and generated Markdown for people, with a lifecycle, immutable attempt records
+  and an optional archive of verified ZIP packs. Commands: `forgia contract`,
+  `forgia lifecycle`, `forgia attempt`, `forgia sdd finalize`, `forgia archive`; the
+  same operations are MCP tools. Opt-in per feature; legacy features are unchanged.
+  See the [paired features guide](https://forgia-labs.github.io/forgia/docs/getting-started/paired-features)
+  and the [published schemas](https://forgia-labs.github.io/forgia/docs/mcp/schemas).
 - **Slash commands** (`/fd-new`, `/fd-review`, `/fd-sdd`, ...) are an optional
   convenience for Claude Code. They are installed with `mise run claude:install`.
 - **Beads** (task tracker) and the `codebase-memory-mcp` knowledge layer are
@@ -82,7 +91,13 @@ test.
 Guardrails in `.forgia/guardrails/deny.toml` are fail-closed: a missing or malformed
 policy stops the command. Forgia does not sandbox the harness you configure.
 
-## Upgrading from 0.7
+## Upgrading
+
+**From 0.8 to 0.9:** additive; nothing was removed. See the
+[migration guide](https://forgia-labs.github.io/forgia/docs/getting-started/migrate-0-9)
+and the [0.9.0 release notes](docs/release-notes/v0.9.0.md).
+
+**From 0.7:**
 
 Version 0.8.0 removes `exec`, `batch` and `watch`, the container-based agent
 runtime and the related configuration. See the
@@ -97,4 +112,5 @@ and the [0.8.0 release notes](docs/release-notes/v0.8.0.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Forgia itself is MIT; the third-party modules it
+distributes and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,23 @@
+{"jsonrpc": "2.0", "id": 10, "method": "tools/list"}
+{"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "forgia_vault_fd_list", "arguments": {}}}
+{"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "forgia_vault_fd_list", "arguments": {"status": "approved"}}}
+{"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "forgia_vault_fd_get", "arguments": {"id": "FD-001"}}}
+{"jsonrpc": "2.0", "id": 14, "method": "tools/call", "params": {"name": "forgia_vault_fd_get", "arguments": {"id": "FD-002"}}}
+{"jsonrpc": "2.0", "id": 15, "method": "tools/call", "params": {"name": "forgia_vault_fd_get", "arguments": {"id": "FD-dup"}}}
+{"jsonrpc": "2.0", "id": 16, "method": "tools/call", "params": {"name": "forgia_vault_fd_get", "arguments": {"id": "FD-nope"}}}
+{"jsonrpc": "2.0", "id": 17, "method": "tools/call", "params": {"name": "forgia_vault_sdd_list", "arguments": {"fd": "FD-001"}}}
+{"jsonrpc": "2.0", "id": 18, "method": "tools/call", "params": {"name": "forgia_vault_sdd_list", "arguments": {"fd": "FD-002"}}}
+{"jsonrpc": "2.0", "id": 19, "method": "tools/call", "params": {"name": "forgia_vault_sdd_list", "arguments": {"fd": "FD-nope"}}}
+{"jsonrpc": "2.0", "id": 20, "method": "tools/call", "params": {"name": "forgia_vault_sdd_get", "arguments": {"fd": "FD-001", "id": "SDD-001"}}}
+{"jsonrpc": "2.0", "id": 21, "method": "tools/call", "params": {"name": "forgia_vault_sdd_get", "arguments": {"fd": "FD-001", "id": "SDD-002"}}}
+{"jsonrpc": "2.0", "id": 22, "method": "tools/call", "params": {"name": "forgia_vault_sdd_get", "arguments": {"fd": "FD-001", "id": "SDD-404"}}}
+{"jsonrpc": "2.0", "id": 23, "method": "tools/call", "params": {"name": "forgia_vault_validate", "arguments": {"fd": "FD-001"}}}
+{"jsonrpc": "2.0", "id": 24, "method": "tools/call", "params": {"name": "forgia_vault_validate", "arguments": {"path": ".forgia/sdd/FD-001/SDD-001.md"}}}
+{"jsonrpc": "2.0", "id": 25, "method": "tools/call", "params": {"name": "forgia_vault_validate", "arguments": {"path": ".forgia/sdd/FD-001/SDD-003.md"}}}
+{"jsonrpc": "2.0", "id": 26, "method": "tools/call", "params": {"name": "forgia_vault_validate", "arguments": {"fd": "FD-002"}}}
+{"jsonrpc": "2.0", "id": 27, "method": "tools/call", "params": {"name": "forgia_vault_validate", "arguments": {"fd": "FD-dup"}}}
+{"jsonrpc": "2.0", "id": 28, "method": "tools/call", "params": {"name": "forgia_vault_validate", "arguments": {"path": "sdd/FD-001/SDD-001.md"}}}
+{"jsonrpc": "2.0", "id": 29, "method": "tools/call", "params": {"name": "forgia_vault_validate", "arguments": {}}}
+{"jsonrpc": "2.0", "id": 30, "method": "tools/call", "params": {"name": "forgia_vault_status", "arguments": {}}}
+{"jsonrpc": "2.0", "id": 31, "method": "tools/call", "params": {"name": "forgia_vault_threat_model_get", "arguments": {"fd": "FD-001"}}}
+{"jsonrpc": "2.0", "id": 32, "method": "tools/call", "params": {"name": "forgia_vault_threat_model_get", "arguments": {"fd": "FD-002"}}}

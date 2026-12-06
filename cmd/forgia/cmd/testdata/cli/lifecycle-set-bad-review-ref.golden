@@ -1,0 +1,5 @@
+$ forgia lifecycle set FD-t1 --to approved --expected-revision dce0e34865f8077893a19c8c397a2f52d7c6ba200255a4ac1aff329a50b5df75 --actor coordinator --reviewer gate1 --review-ref .forgia/reviews/absent.md
+exit: 2
+--- stdout
+--- stderr
+Error: document not found

@@ -1,0 +1,5 @@
+$ forgia contract show FD-t1 --part everything
+exit: 2
+--- stdout
+--- stderr
+Error: --part must be contract, markdown or lifecycle

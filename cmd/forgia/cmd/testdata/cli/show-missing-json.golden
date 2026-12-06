@@ -1,0 +1,5 @@
+$ forgia contract show FD-zz9 --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","message":"fd FD-zz9 not found"},"ok":false}
+--- stderr

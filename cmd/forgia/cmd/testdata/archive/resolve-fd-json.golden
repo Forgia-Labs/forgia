@@ -1,0 +1,5 @@
+$ forgia archive resolve fd:FD-t1 --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"archived_at":"<time>","contract_revision":"<sha256>","files":[{"logical_path":"fd/FD-t1/FD-t1.json","member":"<sha256>/fd/FD-t1/FD-t1.json","pack":"<pack>","sha256":"<sha256>","size":<n>},{"logical_path":"fd/FD-t1/FD-t1.md","member":"<sha256>/fd/FD-t1/FD-t1.md","pack":"<pack>","sha256":"<sha256>","size":<n>},{"logical_path":"fd/FD-t1/lifecycle.json","member":"<sha256>/fd/FD-t1/lifecycle.json","pack":"<pack>","sha256":"<sha256>","size":<n>}],"id":"FD-t1","identity":"fd:FD-t1","item_revision":"<sha256>","kind":"fd","sequence":1,"terminal":"closed","warnings":[]}}
+--- stderr

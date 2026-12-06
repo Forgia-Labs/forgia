@@ -1,0 +1,3 @@
+$ forgia archive pack --all --prune --json
+# exit 0
+# result keys: items,kind,packs,prune,skipped,state,txn,warnings,written

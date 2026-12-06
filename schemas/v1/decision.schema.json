@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgia-labs.github.io/forgia/schemas/v1/decision.schema.json",
+  "title": "Forgia attempt decision v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "fd",
+    "sdd",
+    "payload",
+    "recorded_at",
+    "attestation",
+    "bindings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "forgia.decision/v1"
+    },
+    "fd": {
+      "$ref": "#/$defs/fdId"
+    },
+    "sdd": {
+      "$ref": "#/$defs/sddId"
+    },
+    "payload": {
+      "$ref": "#/$defs/payload"
+    },
+    "recorded_at": {
+      "$ref": "#/$defs/time"
+    },
+    "attestation": {
+      "const": "recorded-claim"
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_revision",
+        "review_sha256"
+      ],
+      "properties": {
+        "contract_revision": {
+          "$ref": "#/$defs/sha256"
+        },
+        "report_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "review_sha256": {
+          "type": "array",
+          "maxItems": 99,
+          "items": {
+            "$ref": "#/$defs/sha256"
+          }
+        },
+        "code_revision": {
+          "$ref": "#/$defs/codeRevision"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "fdId": {
+      "type": "string",
+      "pattern": "^FD-[A-Za-z0-9]{1,10}$"
+    },
+    "sddId": {
+      "type": "string",
+      "pattern": "^SDD-[A-Za-z0-9]{1,10}$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "textOrEmpty": {
+      "type": "string",
+      "maxLength": 8192
+    },
+    "codeRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vcs",
+        "commit",
+        "dirty"
+      ],
+      "properties": {
+        "vcs": {
+          "enum": [
+            "git",
+            "none"
+          ]
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{7,64})?$"
+        },
+        "dirty": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "vcs": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "vcs"
+            ]
+          },
+          "then": {
+            "properties": {
+              "commit": {
+                "const": ""
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "commit": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt",
+        "decision",
+        "actor",
+        "human_approval",
+        "reason",
+        "reviewed_rounds"
+      ],
+      "properties": {
+        "attempt": {
+          "$ref": "#/$defs/id"
+        },
+        "decision": {
+          "enum": [
+            "accepted",
+            "rejected"
+          ]
+        },
+        "actor": {
+          "$ref": "common.schema.json#/$defs/actor"
+        },
+        "human_approval": {
+          "type": "boolean"
+        },
+        "reason": {
+          "$ref": "#/$defs/textOrEmpty"
+        },
+        "reviewed_rounds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99
+        }
+      }
+    }
+  }
+}

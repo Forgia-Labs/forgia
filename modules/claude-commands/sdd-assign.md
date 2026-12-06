@@ -24,6 +24,12 @@ Forgia does not execute SDDs. Assigning an SDD records who is responsible for it
    - Show the SDD as a reference spec
    - Remind to fill the Work Log when done
 
+## Paired features
+
+Detect the layout first: `forgia_vault_fd_get` and `forgia_vault_sdd_get` return `layout: "paired"` for a paired item (a folder with `<ID>.json`, `<ID>.md` and `lifecycle.json`). The legacy instructions above apply unchanged to a legacy item. This method never runs `forgia archive` and never sets `reviewed`, `reviewer` or an approval.
+
+A paired SDD is assignable only when its stored status is `ready` and its approvals are bound to the current revision (`forgia_vault_lifecycle_get`). It has no frontmatter to edit: the executor records attempts with `attempt_open` and `attempt_report` (the handoff summary says: the executor records attempts, not a Work Log), and a reviewer other than the executor records a review. Use `forgia_vault_contract_export` for the dispatch bundle.
+
 ## Important
 
 - An SDD must have status "planned" or "assigned" to be assignable

@@ -39,12 +39,18 @@ func init() {
 func addServeFlags(cmd *cobra.Command) {
 	cmd.Flags().String("project-root", "", "existing project directory to bind (requires --authoring)")
 	cmd.Flags().Bool("authoring", false, "serve the root-bound native authoring tools (requires --project-root)")
+	cmd.Flags().String("role", "", "restrict the ordinary vault tools to one role: executor, reviewer or coordinator (a convenience, not a security boundary)")
 }
+
+// wireProviders is the provider wiring of the ordinary server; tests replace it
+// to prove that a --role server never wires a provider.
+var wireProviders = mcp.WireProviders
 
 // serveOptions is the validated startup selection.
 type serveOptions struct {
 	projectRoot string
 	authoring   bool
+	role        mcp.Role // empty: no role restriction
 }
 
 // parseServeOptions enforces the paired-flag contract before any filesystem
@@ -55,6 +61,18 @@ func parseServeOptions(cmd *cobra.Command) (serveOptions, error) {
 	root, _ := flags.GetString("project-root")
 	authoring, _ := flags.GetBool("authoring")
 	rootSet := flags.Changed("project-root")
+	var role mcp.Role
+	if flags.Changed("role") {
+		raw, _ := flags.GetString("role")
+		if authoring {
+			return serveOptions{}, errors.New("mcp serve: --role applies to the ordinary server and cannot be combined with --authoring")
+		}
+		r, err := mcp.ParseRole(raw)
+		if err != nil {
+			return serveOptions{}, fmt.Errorf("mcp serve: %w", err)
+		}
+		role = r
+	}
 	switch {
 	case rootSet && strings.TrimSpace(root) == "":
 		return serveOptions{}, errors.New("mcp serve: --project-root must not be empty")
@@ -63,7 +81,7 @@ func parseServeOptions(cmd *cobra.Command) (serveOptions, error) {
 	case authoring && !rootSet:
 		return serveOptions{}, errors.New("mcp serve: --authoring requires an explicit --project-root")
 	}
-	return serveOptions{projectRoot: root, authoring: authoring}, nil
+	return serveOptions{projectRoot: root, authoring: authoring, role: role}, nil
 }
 
 // runMCPServeReported runs the server and writes a startup/serve failure and
@@ -92,7 +110,7 @@ func runMCPServe(cmd *cobra.Command, args []string) error {
 	if opts.authoring {
 		return serveAuthoring(ctx, opts.projectRoot, cmd.InOrStdin(), cmd.OutOrStdout())
 	}
-	return serveOrdinary(ctx, cmd.InOrStdin(), cmd.OutOrStdout())
+	return serveOrdinaryRole(ctx, cmd.InOrStdin(), cmd.OutOrStdout(), opts.role)
 }
 
 // serveAuthoring binds one project root and exposes only the native authoring
@@ -116,6 +134,13 @@ func serveAuthoring(ctx context.Context, root string, in io.Reader, out io.Write
 }
 
 func serveOrdinary(ctx context.Context, in io.Reader, out io.Writer) error {
+	return serveOrdinaryRole(ctx, in, out, "")
+}
+
+// serveOrdinaryRole serves the ordinary tools. With a role only the vault
+// provider is served, filtered by the role: no provider is wired (so no
+// subprocess is spawned and hidden afterwards) and no skill is registered.
+func serveOrdinaryRole(ctx context.Context, in io.Reader, out io.Writer, role mcp.Role) error {
 	logger := slog.With("command", "mcp-serve", "mode", "ordinary")
 
 	// 1. Open vault and bind the safe store to the current directory.
@@ -140,6 +165,18 @@ func serveOrdinary(ctx context.Context, in io.Reader, out io.Writer) error {
 	}
 	logger.InfoContext(ctx, "guardrails policy loaded")
 
+	if role != "" {
+		registry := mcp.NewProviderRegistry()
+		registry.Register(mcp.NewVaultProvider(store, mcp.ModeOrdinary, nil))
+		restricted, err := mcp.RestrictRole(registry, role)
+		if err != nil {
+			return fmt.Errorf("mcp serve: %w", err)
+		}
+		server := mcp.NewMCPServer(mcp.NewStdioTransport(in, out), restricted, nil, Version)
+		logger.InfoContext(ctx, "starting MCP server on stdio", "role", string(role))
+		return finishServe(ctx, logger, server.Serve(ctx))
+	}
+
 	// 3. Load config.
 	cfg, err := config.LoadConfig(ctx, v.Dir())
 	if err != nil {
@@ -148,7 +185,7 @@ func serveOrdinary(ctx context.Context, in io.Reader, out io.Writer) error {
 	logger.InfoContext(ctx, "config loaded")
 
 	// 4. Wire providers (create + start).
-	providers, err := mcp.WireProviders(ctx, cfg)
+	providers, err := wireProviders(ctx, cfg)
 	if err != nil {
 		return fmt.Errorf("mcp serve: wire providers: %w", err)
 	}

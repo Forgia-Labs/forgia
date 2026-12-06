@@ -2,7 +2,7 @@
 
 [tasks.test]
 description = "Run all tests (Go unit + E2E)"
-run = "go test ./..."
+run = "go test -timeout 30m ./..."
 
 # --- Core tasks (Go binary) ---
 
@@ -148,7 +148,7 @@ run = 'go build -ldflags "-X github.com/forgia-labs/forgia/cmd/forgia/cmd.Versio
 
 [tasks."go:test"]
 description = "Run Go tests"
-run = "go test ./..."
+run = "go test -timeout 30m ./..."
 
 [tasks."go:lint"]
 description = "Lint Go code"

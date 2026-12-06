@@ -1,0 +1,5 @@
+$ forgia validate FD-t1
+exit: 3
+--- stdout
+--- stderr
+Error: FD-t1 exists in the legacy and the paired layout; resolve the duplicate identity first

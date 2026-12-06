@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgia-labs.github.io/forgia/schemas/v1/finalization.schema.json",
+  "title": "Forgia finalization v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "fd",
+    "sdd",
+    "payload",
+    "recorded_at",
+    "attestation"
+  ],
+  "properties": {
+    "schema": {
+      "const": "forgia.finalization/v1"
+    },
+    "fd": {
+      "$ref": "#/$defs/fdId"
+    },
+    "sdd": {
+      "$ref": "#/$defs/sddId"
+    },
+    "payload": {
+      "$ref": "#/$defs/payload"
+    },
+    "recorded_at": {
+      "$ref": "#/$defs/time"
+    },
+    "attestation": {
+      "const": "recorded-claim"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "fdId": {
+      "type": "string",
+      "pattern": "^FD-[A-Za-z0-9]{1,10}$"
+    },
+    "sddId": {
+      "type": "string",
+      "pattern": "^SDD-[A-Za-z0-9]{1,10}$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "textOrEmpty": {
+      "type": "string",
+      "maxLength": 8192
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt",
+        "decision_sha256",
+        "contract_revision",
+        "actor",
+        "retrospective"
+      ],
+      "properties": {
+        "attempt": {
+          "$ref": "#/$defs/id"
+        },
+        "decision_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "contract_revision": {
+          "$ref": "#/$defs/sha256"
+        },
+        "actor": {
+          "$ref": "common.schema.json#/$defs/actor"
+        },
+        "retrospective": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "worked",
+            "didnt_work",
+            "suggestions"
+          ],
+          "properties": {
+            "worked": {
+              "$ref": "#/$defs/textOrEmpty"
+            },
+            "didnt_work": {
+              "$ref": "#/$defs/textOrEmpty"
+            },
+            "suggestions": {
+              "$ref": "#/$defs/textOrEmpty"
+            }
+          }
+        }
+      }
+    }
+  }
+}

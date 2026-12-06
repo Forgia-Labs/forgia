@@ -1,0 +1,10 @@
+$ forgia attempt show FD-t1 SDD-001 a-1
+exit: 1
+--- stdout
+FD-t1/SDD-001/a-1  open (sequence 1)
+  attempt.json           5a9856ea9a6a5157cfcf04fb2a507a1822abbf8216efb66128bf4fe8aff9ed22
+  verified: false
+  error [attempt_corrupt] .forgia/fd/FD-t1/sdd/SDD-001/attempts/a-1/bundle.json: a consumed file differs from the digest recorded at open (repair: restore the attempt directory from a backup)
+  error [attempt_corrupt] .forgia/fd/FD-t1/sdd/SDD-001/attempts/a-1/bundle.json: bundle.json differs from consumed.bundle_sha256 (repair: restore the attempt directory from a backup)
+--- stderr
+Error: the records of FD-t1/SDD-001 are not verified

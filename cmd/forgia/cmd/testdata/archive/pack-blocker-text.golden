@@ -1,0 +1,8 @@
+$ forgia archive pack fd:FD-t1 legacy-fd:FD-400
+exit: 1
+--- stdout
+--- stderr
+Error: SDD SDD-001 is neither archived nor selected together with the FD (+2 more)
+  [sdd_not_archived] .forgia/fd/FD-t1/sdd/SDD-001: SDD SDD-001 is neither archived nor selected together with the FD (repair: archive the SDD first or select it in the same transaction)
+  [sdd_not_archived] .forgia/fd/FD-t1/sdd/SDD-002: SDD SDD-002 is neither archived nor selected together with the FD (repair: archive the SDD first or select it in the same transaction)
+  [not_terminal] .forgia/fd/FD-400.md: the FD is in-progress, only closed, rejected or abandoned FDs are packed (repair: close the FD first)

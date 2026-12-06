@@ -1,0 +1,3 @@
+$ forgia contract create FD-001 --contract fd.json --rationale "First design." --actor example-author --json
+# exit 0
+# result keys: author,contract,contract_revision,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings,written

@@ -1,0 +1,11 @@
+INFO vault opened command=mcp-serve mode=ordinary dir=.forgia
+INFO guardrails policy loaded command=mcp-serve mode=ordinary
+INFO config loaded command=mcp-serve mode=ordinary
+INFO providers wired command=mcp-serve mode=ordinary
+INFO embedded skills loaded command=mcp-serve mode=ordinary
+INFO composite skills registered command=mcp-serve mode=ordinary
+INFO vault provider registered command=mcp-serve mode=ordinary
+INFO starting MCP server on stdio command=mcp-serve mode=ordinary
+INFO tools/call component=mcp-server tool=forgia_vault_sdd_update
+WARN vault tool failed code=invalid_input error="invalid_input: SDD SDD-001 not found"
+INFO MCP server stopped (stdin EOF) command=mcp-serve mode=ordinary

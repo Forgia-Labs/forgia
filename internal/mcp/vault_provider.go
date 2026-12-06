@@ -8,9 +8,12 @@ import (
 	"io/fs"
 	"log/slog"
 	"slices"
+	"sync"
 	"time"
 
 	forgia "github.com/forgia-labs/forgia"
+	"github.com/forgia-labs/forgia/internal/contract"
+	"github.com/forgia-labs/forgia/internal/records"
 	"github.com/forgia-labs/forgia/internal/vault"
 )
 
@@ -34,6 +37,15 @@ type VaultProvider struct {
 	mode     VaultMode
 	registry *ProviderRegistry // ordinary-mode enrichment only; never used in authoring
 	now      func() time.Time
+
+	dv      contract.Derived // test seam; nil means derived() decides
+	envOnce sync.Once
+	envVal  contract.Env
+	envErr  error
+
+	rec recordsState // record schemas, compiled once (SDD-004)
+
+	archive archiveState // archive read tools (SDD-006)
 }
 
 var (
@@ -119,6 +131,11 @@ func (p *VaultProvider) dispatch(ctx context.Context, tool string, a args) (any,
 	case "threat_model_get":
 		return p.callThreatModelGet(ctx, a)
 	}
+	for _, route := range []func(context.Context, string, args) (any, bool, error){p.dispatchContract, p.dispatchRecords, p.dispatchArchive} {
+		if res, handled, err := route(ctx, tool, a); handled {
+			return res, err
+		}
+	}
 	return nil, fmt.Errorf("%w: %s", ErrUnknownTool, tool)
 }
 
@@ -142,17 +159,63 @@ func successEnvelope(result any) map[string]any {
 	return map[string]any{"content": []map[string]any{{"type": "text", "text": string(text)}}}
 }
 
-// errorEnvelope encodes {error:{code,message}}. Unclassified causes are logged
-// to stderr and reported as a generic io_error; client messages never carry
-// denied content.
-func errorEnvelope(err error) map[string]any {
-	code, msg := vault.CodeIO, "internal error"
+// maxErrorDetails bounds the details of a precondition_failed envelope.
+const maxErrorDetails = 50
+
+// ErrorBody classifies err for a client: the stable code, the client-safe
+// message and, for a *contract.PreconditionError, the details list of
+// {rule, path, message, repair} (at most 50). known is false for an
+// unclassified cause, which the MCP envelope reports as a generic io_error.
+// The MCP envelope and the CLI use this single mapping.
+func ErrorBody(err error) (code vault.ErrorCode, msg string, details []map[string]any, known bool) {
+	var pe *contract.PreconditionError
+	if errors.As(err, &pe) && len(pe.Details) > 0 {
+		msg, details = issueDetails(pe.Details)
+		return vault.CodePreconditionFailed, msg, details, true
+	}
+	// A *records.IssueError carries its own code (invalid_input, conflict,
+	// policy_denied or precondition_failed) next to the rule details.
+	var ie *records.IssueError
+	if errors.As(err, &ie) {
+		if len(ie.Details) == 0 {
+			return ie.Code, string(ie.Code), nil, true
+		}
+		msg, details = issueDetails(ie.Details)
+		return ie.Code, msg, details, true
+	}
 	var ve *vault.Error
 	if errors.As(err, &ve) {
-		code, msg = ve.Code, ve.Message
+		return ve.Code, ve.Message, nil, true
 	}
+	return vault.CodeIO, "internal error", nil, false
+}
+
+// issueDetails builds the client message and the details list (at most 50) of
+// a rule failure.
+func issueDetails(is []contract.Issue) (msg string, details []map[string]any) {
+	msg = is[0].Message
+	if n := len(is) - 1; n > 0 {
+		msg += fmt.Sprintf(" (+%d more)", n)
+	}
+	n := min(len(is), maxErrorDetails)
+	details = make([]map[string]any, 0, n)
+	for _, d := range is[:n] {
+		details = append(details, map[string]any{"rule": d.Rule, "path": d.Location(), "message": d.Message, "repair": d.Repair})
+	}
+	return msg, details
+}
+
+// errorEnvelope encodes {error:{code,message}} (with details for a
+// precondition failure). Unclassified causes are logged to stderr and reported
+// as a generic io_error; client messages never carry denied content.
+func errorEnvelope(err error) map[string]any {
+	code, msg, details, _ := ErrorBody(err)
 	slog.Warn("vault tool failed", "code", string(code), "error", err)
-	text, _ := json.Marshal(map[string]any{"error": map[string]any{"code": string(code), "message": msg}})
+	body := map[string]any{"code": string(code), "message": msg}
+	if details != nil {
+		body["details"] = details
+	}
+	text, _ := json.Marshal(map[string]any{"error": body})
 	return map[string]any{
 		"content": []map[string]any{{"type": "text", "text": string(text)}},
 		"isError": true,
@@ -287,11 +350,17 @@ func tool(name, desc string, params map[string]any) ToolDefinition {
 
 // Tools returns the catalog of the selected mode. The catalog is the same
 // before and after initialization.
+//
+// Order: the v0.8 base list, then the shared contract tools (both modes), then
+// the ordinary-only contract tools, record tools and archive tools.
 func (p *VaultProvider) Tools() []ToolDefinition {
 	if p.authoring() {
-		return p.authoringTools()
+		return append(p.authoringTools(), contractSharedTools()...)
 	}
-	return p.ordinaryTools()
+	out := append(p.ordinaryTools(), contractSharedTools()...)
+	out = append(out, contractOrdinaryTools()...)
+	out = append(out, p.recordsTools()...)
+	return append(out, p.archiveTools()...)
 }
 
 func (p *VaultProvider) authoringTools() []ToolDefinition {
@@ -319,7 +388,7 @@ func (p *VaultProvider) authoringTools() []ToolDefinition {
 				"document_language": prop("string", "Document language tag such as en, it or pt-BR"),
 			}, "project_name", "document_language")),
 		tool("authoring_context", "Read the actual constitution, deny policy, guides and templates needed before authoring architecture, an FD or an SDD",
-			schema(map[string]any{"kind": enumProp("Context family", "architecture", "fd", "sdd")}, "kind")),
+			schema(map[string]any{"kind": enumProp("Context family", "architecture", "fd", "sdd", "contract")}, "kind")),
 		tool("fd_create", "Create a complete Feature Design (planned, unreviewed) from a full Markdown body; create-only",
 			schema(map[string]any{
 				"title": prop("string", "Title"), "body": prop("string", "Complete Markdown body (no leading frontmatter)"),

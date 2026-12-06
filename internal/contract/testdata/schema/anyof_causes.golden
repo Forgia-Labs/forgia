@@ -1,0 +1,2 @@
+schema		"missing property 'a'"
+schema	/b	"got string, want integer"

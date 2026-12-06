@@ -1,0 +1,19 @@
+## setup
+$ forgia lifecycle set FD-arc --to approved --expected-revision <sha256> --actor coordinator --reviewer gate1 --reviewer-kind agent --json | exit 0 | ok=true result{author,bound,contract_revision,entry,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle show FD-arc SDD-001 --json | exit 0 | ok=true result{author,bound,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle set FD-arc SDD-001 --to ready --expected-revision <sha256> --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,bound,contract_revision,entry,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle show FD-arc SDD-002 --json | exit 0 | ok=true result{author,bound,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle set FD-arc SDD-002 --to ready --expected-revision <sha256> --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,bound,contract_revision,entry,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia attempt report FD-arc SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+$ forgia attempt decide FD-arc SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+$ forgia lifecycle show FD-arc SDD-001 --json | exit 0 | ok=true result{author,bound,contract_revision,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle set FD-arc SDD-001 --to ready --expected-revision <sha256> --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,bound,contract_revision,entry,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia attempt open FD-arc SDD-001 --attempt a-2 --contract-revision <sha256> --actor builder --actor-kind agent --model m1 --harness h1 --session s1 --supersedes a-1 --json | exit 0 | ok=true result{attempt,bundle_sha256,fd,file,kind,path,record,record_sha256,recorded_at,sdd,sequence,view_stale,warnings,written}
+$ forgia attempt report FD-arc SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+$ forgia attempt review FD-arc SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+$ forgia attempt decide FD-arc SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+$ forgia sdd finalize FD-arc SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+$ forgia lifecycle show FD-arc SDD-002 --json | exit 0 | ok=true result{author,bound,contract_revision,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle set FD-arc SDD-002 --to cancelled --expected-revision <sha256> --actor planner --actor-kind agent --reason folded into SDD-001 --json | exit 0 | ok=true result{author,bound,entry,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle show FD-arc --json | exit 0 | ok=true result{author,bound,contract_revision,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle set FD-arc --to closed --expected-revision <sha256> --actor coordinator --json | exit 0 | ok=true result{author,bound,entry,history,id,kind,lifecycle_revision,status,stored_status}

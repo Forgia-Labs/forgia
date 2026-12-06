@@ -1,0 +1,3 @@
+$ forgia archive pack legacy-fd:FD-L001 --json | exit 0 | ok=true result{items,kind,packs,prune,skipped,state,txn,warnings,written}
+$ forgia archive resolve legacy-fd:FD-L001 --json | exit 0 | ok=true result{archived_at,files,id,identity,item_revision,kind,sequence,terminal,warnings}
+$ forgia archive release create r-1 --summary One. legacy-fd:FD-L001@<sha256> --json | exit 0 | ok=true result{created_at,items,release,summary,view_written,written}

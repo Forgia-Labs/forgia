@@ -1,0 +1,3 @@
+$ forgia lifecycle set FD-001 SDD-001 --to ready --expected-revision <sdd_lc_rev> --actor example-author --json
+# exit 0
+# result keys: author,bound,contract_revision,entry,fd,history,id,kind,lifecycle_revision,status,stored_status

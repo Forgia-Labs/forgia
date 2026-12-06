@@ -1,0 +1,5 @@
+$ forgia contract create FD-t1 --contract fd-other.json --rationale Because. --actor planner --actor-kind agent
+exit: 3
+--- stdout
+--- stderr
+Error: FD-t1 already exists with different content; use contract_update

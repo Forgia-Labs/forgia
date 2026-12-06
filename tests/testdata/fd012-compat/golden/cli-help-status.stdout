@@ -1,0 +1,7 @@
+Displays all Feature Designs and their SDDs with current status.
+
+Usage:
+  forgia status [flags]
+
+Flags:
+  -h, --help   help for status

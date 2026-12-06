@@ -408,6 +408,8 @@ type Record struct {
 	Body        string
 	Ambiguous   bool
 	Raw         []byte
+	Layout      string   // LayoutPaired for a contract pair, "" for legacy
+	Flags       []string // derived flags of a paired item; empty for legacy
 }
 
 // String returns a frontmatter string field ("" when absent or non-string).

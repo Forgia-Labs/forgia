@@ -31,6 +31,18 @@ Given FD identifier: $ARGUMENTS
    - Identify which SDDs need rework
    - Report: "VERIFICA FALLITA" with action items
 
+## Paired features
+
+Detect the layout first: `forgia_vault_fd_get` and `forgia_vault_sdd_get` return `layout: "paired"` for a paired item (a folder with `<ID>.json`, `<ID>.md` and `lifecycle.json`). The legacy instructions above apply unchanged to a legacy item. This method never runs `forgia archive` and never sets `reviewed`, `reviewer` or an approval.
+
+For a paired FD, replace steps 2 and 5 by reading records instead of the Work Log:
+
+- `forgia_vault_lifecycle_get` for the FD and for each planned SDD: every planned SDD must be `finalized` or `cancelled`, and at least one `finalized`; report any `approval_stale` flag.
+- `forgia_vault_attempt_list` for each SDD: the latest attempt is accepted, and the records verify.
+- Read `WORKLOG.md` of each finalized SDD: its Retrospective must be present (a generated view; never edit it).
+- Check each acceptance criterion against the review of the accepted attempt (`forgia_vault_attempt_get`).
+- Report the derived status of the FD. If everything is in order, report that the FD is `complete` and suggest `/fd-close FD-NNN`; the stored status `closed` is set only there. Do not update the FD status in this method.
+
 ## Important
 
 - Run actual validation commands where possible (test suites, build, lint)

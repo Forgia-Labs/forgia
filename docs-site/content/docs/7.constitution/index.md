@@ -69,3 +69,11 @@ When you update the constitution:
 3. Review open SDDs for compliance with the new rules
 
 Never update the constitution silently mid-FD. Agents that were given an SDD before the change will not see the updated rules.
+
+## Principle 3 and paired SDDs
+
+The constitution's principle 3 requires a Work Log on every SDD. For a paired SDD the documentation interprets "Work Log" as the generated `WORKLOG.md`: it is built from immutable records and carries the Agent, Decisions, Output and Retrospective content, and finalization requires a retrospective. The constitution files are **not changed** by version 0.9.
+
+A clarification of the wording could be proposed as an amendment. It is shown here as **proposed, not in force**, and needs explicit project consensus and versioning (principle 4):
+
+> Every SDD has a Work Log: either the Work Log section of a legacy SDD, or, for a paired SDD, the execution records and the Work Log view generated from them.

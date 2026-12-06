@@ -1,0 +1,7 @@
+$ forgia archive pack --all
+exit: 0
+--- stdout
+catalogued legacy-fd:FD-300@<sha256> sequence 1 -> 
+skipped legacy-fd:FD-400: 1 blocker(s)
+  blocker [not_terminal] .forgia/fd/FD-400.md: the FD is in-progress, only closed, rejected or abandoned FDs are packed (repair: close the FD first)
+--- stderr

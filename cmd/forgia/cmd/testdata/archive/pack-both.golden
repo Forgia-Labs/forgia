@@ -1,0 +1,5 @@
+$ forgia archive pack --all sdd:FD-t1/SDD-001
+exit: 2
+--- stdout
+--- stderr
+Error: name identities or --all, not both

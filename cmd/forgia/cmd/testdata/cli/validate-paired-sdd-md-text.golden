@@ -1,0 +1,6 @@
+$ forgia validate .forgia/fd/FD-t1/sdd/SDD-001/SDD-001.md
+exit: 0
+--- stdout
+✓ SDD-001 — valid
+limitation: Prose outside generated blocks is not semantically compared; reviewing it remains a human or reviewer duty.
+--- stderr

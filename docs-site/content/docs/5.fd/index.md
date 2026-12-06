@@ -36,6 +36,8 @@ planned → approved → in-progress → complete → closed
 
 An FD can also be `rejected` (loses a competitive review) or `abandoned` (team decides to drop it).
 
+The lifecycle above is the legacy one. A **paired** FD (created with `contract_create` or `forgia contract create`) stores `planned`, `approved`, `rejected`, `abandoned` or `closed` in `lifecycle.json` and derives `in-progress` and `complete` from its SDDs; see [`forgia lifecycle`](/docs/cli/lifecycle).
+
 ## When to create an FD
 
 Create an FD for any non-trivial change: new features, significant refactors, architectural decisions. Skip it for typo fixes, dependency bumps, or single-file changes with no design decisions.

@@ -11,6 +11,8 @@ completed: ""
 tags: []
 ---
 
+<!-- Legacy layout. Paired features are created with `contract_create` (or `forgia contract create`), which generates the Markdown. -->
+
 # {{SDD_ID}}: {{TITLE}}
 
 > Parent FD: [[{{FD_ID}}]]

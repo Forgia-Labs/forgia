@@ -1,0 +1,3 @@
+tool: forgia_vault_archive_get
+{"ref": "fd:FD-001@<item_rev>", "path": "fd/FD-001/FD-001.json"}
+# result keys: content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated

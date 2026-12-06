@@ -1,0 +1,27 @@
+{
+  "schema": "forgia.fd/v1",
+  "id": "FD-001",
+  "title": "Notes storage",
+  "goal": "Keep short notes in a local file and list them.",
+  "scope": {
+    "includes": ["add a note", "list notes"],
+    "excludes": ["sync", "encryption"]
+  },
+  "permissions": {
+    "write": ["internal/notes/**"],
+    "forbidden": ["internal/notes/secret/**"]
+  },
+  "guidelines": [
+    {"path": ".forgia/constitution.md", "applies": "all"}
+  ],
+  "interfaces": [
+    {"name": "notes.Store", "kind": "provides", "description": "Add and list notes."}
+  ],
+  "planned_sdds": [
+    {"id": "SDD-001", "title": "Store"},
+    {"id": "SDD-002", "title": "List command"}
+  ],
+  "acceptance": [
+    {"id": "AC-1", "text": "A note added to the store can be listed.", "verification": "test"}
+  ]
+}

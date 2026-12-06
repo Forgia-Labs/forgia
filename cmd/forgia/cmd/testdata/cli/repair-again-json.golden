@@ -1,0 +1,5 @@
+$ forgia contract repair FD-e1 --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"actions":[],"before":"absent","blockers":[],"outcome":"absent","ref":"FD-e1","replaced_markdown_sha256":""}}
+--- stderr

@@ -1,0 +1,6 @@
+$ forgia archive recover --lock-wait 100ms
+exit: 3
+--- stdout
+--- stderr
+Error: another archive command holds .forgia/archive/.archive.lock
+  [archive_locked] .forgia/archive/.archive.lock: another archive command holds .forgia/archive/.archive.lock (repair: wait for it to finish, or run 'forgia archive recover' after a crash)

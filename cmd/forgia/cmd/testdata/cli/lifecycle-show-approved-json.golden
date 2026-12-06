@@ -1,0 +1,5 @@
+$ forgia lifecycle show FD-t1 --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"author":"planner","bound":true,"contract_revision":"d7c65c7c102ef074f1696eafdbb297de4ba2d55e62de29e718762c6e213c5581","history":[{"actor":{"kind":"agent","name":"planner"},"at":"2026-12-05T10:00:00Z","contract_revision":"d7c65c7c102ef074f1696eafdbb297de4ba2d55e62de29e718762c6e213c5581","from":null,"to":"planned"},{"actor":{"kind":"human","name":"coordinator"},"at":"2026-12-05T10:01:00Z","contract_revision":"d7c65c7c102ef074f1696eafdbb297de4ba2d55e62de29e718762c6e213c5581","from":"planned","reason":"reviewed","reviewer":{"actor":{"kind":"agent","name":"gate1"},"ref":{"path":".forgia/reviews/r1.md","sha256":"452b7b642e325cb2b5b20ac28536ada8b0ad312217a98ab7ff23330603b63126"}},"to":"approved"}],"id":"FD-t1","kind":"fd","lifecycle_revision":"dce0e34865f8077893a19c8c397a2f52d7c6ba200255a4ac1aff329a50b5df75","status":{"flags":[],"value":"approved"},"stored_status":"approved"}}
+--- stderr

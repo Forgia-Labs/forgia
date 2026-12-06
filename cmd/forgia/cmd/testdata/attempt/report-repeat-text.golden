@@ -1,0 +1,8 @@
+$ forgia attempt report FD-t1 SDD-001 --payload -
+exit: 0
+--- stdout
+FD-t1/SDD-001/a-1  executor-report: unchanged (identical repeat)
+  file:          .forgia/fd/FD-t1/sdd/SDD-001/attempts/a-1/executor-report.json
+  record_sha256: b3d93de332acda139a5bf7d953f487e52d17b64450182fbc14f6c284112dd1d4
+  recorded_at:   2026-12-05T10:04:00Z
+--- stderr

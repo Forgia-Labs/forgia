@@ -1,0 +1,5 @@
+$ forgia contract create nonsense --contract fd.json --rationale r --actor a
+exit: 2
+--- stdout
+--- stderr
+Error: invalid FD ID "nonsense"

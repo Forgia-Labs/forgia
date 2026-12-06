@@ -1,0 +1,5 @@
+$ forgia contract show FD-t1 --part contract
+exit: 0
+--- stdout
+{"acceptance":[{"id":"AC-1","text":"Tasks persist.","verification":"test"}],"goal":"One sentence outcome.","guidelines":[{"applies":"all","path":".forgia/architecture/constraints.yaml","sha256":"dedf73ad6b5502ea4393c8afc7ed3bf8cf117260827db00803d9f8750360bec9"}],"id":"FD-t1","inputs":[{"ref":"file:.forgia/constitution.md","sha256":"96271e25afe9f0d43678eb67fae996d9eee60a5e40cfdfb399cbe452ce7766fc"}],"interfaces":[{"description":"Stores tasks.","kind":"provides","name":"tasks.Store"}],"markdown":{"path":"FD-t1.md","sha256":"1b3876b195ff335933b37a001c20ff9e88a0a8a894f153de22070b2c27b9a02c"},"permissions":{"forbidden":["internal/tasks/testdata/golden/**"],"write":["internal/tasks/**"]},"planned_sdds":[{"id":"SDD-001","title":"Storage"},{"id":"SDD-002","title":"CLI"}],"schema":"forgia.fd/v1","scope":{"excludes":["remote sync"],"includes":["tasks storage"]},"title":"Task list"}
+--- stderr

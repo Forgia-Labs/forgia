@@ -2,7 +2,12 @@ package forgia
 
 import (
 	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
 	"testing"
+
+	"github.com/forgia-labs/forgia/internal/contract"
 )
 
 func TestVaultTemplateFS_ContainsExpectedFiles(t *testing.T) {
@@ -118,4 +123,66 @@ func bytesContains(haystack, needle []byte) bool {
 		}
 	}
 	return false
+}
+
+func TestSchemasFSMatchesDisk(t *testing.T) {
+	embedded := SchemasFS()
+	var embeddedNames []string
+	err := fs.WalkDir(embedded, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() {
+			embeddedNames = append(embeddedNames, p)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ents, err := os.ReadDir(filepath.Join("schemas", "v1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var diskNames []string
+	for _, e := range ents {
+		diskNames = append(diskNames, e.Name())
+	}
+	sort.Strings(embeddedNames)
+	sort.Strings(diskNames)
+	if len(embeddedNames) != len(diskNames) {
+		t.Fatalf("embedded %v, disk %v", embeddedNames, diskNames)
+	}
+	for _, n := range []string{"bundle.schema.json", "common.schema.json", "fd.schema.json", "lifecycle.schema.json", "sdd.schema.json"} {
+		got, err := fs.ReadFile(embedded, n)
+		if err != nil {
+			t.Fatalf("contract schema %s is not embedded: %v", n, err)
+		}
+		want, err := os.ReadFile(filepath.Join("schemas", "v1", n))
+		if err != nil || string(got) != string(want) {
+			t.Errorf("%s: embedded bytes differ from disk", n)
+		}
+	}
+	for i, n := range diskNames {
+		if embeddedNames[i] != n {
+			t.Fatalf("file list differs: %v vs %v", embeddedNames, diskNames)
+		}
+		want, err := os.ReadFile(filepath.Join("schemas", "v1", n))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := fs.ReadFile(embedded, n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != string(want) {
+			t.Errorf("%s: embedded bytes differ from disk", n)
+		}
+	}
+}
+
+func TestEmbeddedSchemasCompile(t *testing.T) {
+	if _, err := contract.NewValidator(SchemasFS()); err != nil {
+		t.Fatalf("NewValidator(SchemasFS): %v", err)
+	}
 }

@@ -1,0 +1,5 @@
+$ forgia archive release create r-1 --summary S fd:FD-zzz@<sha256> --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","details":[{"message":"no archived item for fd:FD-zzz@<sha256>","path":"","repair":"forgia archive resolve <identity> lists the revision","rule":"item_not_found"}],"message":"no archived item for fd:FD-zzz@<sha256>"},"ok":false}
+--- stderr

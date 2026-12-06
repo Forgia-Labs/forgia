@@ -1,0 +1,136 @@
+## binary
+$ forgia version | exit 0
+## 1 contracts
+$ forgia init | exit 0 | -
+$ forgia contract create FD-demo --contract fd.json --rationale Demonstration FD. --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,contract,contract_revision,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings,written}
+$ forgia lifecycle show FD-demo --json | exit 0 | ok=true result{author,bound,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle set FD-demo --to approved --expected-revision <sha256> --actor coordinator --reviewer gate1 --reviewer-kind agent --json | exit 0 | ok=true result{author,bound,contract_revision,entry,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia contract create FD-demo SDD-001 --contract sdd1.json --rationale First task. --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,contract,contract_revision,fd,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings,written}
+$ forgia contract create FD-demo SDD-002 --contract sdd2.json --rationale Second task. --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,contract,contract_revision,fd,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings,written}
+$ forgia lifecycle show FD-demo SDD-001 --json | exit 0 | ok=true result{author,bound,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle set FD-demo SDD-001 --to ready --expected-revision <sha256> --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,bound,contract_revision,entry,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle show FD-demo SDD-002 --json | exit 0 | ok=true result{author,bound,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle set FD-demo SDD-002 --to ready --expected-revision <sha256> --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,bound,contract_revision,entry,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia contract validate FD-demo --json | exit 0 | ok=true result{contract_revision,issues,limitations,stale,status,valid}
+$ forgia contract validate FD-demo SDD-001 --json | exit 0 | ok=true result{contract_revision,issues,limitations,stale,status,valid}
+$ forgia contract validate FD-demo SDD-002 --json | exit 0 | ok=true result{contract_revision,issues,limitations,stale,status,valid}
+## 2 rejections
+$ forgia contract validate FD-demo SDD-002 --json | exit 1 | ok=false result{contract_revision,issues,limitations,stale,status,valid}
+$ forgia contract validate FD-demo SDD-002 --json | exit 1 | ok=false result{contract_revision,issues,limitations,stale,status,valid}
+$ forgia contract validate FD-demo SDD-002 --json | exit 0 | ok=true result{contract_revision,issues,limitations,stale,status,valid}
+$ forgia contract update FD-demo SDD-002 --contract sdd2.json --expected-revision <sha256> --actor planner --json | exit 3 | ok=false error{code,message} code=conflict
+$ forgia contract show FD-demo SDD-002 --json | exit 0 | ok=true result{author,contract,contract_revision,fd,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings}
+$ forgia contract update FD-demo SDD-002 --contract sdd2-wide.json --expected-revision <sha256> --actor planner --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=permission_widening
+## 3 attempts
+$ forgia contract show FD-demo SDD-001 --json | exit 0 | ok=true result{author,contract,contract_revision,fd,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings}
+$ forgia attempt open FD-demo SDD-001 --attempt a-1 --contract-revision <sha256> --actor builder --actor-kind agent --model m1 --harness h1 --session s1 --json | exit 0 | ok=true result{attempt,bundle_sha256,fd,file,kind,path,record,record_sha256,recorded_at,sdd,sequence,view_stale,warnings,written}
+$ forgia attempt report FD-demo SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+$ forgia attempt decide FD-demo SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+$ forgia contract update FD-demo SDD-001 --contract sdd1-v2.json --expected-revision <sha256> --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,contract,contract_revision,fd,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings,written}
+$ forgia contract show FD-demo SDD-001 --json | exit 0 | ok=true result{author,contract,contract_revision,fd,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings}
+$ forgia attempt open FD-demo SDD-001 --attempt a-2 --contract-revision <sha256> --actor builder --actor-kind agent --supersedes a-1 --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=approval_stale
+$ forgia lifecycle show FD-demo SDD-001 --json | exit 0 | ok=true result{author,bound,contract_revision,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle set FD-demo SDD-001 --to ready --expected-revision <sha256> --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,bound,contract_revision,entry,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia attempt open FD-demo SDD-001 --attempt a-2 --contract-revision <sha256> --actor builder --actor-kind agent --model m1 --harness h1 --session s1 --supersedes a-1 --json | exit 0 | ok=true result{attempt,bundle_sha256,fd,file,kind,path,record,record_sha256,recorded_at,sdd,sequence,view_stale,warnings,written}
+$ forgia attempt report FD-demo SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+$ forgia attempt review FD-demo SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+$ forgia attempt decide FD-demo SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+## 4 finalize
+$ forgia contract update FD-demo SDD-001 --contract sdd1-v3.json --expected-revision <sha256> --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,contract,contract_revision,fd,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings,written}
+$ forgia sdd finalize FD-demo SDD-001 --payload - --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=contract_changed
+$ forgia contract show FD-demo SDD-001 --json | exit 0 | ok=true result{author,contract,contract_revision,fd,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings}
+$ forgia contract update FD-demo SDD-001 --contract sdd1-v2.json --expected-revision <sha256> --actor planner --actor-kind agent --json | exit 0 | ok=true result{author,contract,contract_revision,fd,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings,written}
+$ forgia contract show FD-demo SDD-001 --json | exit 0 | ok=true result{author,contract,contract_revision,fd,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings}
+$ forgia sdd finalize FD-demo SDD-001 --payload - --json | exit 0 | ok=true result{attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written}
+$ forgia lifecycle show FD-demo SDD-002 --json | exit 0 | ok=true result{author,bound,contract_revision,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle set FD-demo SDD-002 --to cancelled --expected-revision <sha256> --actor planner --actor-kind agent --reason folded into SDD-001 --json | exit 0 | ok=true result{author,bound,entry,fd,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle show FD-demo --json | exit 0 | ok=true result{author,bound,contract_revision,history,id,kind,lifecycle_revision,status,stored_status}
+$ forgia lifecycle set FD-demo --to closed --expected-revision <sha256> --actor coordinator --json | exit 0 | ok=true result{author,bound,entry,history,id,kind,lifecycle_revision,status,stored_status}
+## 5 archive
+$ forgia archive pack --all --prune --json | exit 0 | ok=true result{items,kind,packs,prune,skipped,state,txn,warnings,written}
+$ forgia archive release create r-1 fd:FD-demo@<sha256> --summary First release --json | exit 0 | ok=true result{created_at,items,release,summary,view_written,written}
+$ forgia archive release create r-2 fd:FD-demo@<sha256> --summary Second release --json | exit 0 | ok=true result{created_at,items,release,summary,view_written,written}
+$ forgia archive resolve fd:FD-demo --json | exit 0 | ok=true result{archived_at,contract_revision,files,id,identity,item_revision,kind,sequence,terminal,warnings}
+$ forgia archive resolve --release r-1 --json | exit 0 | ok=true result{items,items_resolved,release,warnings}
+$ forgia archive resolve --release r-2 --json | exit 0 | ok=true result{items,items_resolved,release,warnings}
+$ forgia archive verify --deep --json | exit 0 | ok=true result{counts,issues,verified}
+## 6 reads
+p1 mcp archive_resolve {"ref":"fd:FD-demo@<sha256>"} | ok archived_at,contract_revision,files,id,identity,item_revision,kind,sequence,terminal,warnings
+p1 mcp archive_get {"path":"fd/FD-demo/FD-demo.json","ref":"fd:FD-demo@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/FD-demo.md","ref":"fd:FD-demo@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/lifecycle.json","ref":"fd:FD-demo@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_resolve {"ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok archived_at,contract_revision,fd,files,id,identity,item_revision,kind,sequence,terminal,warnings
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/SDD-001.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/SDD-001.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/WORKLOG.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/attempt.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/bundle.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/contract/FD-demo.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/contract/FD-demo.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/contract/SDD-001.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/contract/SDD-001.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/decision.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/executor-report.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/attempt.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/bundle.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/contract/FD-demo.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/contract/FD-demo.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/contract/SDD-001.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/contract/SDD-001.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/decision.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/executor-report.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/review-01.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/finalization.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/lifecycle.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_resolve {"ref":"sdd:FD-demo/SDD-002@<sha256>"} | ok archived_at,contract_revision,fd,files,id,identity,item_revision,kind,sequence,terminal,warnings
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-002/SDD-002.json","ref":"sdd:FD-demo/SDD-002@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-002/SDD-002.md","ref":"sdd:FD-demo/SDD-002@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-002/lifecycle.json","ref":"sdd:FD-demo/SDD-002@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p1 mcp release_get {"name":"r-1"} | ok created_at,items,release,summary,view_written,written
+p1 mcp archive_resolve {"release":"r-1"} | ok items,items_resolved,release,warnings
+p1 mcp release_get {"name":"r-2"} | ok created_at,items,release,summary,view_written,written
+p1 mcp archive_resolve {"release":"r-2"} | ok items,items_resolved,release,warnings
+$ forgia archive repack --all --json | exit 0 | ok=true result{notes,packs,sources,state,txn,written}
+$ forgia archive verify --json | exit 0 | ok=true result{counts,issues,verified}
+p2 mcp archive_resolve {"ref":"fd:FD-demo@<sha256>"} | ok archived_at,contract_revision,files,id,identity,item_revision,kind,sequence,terminal,warnings
+p2 mcp archive_get {"path":"fd/FD-demo/FD-demo.json","ref":"fd:FD-demo@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/FD-demo.md","ref":"fd:FD-demo@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/lifecycle.json","ref":"fd:FD-demo@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_resolve {"ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok archived_at,contract_revision,fd,files,id,identity,item_revision,kind,sequence,terminal,warnings
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/SDD-001.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/SDD-001.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/WORKLOG.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/attempt.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/bundle.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/contract/FD-demo.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/contract/FD-demo.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/contract/SDD-001.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/contract/SDD-001.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/decision.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-1/executor-report.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/attempt.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/bundle.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/contract/FD-demo.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/contract/FD-demo.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/contract/SDD-001.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/contract/SDD-001.md","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/decision.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/executor-report.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/attempts/a-2/review-01.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/finalization.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-001/lifecycle.json","ref":"sdd:FD-demo/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_resolve {"ref":"sdd:FD-demo/SDD-002@<sha256>"} | ok archived_at,contract_revision,fd,files,id,identity,item_revision,kind,sequence,terminal,warnings
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-002/SDD-002.json","ref":"sdd:FD-demo/SDD-002@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-002/SDD-002.md","ref":"sdd:FD-demo/SDD-002@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp archive_get {"path":"fd/FD-demo/sdd/SDD-002/lifecycle.json","ref":"sdd:FD-demo/SDD-002@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+p2 mcp release_get {"name":"r-1"} | ok created_at,items,release,summary,view_written,written
+p2 mcp archive_resolve {"release":"r-1"} | ok items,items_resolved,release,warnings
+p2 mcp release_get {"name":"r-2"} | ok created_at,items,release,summary,view_written,written
+p2 mcp archive_resolve {"release":"r-2"} | ok items,items_resolved,release,warnings
+reads: 35 byte-identical across processes and a repack
+## 7 interruption
+$ forgia archive pack legacy-fd:FD-X004 --prune --json | killed by SIGKILL (journal state recorded below)
+journal after the kill is one of planned, built, published, committed
+$ forgia archive recover --json | exit 0 | ok=true result{journals,orphans,warnings}
+$ forgia archive resolve legacy-fd:FD-X004 --json | exit 0 | ok=true result{archived_at,files,id,identity,item_revision,kind,sequence,terminal,warnings}
+$ forgia archive verify --json | exit 0 | ok=true result{counts,issues,verified}

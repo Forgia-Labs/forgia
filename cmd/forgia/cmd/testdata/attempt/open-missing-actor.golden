@@ -1,0 +1,5 @@
+$ forgia attempt open FD-t1 SDD-001 --attempt a-2 --contract-revision 507133198128147cc0c86ea0b9dcab96f96aa8e78eb65ecb5cd4ab18df85562e
+exit: 2
+--- stdout
+--- stderr
+Error: --actor is required

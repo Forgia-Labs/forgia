@@ -1,0 +1,5 @@
+$ forgia archive resolve legacy-fd:FD-100 --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"archived_at":"<time>","files":[{"logical_path":"fd/FD-100.md","member":"<sha256>/fd/FD-100.md","pack":"<pack>","sha256":"<sha256>","size":<n>},{"logical_path":"sdd/FD-100/SDD-001.md","member":"<sha256>/sdd/FD-100/SDD-001.md","pack":"<pack>","sha256":"<sha256>","size":<n>}],"id":"FD-100","identity":"legacy-fd:FD-100","item_revision":"<sha256>","kind":"legacy-fd","sequence":1,"terminal":"closed","warnings":[]}}
+--- stderr

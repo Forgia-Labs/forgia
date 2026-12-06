@@ -1,0 +1,10 @@
+$ forgia attempt show FD-t1 SDD-001 a-1
+exit: 0
+--- stdout
+FD-t1/SDD-001/a-1  accepted (sequence 1)
+  attempt.json           5a9856ea9a6a5157cfcf04fb2a507a1822abbf8216efb66128bf4fe8aff9ed22
+  executor-report.json   b3d93de332acda139a5bf7d953f487e52d17b64450182fbc14f6c284112dd1d4
+  review-01.json         8b37d72a93a36d7480191735717078e5f43603c8e8a9daf2be4760b3581c4813
+  decision.json          c14abd106340859da4ea0d74d9eeb5768ecae36aea5560ec8a8240e54a9a911e
+  verified: true
+--- stderr

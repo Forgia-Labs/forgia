@@ -1,0 +1,5 @@
+$ forgia archive resolve --release r-1 --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"items":[{"identity":"legacy-fd:FD-100","item_revision":"<sha256>"},{"identity":"sdd:FD-t1/SDD-001","item_revision":"<sha256>"}],"items_resolved":2,"release":"r-1","warnings":[]}}
+--- stderr

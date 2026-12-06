@@ -76,7 +76,7 @@ Content here...
 | File path | URL |
 |-----------|-----|
 | `content/docs/1.getting-started/1.installation.md` | `/docs/getting-started/installation` |
-| `content/docs/2.cli/4.validate.md` | `/docs/cli/validate` |
+| `content/docs/2.cli/04.validate.md` | `/docs/cli/validate` |
 | `content/docs/3.mcp/index.md` | `/docs/mcp` |
 | `content/docs/8.my-section/index.md` | `/docs/my-section` |
 
@@ -126,3 +126,11 @@ git push origin v1.2.0
 The GitHub Actions workflow (`.github/workflows/ci.yml`, jobs `site` and `pages`) runs `pnpm generate` and the smoke test on every PR, main push and tag; on a release tag it uploads `.output/public/` and, after the release job succeeds, deploys to GitHub Pages via OIDC. No PAT is required.
 
 Pushing to `main` or opening a PR does **not** trigger a deploy.
+
+## Published JSON Schemas
+
+`../schemas/v1/*.schema.json` are served under `/schemas/v1/`. `scripts/sync-schemas.sh` copies them into `public/schemas/v1/` before `dev`, `generate` and `build` (the `predev`, `pregenerate` and `prebuild` npm hooks). The copies are untracked (see the repository `.gitignore`): `schemas/v1` stays the only source of truth. The script removes nothing; `pnpm run smoke` compares the file set and the bytes of `.output/public/schemas/v1/` with `../schemas/v1/` and checks that each `$id` ends with its own published path.
+
+## Numeric prefixes
+
+Sidebar order follows the file names as strings. Pages that may reach ten or more siblings use two-digit prefixes (`2.cli/01.init.md` ... `2.cli/13.archive.md`), so that `10.` does not sort before `2.`. The prefixes are not part of the URL.

@@ -1,0 +1,9 @@
+$ forgia archive release show r-1
+exit: 0
+--- stdout
+release r-1 created <time>
+First release.
+
+  legacy-fd:FD-100@<sha256> closed
+  sdd:FD-t1/SDD-001@<sha256> finalized
+--- stderr

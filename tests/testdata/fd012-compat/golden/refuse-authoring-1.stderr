@@ -1,0 +1,4 @@
+INFO starting MCP server on stdio command=mcp-serve mode=authoring root={{DIR}}
+INFO tools/call component=mcp-server tool=forgia_vault_fd_update
+WARN vault tool failed code=invalid_input error="invalid_input: FD FD-pa1 not found"
+INFO MCP server stopped (stdin EOF) command=mcp-serve mode=authoring

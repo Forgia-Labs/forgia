@@ -1,0 +1,5 @@
+$ forgia lifecycle show FD-zz9
+exit: 2
+--- stdout
+--- stderr
+Error: fd FD-zz9 not found

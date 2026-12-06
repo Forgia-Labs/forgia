@@ -222,6 +222,12 @@ messages below are examples, not a required output locale.
    - "Next step: `/fd-review <FD-ID>` (the reviewer must be independent of the author)"
    - If MCP was used, note: "ID generated with hash: `<FD-ID>`"
 
+## Paired features
+
+Detect the layout first: `forgia_vault_fd_get` and `forgia_vault_sdd_get` return `layout: "paired"` for a paired item (a folder with `<ID>.json`, `<ID>.md` and `lifecycle.json`). The legacy instructions above apply unchanged to a legacy item. This method never runs `forgia archive` and never sets `reviewed`, `reviewer` or an approval.
+
+Paired creation is available: `forgia_vault_contract_create` (`kind: "fd"`) with the FD contract in the input form of the v1 schemas (read `forgia_vault_authoring_context` with `kind: "contract"`). Choose a free FD id from `forgia_vault_fd_list` plus the hash-ID syntax (`FD-<alnum>`); an id occupied in either layout returns `conflict`. List the SDDs you plan in `planned_sdds`: later SDDs can be created only for those ids. The legacy path above remains the default where the vault uses the legacy layout.
+
 ## Important
 
 - Never modify existing FD files when creating a new one

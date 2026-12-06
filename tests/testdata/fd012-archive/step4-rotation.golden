@@ -1,0 +1,46 @@
+## 4 rotation
+$ forgia archive pack legacy-fd:FD-L002 --prune --json | exit 0 | ok=true result{items,kind,packs,prune,skipped,state,txn,warnings,written}
+$ forgia archive repack --all --json | exit 0 | ok=true result{notes,packs,sources,state,txn,written}
+$ forgia archive verify --deep --json | exit 0 | ok=true result{counts,issues,verified}
+$ forgia archive resolve sdd:FD-arc/SDD-001@<sha256> --json | exit 0 | ok=true result{archived_at,contract_revision,fd,files,id,identity,item_revision,kind,sequence,terminal,warnings}
+4 mcp archive_resolve {"ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok archived_at,contract_revision,fd,files,id,identity,item_revision,kind,sequence,terminal,warnings
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/SDD-001.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/SDD-001.md","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/WORKLOG.md","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-1/attempt.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-1/bundle.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-1/contract/FD-arc.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-1/contract/FD-arc.md","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-1/contract/SDD-001.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-1/contract/SDD-001.md","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-1/decision.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-1/executor-report.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-2/attempt.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-2/bundle.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-2/contract/FD-arc.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-2/contract/FD-arc.md","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-2/contract/SDD-001.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-2/contract/SDD-001.md","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-2/decision.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-2/executor-report.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/attempts/a-2/review-01.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/finalization.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/lifecycle.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_resolve {"ref":"sdd:FD-arc/SDD-002@<sha256>"} | ok archived_at,contract_revision,fd,files,id,identity,item_revision,kind,sequence,terminal,warnings
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-002/SDD-002.json","ref":"sdd:FD-arc/SDD-002@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-002/SDD-002.md","ref":"sdd:FD-arc/SDD-002@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/sdd/SDD-002/lifecycle.json","ref":"sdd:FD-arc/SDD-002@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_resolve {"ref":"fd:FD-arc@<sha256>"} | ok archived_at,contract_revision,files,id,identity,item_revision,kind,sequence,terminal,warnings
+4 mcp archive_get {"path":"fd/FD-arc/FD-arc.json","ref":"fd:FD-arc@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/FD-arc.md","ref":"fd:FD-arc@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-arc/lifecycle.json","ref":"fd:FD-arc@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_resolve {"ref":"legacy-fd:FD-L001@<sha256>"} | ok archived_at,files,id,identity,item_revision,kind,sequence,terminal,warnings
+4 mcp archive_get {"path":"fd/FD-L001-threat-model.md","ref":"legacy-fd:FD-L001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"fd/FD-L001.md","ref":"legacy-fd:FD-L001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp archive_get {"path":"sdd/FD-L001/SDD-001.md","ref":"legacy-fd:FD-L001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+4 mcp release_get {"name":"r-1"} | ok created_at,items,release,summary,view_written,written
+4 mcp archive_resolve {"release":"r-1"} | ok items,items_resolved,release,warnings
+4 mcp release_get {"name":"r-2"} | ok created_at,items,release,summary,view_written,written
+4 mcp archive_resolve {"release":"r-2"} | ok items,items_resolved,release,warnings
+$ forgia archive extract sdd:FD-arc/SDD-001@<sha256> --to <out1> --json | exit 0 | ok=true result{bytes,files,items,layout,to}
+$ forgia archive extract --release r-1 --to <out2> --json | exit 0 | ok=true result{bytes,files,items,layout,to}

@@ -1,0 +1,5 @@
+$ forgia attempt report FD-t1 SDD-001 --payload nope.json
+exit: 2
+--- stdout
+--- stderr
+Error: cannot read nope.json

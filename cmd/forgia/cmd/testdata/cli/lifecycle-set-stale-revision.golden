@@ -1,0 +1,5 @@
+$ forgia lifecycle set FD-t1 --to approved --expected-revision 0000000000000000000000000000000000000000000000000000000000000000 --actor coordinator --reviewer gate1
+exit: 3
+--- stdout
+--- stderr
+Error: lifecycle.json changed: current revision is cfb6eba02087e30eef96df5561302019eadabcd2f7eb47dee0ae9a3da4b256c9

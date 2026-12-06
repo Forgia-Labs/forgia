@@ -1,0 +1,5 @@
+$ forgia archive extract sdd:FD-t1/SDD-001@<sha256>
+exit: 2
+--- stdout
+--- stderr
+Error: --to is required

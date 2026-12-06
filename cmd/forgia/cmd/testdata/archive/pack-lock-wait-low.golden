@@ -1,0 +1,5 @@
+$ forgia archive pack --all --lock-wait 50ms --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","message":"--lock-wait must be between 100ms and 15s"},"ok":false}
+--- stderr

@@ -12,7 +12,6 @@ import (
 	"github.com/forgia-labs/forgia/internal/board"
 	"github.com/forgia-labs/forgia/internal/boardsync"
 	"github.com/forgia-labs/forgia/internal/config"
-	"github.com/forgia-labs/forgia/internal/vault"
 )
 
 var (
@@ -49,10 +48,11 @@ func runSync(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return fmt.Errorf("get working directory: %w", err)
 	}
-	v, err := vault.Open(dir)
+	v, closeVault, err := openPairedVault(dir)
 	if err != nil {
 		return fmt.Errorf("open vault at %s: %w", dir, err)
 	}
+	defer closeVault()
 
 	// Load config from vault directory.
 	cfg, err := config.LoadConfig(ctx, v.Dir())

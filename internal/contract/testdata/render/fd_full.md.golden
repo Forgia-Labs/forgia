@@ -1,0 +1,68 @@
+---
+id: FD-3fa2
+title: Task list
+schema: forgia.fd/v1
+---
+# FD-3fa2: Task list
+
+Why this feature exists.
+
+Second paragraph.
+
+<!-- forgia:generated goal -->
+## Goal
+
+One sentence outcome.
+<!-- forgia:end goal -->
+
+<!-- forgia:generated scope -->
+## Scope
+
+Includes:
+- tasks storage
+- tasks CLI
+
+Excludes:
+- remote sync
+<!-- forgia:end scope -->
+
+<!-- forgia:generated permissions -->
+## Permissions
+
+Write:
+- `internal/tasks/**`
+
+Forbidden:
+- `internal/tasks/testdata/golden/**`
+<!-- forgia:end permissions -->
+
+<!-- forgia:generated guidelines -->
+## Guidelines
+
+- `.forgia/architecture/constraints.yaml`: applies `all`, sha256 `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`
+<!-- forgia:end guidelines -->
+
+<!-- forgia:generated inputs -->
+## Pinned inputs
+
+- `file:.forgia/constitution.md`: sha256 `cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc`
+<!-- forgia:end inputs -->
+
+<!-- forgia:generated interfaces -->
+## Interfaces
+
+- `tasks.Store` (provides): Stores tasks.
+<!-- forgia:end interfaces -->
+
+<!-- forgia:generated planned_sdds -->
+## Planned SDDs
+
+- `SDD-001`: Storage
+- `SDD-002`: CLI
+<!-- forgia:end planned_sdds -->
+
+<!-- forgia:generated acceptance -->
+## Acceptance
+
+- `AC-1` (test): Tasks persist.
+<!-- forgia:end acceptance -->

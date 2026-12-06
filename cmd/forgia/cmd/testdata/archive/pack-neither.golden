@@ -1,0 +1,5 @@
+$ forgia archive pack
+exit: 2
+--- stdout
+--- stderr
+Error: name at least one identity or use --all

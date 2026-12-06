@@ -1,0 +1,5 @@
+$ forgia attempt list FD-t1 SDD-001 --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"attempts":[{"attempt":"a-1","contract_revision":"507133198128147cc0c86ea0b9dcab96f96aa8e78eb65ecb5cd4ab18df85562e","issues":[],"outcome":"delivered","recorded_at":"2026-12-05T10:03:00Z","rounds":1,"sequence":1,"state":"accepted","verified":true}],"fd":"FD-t1","incomplete":[],"issues":[],"sdd":"SDD-001","verified":true,"view_stale":false}}
+--- stderr

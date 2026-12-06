@@ -1,0 +1,5 @@
+$ forgia archive release create r-1 --summary x --summary-file s.txt sdd:FD-t1/SDD-001@<sha256>
+exit: 2
+--- stdout
+--- stderr
+Error: give --summary or --summary-file, not both and not neither

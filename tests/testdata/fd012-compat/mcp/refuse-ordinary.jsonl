@@ -1,0 +1,6 @@
+{"jsonrpc": "2.0", "id": 40, "method": "tools/call", "params": {"name": "forgia_vault_fd_update", "arguments": {"id": "FD-pa1", "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "status": "approved"}}}
+{"jsonrpc": "2.0", "id": 41, "method": "tools/call", "params": {"name": "forgia_vault_sdd_update", "arguments": {"fd": "FD-pa1", "id": "SDD-001", "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "status": "done"}}}
+{"jsonrpc": "2.0", "id": 42, "method": "tools/call", "params": {"name": "forgia_vault_sdd_create", "arguments": {"fd": "FD-pa1", "title": "Refused"}}}
+{"jsonrpc": "2.0", "id": 43, "method": "tools/call", "params": {"name": "forgia_vault_fd_create", "arguments": {"id": "FD-pa1", "title": "Refused"}}}
+{"jsonrpc": "2.0", "id": 44, "method": "tools/call", "params": {"name": "forgia_vault_validate", "arguments": {"fd": "FD-pa1"}}}
+{"jsonrpc": "2.0", "id": 45, "method": "tools/call", "params": {"name": "forgia_vault_validate", "arguments": {"path": ".forgia/fd/FD-pa1/FD-pa1.md"}}}

@@ -1,0 +1,6 @@
+$ forgia sdd finalize FD-t1 SDD-001 --payload -
+exit: 1
+--- stdout
+--- stderr
+Error: the digest does not match the stored decision
+  [decision_hash_mismatch] .forgia/fd/FD-t1/sdd/SDD-001/attempts/a-1/decision.json#/decision_sha256: the digest does not match the stored decision (repair: quote record_sha256 of the decision result)

@@ -1,0 +1,11 @@
+{
+  "attempt": "a-1",
+  "decision_sha256": "<decision_sha>",
+  "contract_revision": "<sdd_rev>",
+  "actor": {"kind": "human", "name": "example-lead"},
+  "retrospective": {
+    "worked": "The contract was small enough to finish in one attempt.",
+    "didnt_work": "Nothing notable.",
+    "suggestions": "Keep tasks this small."
+  }
+}

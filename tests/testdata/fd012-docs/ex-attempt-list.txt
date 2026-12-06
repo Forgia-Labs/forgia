@@ -1,0 +1,3 @@
+$ forgia attempt list FD-001 SDD-001 --json
+# exit 0
+# result keys: attempts,fd,incomplete,issues,sdd,verified,view_stale

@@ -1,0 +1,5 @@
+$ forgia archive extract sdd:FD-t1/SDD-001@<sha256> --to .forgia/inside --json
+exit: 1
+--- stdout
+{"error":{"code":"precondition_failed","details":[{"message":"the target lies inside the vault","path":"","repair":"","rule":"target_in_vault"}],"message":"the target lies inside the vault"},"ok":false}
+--- stderr

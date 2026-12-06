@@ -1,0 +1,5 @@
+$ forgia archive extract sdd:FD-t1/SDD-001 --to out
+exit: 2
+--- stdout
+--- stderr
+Error: extract needs identity@revision; 'forgia archive resolve sdd:FD-t1/SDD-001' prints the revision

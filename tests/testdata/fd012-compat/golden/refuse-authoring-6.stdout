@@ -1,0 +1,2 @@
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{}},"protocolVersion":"2024-11-05","serverInfo":{"name":"forgia","version":"v0.8.0"}}}
+{"jsonrpc":"2.0","id":45,"result":{"content":[{"text":"{\"error\":{\"code\":\"invalid_input\",\"message\":\"path must be a canonical project-relative Markdown SDD path such as .forgia/sdd/FD-001/SDD-001.md\"}}","type":"text"}],"isError":true}}

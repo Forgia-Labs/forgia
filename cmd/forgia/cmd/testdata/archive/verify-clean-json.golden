@@ -1,0 +1,5 @@
+$ forgia archive verify --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"counts":{"indexes":3,"items":6,"journals_unfinished":0,"packs":3,"quarantined":0,"releases":0,"retired":0},"issues":[],"verified":true}}
+--- stderr

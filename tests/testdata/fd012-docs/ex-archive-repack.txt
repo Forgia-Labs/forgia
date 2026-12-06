@@ -1,0 +1,3 @@
+$ forgia archive repack --all --json
+# exit 0
+# result keys: notes,packs,sources,state,txn,written

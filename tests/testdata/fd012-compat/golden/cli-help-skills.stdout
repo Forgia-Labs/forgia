@@ -1,0 +1,7 @@
+List all available skills (slash commands + MCP tools)
+
+Usage:
+  forgia skills [flags]
+
+Flags:
+  -h, --help   help for skills

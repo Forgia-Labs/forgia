@@ -1,0 +1,3 @@
+$ forgia lifecycle set FD-001 --to closed --expected-revision <fd_lc_rev2> --actor example-lead --json
+# exit 0
+# result keys: author,bound,entry,history,id,kind,lifecycle_revision,status,stored_status

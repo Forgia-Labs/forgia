@@ -1,0 +1,5 @@
+$ forgia archive repack
+exit: 2
+--- stdout
+--- stderr
+Error: name at least one pack or use --all

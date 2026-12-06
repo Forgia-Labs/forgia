@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgia-labs.github.io/forgia/schemas/v1/common.schema.json",
+  "title": "Forgia common definitions v1",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "fdId": {
+      "type": "string",
+      "pattern": "^FD-[A-Za-z0-9]{1,10}$"
+    },
+    "sddId": {
+      "type": "string",
+      "pattern": "^SDD-[A-Za-z0-9]{1,10}$"
+    },
+    "itemId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\x{2028}\\x{2029}]+$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    },
+    "textOrEmpty": {
+      "type": "string",
+      "maxLength": 8192
+    },
+    "line128": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name"],
+      "properties": {
+        "kind": {"enum": ["human", "agent", "service"]},
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\s\\x00-\\x1f\\x7f-\\x9f](?:[^\\x00-\\x1f\\x7f-\\x9f]*[^\\s\\x00-\\x1f\\x7f-\\x9f])?$"
+        },
+        "model": {"$ref": "#/$defs/line128"},
+        "harness": {"$ref": "#/$defs/line128"},
+        "session": {"$ref": "#/$defs/line128"}
+      }
+    },
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "sha256"],
+      "properties": {
+        "ref": {"type": "string", "minLength": 1, "maxLength": 512},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "constitutionPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "sha256"],
+      "properties": {
+        "ref": {"const": "file:.forgia/constitution.md"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "forbiddenPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "sha256"],
+      "properties": {
+        "ref": {"const": "fd:/permissions/forbidden"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "coveringPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "sha256"],
+      "properties": {
+        "ref": {"const": "fd:/permissions/write#covering"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["includes", "excludes"],
+      "properties": {
+        "includes": {"type": "array", "maxItems": 500, "items": {"$ref": "#/$defs/text"}},
+        "excludes": {"type": "array", "maxItems": 500, "items": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "permissionPattern": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["write", "forbidden"],
+      "properties": {
+        "write": {"type": "array", "maxItems": 500, "items": {"$ref": "#/$defs/permissionPattern"}},
+        "forbidden": {"type": "array", "maxItems": 500, "items": {"$ref": "#/$defs/permissionPattern"}}
+      }
+    },
+    "guideline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "applies"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1, "maxLength": 512},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "applies": {"$ref": "#/$defs/text"}
+      }
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "description"],
+      "properties": {
+        "name": {"$ref": "#/$defs/title"},
+        "kind": {"enum": ["provides", "consumes"]},
+        "description": {"$ref": "#/$defs/text"}
+      }
+    },
+    "sddInterface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "description"],
+      "properties": {
+        "name": {"$ref": "#/$defs/title"},
+        "kind": {"enum": ["provides", "consumes"]},
+        "description": {"$ref": "#/$defs/text"},
+        "ref": {"$ref": "#/$defs/sddId"}
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "verification"],
+      "properties": {
+        "id": {"$ref": "#/$defs/itemId"},
+        "text": {"$ref": "#/$defs/text"},
+        "verification": {"enum": ["test", "review", "inspection", "demo"]}
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z0-9-]+\\.[a-z0-9.-]+$": true
+      },
+      "additionalProperties": false
+    }
+  }
+}

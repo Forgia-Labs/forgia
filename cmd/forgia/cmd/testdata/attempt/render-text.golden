@@ -1,0 +1,5 @@
+$ forgia attempt render FD-t1 SDD-001
+exit: 0
+--- stdout
+.forgia/fd/FD-t1/sdd/SDD-001/WORKLOG.md is current
+--- stderr

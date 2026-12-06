@@ -1,0 +1,17 @@
+Bidirectional sync between .forgia/ files and the project board (GitHub Projects).
+
+  forgia sync                  # push + pull (default, both directions)
+  forgia sync --push           # vault → board only (upload local changes)
+  forgia sync --pull           # board → vault only (download board changes)
+  forgia sync --direction=push # same as --push (long form)
+
+Requires [board] section in .forgia/config.toml with provider, owner, and project number.
+
+Usage:
+  forgia sync [flags]
+
+Flags:
+      --direction string   sync direction: push, pull, or both (default)
+  -h, --help               help for sync
+      --pull               pull board state to vault (shorthand for --direction=pull)
+      --push               push vault state to board (shorthand for --direction=push)

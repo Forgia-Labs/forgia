@@ -1,0 +1,3 @@
+$ forgia archive resolve fd:FD-001 --json
+# exit 0
+# result keys: archived_at,contract_revision,files,id,identity,item_revision,kind,sequence,terminal,warnings

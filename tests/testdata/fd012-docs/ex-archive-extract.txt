@@ -1,0 +1,3 @@
+$ forgia archive extract fd:FD-001@<item_rev> --to extracted --json
+# exit 0
+# result keys: bytes,files,items,layout,to

@@ -1,0 +1,5 @@
+$ forgia archive release create r-1 --summary-file - --items-file -
+exit: 2
+--- stdout
+--- stderr
+Error: at most one of --summary-file and --items-file may read stdin (-)

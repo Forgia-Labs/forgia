@@ -1,0 +1,5 @@
+$ forgia archive resolve
+exit: 2
+--- stdout
+--- stderr
+Error: give an identity or --release NAME, not both and not neither

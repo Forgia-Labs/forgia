@@ -3,8 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prebuild": "bash scripts/sync-schemas.sh",
     "build": "nuxt build",
+    "predev": "bash scripts/sync-schemas.sh",
     "dev": "nuxt dev",
+    "pregenerate": "bash scripts/sync-schemas.sh",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",

@@ -1,0 +1,5 @@
+$ forgia attempt repair FD-t1 SDD-001 --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"blockers":[],"incomplete_before":[],"removed":[]}}
+--- stderr

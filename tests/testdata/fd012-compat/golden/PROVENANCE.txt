@@ -1,0 +1,4 @@
+commit: 35723b70cdc5e14d401faf09ce2b8f393fca92a2
+go: go version go1.25.14 darwin/arm64
+binary_sha256: eb93c984d1ea4b466c1dc285fbf1d02549435596b326ff20a6cf67328beb3be4
+command: GOTOOLCHAIN=local CGO_ENABLED=0 go build -trimpath -ldflags "-X github.com/forgia-labs/forgia/cmd/forgia/cmd.Version=v0.8.0" ./cmd/forgia

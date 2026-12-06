@@ -1,0 +1,5 @@
+$ forgia attempt render FD-t1 SDD-001 --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"path":".forgia/fd/FD-t1/sdd/SDD-001/WORKLOG.md","written":false}}
+--- stderr

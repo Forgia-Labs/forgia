@@ -1,0 +1,19 @@
+$ forgia archive resolve sdd:FD-t1/SDD-001
+exit: 0
+--- stdout
+sdd:FD-t1/SDD-001@<sha256> terminal=finalized sequence=1 archived_at=<time>
+  fd/FD-t1/sdd/SDD-001/SDD-001.json  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/SDD-001.json
+  fd/FD-t1/sdd/SDD-001/SDD-001.md  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/SDD-001.md
+  fd/FD-t1/sdd/SDD-001/WORKLOG.md  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/WORKLOG.md
+  fd/FD-t1/sdd/SDD-001/attempts/a-1/attempt.json  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/attempts/a-1/attempt.json
+  fd/FD-t1/sdd/SDD-001/attempts/a-1/bundle.json  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/attempts/a-1/bundle.json
+  fd/FD-t1/sdd/SDD-001/attempts/a-1/contract/FD-t1.json  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/attempts/a-1/contract/FD-t1.json
+  fd/FD-t1/sdd/SDD-001/attempts/a-1/contract/FD-t1.md  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/attempts/a-1/contract/FD-t1.md
+  fd/FD-t1/sdd/SDD-001/attempts/a-1/contract/SDD-001.json  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/attempts/a-1/contract/SDD-001.json
+  fd/FD-t1/sdd/SDD-001/attempts/a-1/contract/SDD-001.md  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/attempts/a-1/contract/SDD-001.md
+  fd/FD-t1/sdd/SDD-001/attempts/a-1/decision.json  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/attempts/a-1/decision.json
+  fd/FD-t1/sdd/SDD-001/attempts/a-1/executor-report.json  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/attempts/a-1/executor-report.json
+  fd/FD-t1/sdd/SDD-001/attempts/a-1/review-01.json  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/attempts/a-1/review-01.json
+  fd/FD-t1/sdd/SDD-001/finalization.json  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/finalization.json
+  fd/FD-t1/sdd/SDD-001/lifecycle.json  <sha256>  <n>  <pack>  <sha256>/fd/FD-t1/sdd/SDD-001/lifecycle.json
+--- stderr

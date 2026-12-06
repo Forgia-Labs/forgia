@@ -1,0 +1,5 @@
+$ forgia lifecycle set FD-t1 --to approved --expected-revision aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --actor a --review-ref x.md
+exit: 2
+--- stdout
+--- stderr
+Error: --review-ref and --reviewer-kind need --reviewer

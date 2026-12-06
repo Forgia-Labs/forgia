@@ -1,0 +1,5 @@
+$ forgia contract update FD-t1 --contract fd.json --expected-revision xyz --actor a
+exit: 2
+--- stdout
+--- stderr
+Error: expected_revision must be a lowercase SHA-256 hex digest

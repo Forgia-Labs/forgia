@@ -1,0 +1,4 @@
+$ FORGIA_TEST_CRASH_AT=pack.build.after_pack:1 forgia archive pack legacy-fd:FD-X004 --prune --json | killed by SIGKILL
+$ forgia archive recover --json | exit 0 | ok=true result{journals,orphans,warnings}
+$ forgia archive pack legacy-fd:FD-X004 --prune --json | exit 0 | ok=true result{items,kind,packs,prune,skipped,state,txn,warnings,written}
+$ forgia archive resolve legacy-fd:FD-X004 --json | exit 0 | ok=true result{archived_at,files,id,identity,item_revision,kind,sequence,terminal,warnings}

@@ -1,0 +1,7 @@
+Verifies vault, tools, and configuration are set up correctly.
+
+Usage:
+  forgia doctor [flags]
+
+Flags:
+  -h, --help   help for doctor

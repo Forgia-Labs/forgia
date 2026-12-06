@@ -1,0 +1,22 @@
+Forgia — spec-driven development framework. Forge specs into code.
+
+Usage:
+  forgia [command]
+
+Available Commands:
+  completion  Generate the autocompletion script for the specified shell
+  doctor      Check system health
+  help        Help about any command
+  init        Initialize a Forgia vault in the current project
+  mcp         MCP server commands
+  skill       Run a planning method with the configured planning harness
+  skills      List all available skills (slash commands + MCP tools)
+  status      Show FD and SDD dashboard
+  sync        Sync FD/SDD status between vault and project board
+  validate    Validate an SDD contract
+  version     Show version
+
+Flags:
+  -h, --help   help for forgia
+
+Use "forgia [command] --help" for more information about a command.

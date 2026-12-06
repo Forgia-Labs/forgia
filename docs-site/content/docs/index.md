@@ -14,9 +14,13 @@ FD (Feature Design)  →  SDD (Spec-Driven Dev)  →  Code
 humans decide            external executors         output
 ```
 
+> **See the whole workflow in practice.** [getting-start-agent-workflow](https://github.com/Forgia-Labs/getting-start-agent-workflow) is a worked guide that combines BMAD planning, Forgia contracts, an agent executing the task, an independent review and a safe resume. It is an optional, separate repository and demonstrates Forgia v0.8.0. Read [Working with BMAD](/docs/getting-started/bmad-workflow) first to see where it fits and what it does and does not prove.
+
 ## Start here
 
-- [Getting Started](/docs/getting-started) — one linear path: install, initialize, plan, validate, hand off
+- [Getting Started](/docs/getting-started) — why Forgia exists and one linear path: install, initialize, plan, validate, hand off
+- [From business intent to a small task](/docs/getting-started/from-intent-to-contract) — how requirements, architecture, FDs and SDDs fit together
+- [Paired features](/docs/getting-started/paired-features) — contracts as JSON plus Markdown, attempt records and an archive (0.9)
 - [CLI Reference](/docs/cli) — every `forgia` command, flags and expected output
 - [MCP](/docs/mcp) — connect an MCP client, ordinary and authoring modes, tools and revisions
 - [Examples](/docs/examples) — a runnable example repository with a checked-in sample vault and a smoke test
@@ -28,3 +32,4 @@ humans decide            external executors         output
 - [Constitution](/docs/constitution) — project rules and conventions
 - [Feature Lifecycle](/docs/getting-started/lifecycle) — how a feature moves through Forgia
 - [Migrating from 0.7](/docs/getting-started/migration) — what changed in 0.8
+- [Migrating to 0.9](/docs/getting-started/migrate-0-9) — what 0.9 adds; nothing was removed

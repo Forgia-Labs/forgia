@@ -1,0 +1,5 @@
+$ forgia archive extract sdd:FD-t1/SDD-001@<sha256> --to out --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"bytes":<n>,"files":14,"items":1,"layout":"<item_revision>/<logical_path>","to":"<project>/out"}}
+--- stderr

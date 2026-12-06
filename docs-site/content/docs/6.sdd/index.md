@@ -26,7 +26,7 @@ SDD answers: HOW an agent should build one specific component
 | **Acceptance Criteria** | Verifiable conditions for "done" |
 | **Context** | Files to read, existing code to understand before starting |
 | **Constitution Check** | Pre-filled compliance checklist |
-| **Work Log** | Filled by the executor: agent, decisions, output, retrospective |
+| **Work Log** | Legacy SDD: filled by the executor (agent, decisions, output, retrospective). Paired SDD: the generated `WORKLOG.md`, built from the attempt records |
 
 ## SDD lifecycle
 
@@ -38,6 +38,8 @@ planned → assigned → in-progress → done
 - **assigned**: an executor is designated but hasn't started
 - **in-progress**: the executor is implementing it
 - **done**: implementation complete, Work Log filled
+
+A **paired** SDD (0.9) stores `planned`, `ready` or `cancelled` and derives `in-progress`, `accepted` and `finalized` from its attempt records; see [`forgia lifecycle`](/docs/cli/lifecycle) and [`forgia attempt`](/docs/cli/attempt).
 
 ## One SDD per component
 

@@ -34,6 +34,12 @@ Summary: 2 FDs, 3 SDDs (1 done, 1 in-progress, 1 planned), 2 tasks
    - SDDs with incomplete Work Logs marked as "done"
    - Multiple SDDs assigned to the same agent
 
+## Paired features
+
+Detect the layout first: `forgia_vault_fd_get` and `forgia_vault_sdd_get` return `layout: "paired"` for a paired item (a folder with `<ID>.json`, `<ID>.md` and `lifecycle.json`). The legacy instructions above apply unchanged to a legacy item. This method never runs `forgia archive` and never sets `reviewed`, `reviewer` or an approval.
+
+For a paired FD show the derived status (`forgia_vault_lifecycle_get`: `in-progress`, `complete`, ...) and its flags (`approval_stale`, stale pins), the number of attempts per SDD (`forgia_vault_attempt_list`) and, from `forgia status`, the archived counts. Forgia derives these; do not compute them from frontmatter.
+
 ## Important
 
 - This is a READ-ONLY operation

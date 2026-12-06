@@ -1,0 +1,10 @@
+$ forgia attempt open FD-t1 SDD-001 --attempt a-1 --contract-revision 507133198128147cc0c86ea0b9dcab96f96aa8e78eb65ecb5cd4ab18df85562e --actor builder --actor-kind agent --model m1
+exit: 0
+--- stdout
+FD-t1/SDD-001/a-1  attempt: written
+  file:          .forgia/fd/FD-t1/sdd/SDD-001/attempts/a-1/attempt.json
+  record_sha256: 5a9856ea9a6a5157cfcf04fb2a507a1822abbf8216efb66128bf4fe8aff9ed22
+  recorded_at:   2026-12-05T10:03:00Z
+  sequence:      1
+  bundle_sha256: 890589164d49ea83d7cbf80c5e7962939a827502bf90092501da38ab4aabb9c0
+--- stderr

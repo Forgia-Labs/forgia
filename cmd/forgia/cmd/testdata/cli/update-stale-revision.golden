@@ -1,0 +1,5 @@
+$ forgia contract update FD-t1 --contract fd-changed.json --expected-revision 1111111111111111111111111111111111111111111111111111111111111111 --actor planner
+exit: 3
+--- stdout
+--- stderr
+Error: the JSON changed: current revision is d7c65c7c102ef074f1696eafdbb297de4ba2d55e62de29e718762c6e213c5581

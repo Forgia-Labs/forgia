@@ -1,0 +1,5 @@
+$ forgia contract create FD-t1 --nope
+exit: 2
+--- stdout
+--- stderr
+Error: unknown flag: --nope

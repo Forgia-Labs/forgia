@@ -1,0 +1,3 @@
+WARN failed to parse FD file component=vault file=FD-001-threat-model.md error="no frontmatter found"
+WARN failed to parse FD file component=vault file=FD-001-threat-model.md error="no frontmatter found"
+Error: validation failed: 7 error(s) in 2 file(s)

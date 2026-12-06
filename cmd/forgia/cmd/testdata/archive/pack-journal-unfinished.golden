@@ -1,0 +1,5 @@
+$ forgia archive pack legacy-fd:FD-300 --json
+exit: 1
+--- stdout
+{"error":{"code":"precondition_failed","details":[{"message":"an archive transaction is unfinished (<txn>); run forgia archive recover","path":"","repair":"forgia archive recover","rule":"journal_unfinished"}],"message":"an archive transaction is unfinished (<txn>); run forgia archive recover"},"ok":false}
+--- stderr

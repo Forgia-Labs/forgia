@@ -1,0 +1,11 @@
+$ forgia contract update FD-t1 --contract fd-changed.json --expected-revision d7c65c7c102ef074f1696eafdbb297de4ba2d55e62de29e718762c6e213c5581 --actor planner --actor-kind agent
+exit: 0
+--- stdout
+FD-t1  Task list
+  status:    planned [approval_stale]
+  author:    planner
+  contract:  .forgia/fd/FD-t1/FD-t1.json (revision d86ec25bda738e89655a7cb0b262c26947c2581af677d664332a3716effa9db3)
+  markdown:  .forgia/fd/FD-t1/FD-t1.md (revision 0bac2a29649da53bfbe9a849963dbd20c1915b6c56b558778482aed9f88f5af9)
+  lifecycle: revision dce0e34865f8077893a19c8c397a2f52d7c6ba200255a4ac1aff329a50b5df75
+  written:   true
+--- stderr

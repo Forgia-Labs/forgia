@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -389,39 +390,108 @@ func processGone(pid int) bool {
 	return false
 }
 
+// Fakes publish their pid atomically: write a temp name, then rename it, so
+// the pid file never exists empty or partial.
+const (
+	writeChildPid = `echo $! > "$d/childpid.tmp" && mv "$d/childpid.tmp" "$d/childpid"`
+	writeSelfPid  = `echo $$ > "$d/childpid.tmp" && mv "$d/childpid.tmp" "$d/childpid"`
+)
+
+// readPid returns the recorded pid once a complete, parseable value exists.
+func readPid(f fake) (int, bool) {
+	b, err := os.ReadFile(filepath.Join(f.dir, "childpid"))
+	if err != nil {
+		return 0, false
+	}
+	pid, err := strconv.Atoi(strings.TrimSpace(string(b)))
+	if err != nil || pid <= 0 {
+		return 0, false
+	}
+	return pid, true
+}
+
+// waitPid polls until the fake has published a complete pid or the deadline
+// passes.
+func waitPid(f fake, d time.Duration) (int, bool) {
+	deadline := time.Now().Add(d)
+	for {
+		if pid, ok := readPid(f); ok {
+			return pid, true
+		}
+		if time.Now().After(deadline) {
+			return 0, false
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// pidOf reads the pid after Run returned; the fake must have published it.
 func pidOf(t *testing.T, f fake) int {
 	t.Helper()
-	var pid int
-	if _, err := fmtSscan(strings.TrimSpace(f.read("childpid")), &pid); err != nil {
-		t.Fatalf("childpid: %v", err)
+	pid, ok := waitPid(f, 5*time.Second)
+	if !ok {
+		t.Fatal("fake did not publish a complete childpid")
 	}
 	return pid
 }
 
+// signalWhenReady waits (up to 30s) for a complete pid, then calls fire. If
+// the fake never publishes one it still calls fire so Run cannot hang, and
+// reports the problem on the returned channel.
+func signalWhenReady(f fake, fire func()) <-chan bool {
+	done := make(chan bool, 1)
+	go func() {
+		_, ok := waitPid(f, 30*time.Second)
+		fire()
+		done <- ok
+	}()
+	return done
+}
+
+// runTimeoutScenario runs a fake that must be killed by the 3s timeout. Under
+// heavy load the fake may not have started (published its pid) before the
+// timeout fires; that attempt proves nothing, so it is retried with a fresh
+// fake. Only attempts where the fake demonstrably started are asserted on.
+func runTimeoutScenario(t *testing.T, body string, check func(t *testing.T, f fake, res Result, elapsed time.Duration)) {
+	t.Helper()
+	const attempts = 6
+	for i := 0; i < attempts; i++ {
+		p := newProject(t)
+		f := newFake(t, "claude", body)
+		req := p.request(f, claudeProfile(f))
+		req.Timeout = 3 * time.Second
+		start := time.Now()
+		res, err := Run(context.Background(), req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		elapsed := time.Since(start)
+		if res.Outcome != OutcomeTimedOut || res.ExitCode != 124 {
+			t.Fatalf("res = %+v", res)
+		}
+		if _, ok := readPid(f); !ok {
+			t.Logf("attempt %d: fake did not start before the timeout; retrying", i+1)
+			continue
+		}
+		check(t, f, res, elapsed)
+		return
+	}
+	t.Fatalf("fake did not start before the timeout in %d attempts", attempts)
+}
+
 func TestTimeoutKillsGroupAndRemovesTemp(t *testing.T) {
-	p := newProject(t)
-	f := newFake(t, "claude", `sleep 300 &
-echo $! > "$d/childpid"
-wait`)
-	req := p.request(f, claudeProfile(f))
-	req.Timeout = 3 * time.Second
-	start := time.Now()
-	res, err := Run(context.Background(), req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if res.Outcome != OutcomeTimedOut || res.ExitCode != 124 {
-		t.Fatalf("res = %+v", res)
-	}
-	if time.Since(start) > 10*time.Second {
-		t.Error("timeout took too long")
-	}
-	if !processGone(pidOf(t, f)) {
-		t.Error("grandchild survived the timeout")
-	}
-	if _, err := os.Stat(filepath.Dir(f.read("cfgpath"))); !os.IsNotExist(err) {
-		t.Errorf("temp dir remains: %v", err)
-	}
+	runTimeoutScenario(t, "sleep 300 &\n"+writeChildPid+"\nwait",
+		func(t *testing.T, f fake, _ Result, elapsed time.Duration) {
+			if elapsed > 10*time.Second {
+				t.Error("timeout took too long")
+			}
+			if !processGone(pidOf(t, f)) {
+				t.Error("grandchild survived the timeout")
+			}
+			if _, err := os.Stat(filepath.Dir(f.read("cfgpath"))); !os.IsNotExist(err) {
+				t.Errorf("temp dir remains: %v", err)
+			}
+		})
 }
 
 func TestTimeoutEscalatesToSIGKILL(t *testing.T) {
@@ -429,19 +499,15 @@ func TestTimeoutEscalatesToSIGKILL(t *testing.T) {
 	graceDuration = 300 * time.Millisecond
 	t.Cleanup(func() { graceDuration = old })
 
-	p := newProject(t)
-	f := newFake(t, "claude", `trap '' TERM
-echo $$ > "$d/childpid"
-while :; do sleep 0.05; done`)
-	req := p.request(f, claudeProfile(f))
-	req.Timeout = 3 * time.Second
-	res, err := Run(context.Background(), req)
-	if err != nil || res.Outcome != OutcomeTimedOut || res.ExitCode != 124 {
-		t.Fatalf("res=%+v err=%v", res, err)
-	}
-	if !processGone(pidOf(t, f)) {
-		t.Error("TERM-ignoring harness survived")
-	}
+	runTimeoutScenario(t, "trap '' TERM\n"+writeSelfPid+"\nwhile :; do sleep 0.05; done",
+		func(t *testing.T, f fake, _ Result, elapsed time.Duration) {
+			if elapsed > 10*time.Second {
+				t.Error("timeout took too long")
+			}
+			if !processGone(pidOf(t, f)) {
+				t.Error("TERM-ignoring harness survived")
+			}
+		})
 }
 
 func TestSignalsMapToExitCodes(t *testing.T) {
@@ -455,21 +521,15 @@ func TestSignalsMapToExitCodes(t *testing.T) {
 		t.Cleanup(func() { notifySignals = old })
 
 		p := newProject(t)
-		f := newFake(t, "claude", `sleep 300 &
-echo $! > "$d/childpid"
-wait`)
-		go func() {
-			for i := 0; i < 500; i++ {
-				if _, err := os.Stat(filepath.Join(f.dir, "childpid")); err == nil {
-					ch <- tc.sig
-					return
-				}
-				time.Sleep(10 * time.Millisecond)
-			}
-		}()
+		f := newFake(t, "claude", "sleep 300 &\n"+writeChildPid+"\nwait")
+		sig := tc.sig
+		ready := signalWhenReady(f, func() { ch <- sig })
 		res, err := Run(context.Background(), p.request(f, claudeProfile(f)))
 		if err != nil {
 			t.Fatal(err)
+		}
+		if !<-ready {
+			t.Fatalf("%v: fake did not publish a complete childpid within 30s", tc.sig)
 		}
 		if res.Outcome != OutcomeCancelled || res.ExitCode != tc.want {
 			t.Errorf("%v: res = %+v", tc.sig, res)
@@ -486,20 +546,13 @@ wait`)
 
 func TestContextCancelMapsToCancelled(t *testing.T) {
 	p := newProject(t)
-	f := newFake(t, "claude", `echo $$ > "$d/childpid"
-sleep 300`)
+	f := newFake(t, "claude", writeSelfPid+"\nsleep 300")
 	ctx, cancel := context.WithCancel(context.Background())
-	go func() {
-		for i := 0; i < 500; i++ {
-			if _, err := os.Stat(filepath.Join(f.dir, "childpid")); err == nil {
-				cancel()
-				return
-			}
-			time.Sleep(10 * time.Millisecond)
-		}
-		cancel()
-	}()
+	ready := signalWhenReady(f, cancel)
 	res, err := Run(ctx, p.request(f, claudeProfile(f)))
+	if !<-ready {
+		t.Fatal("fake did not publish a complete childpid within 30s")
+	}
 	if err != nil || res.Outcome != OutcomeCancelled || res.ExitCode != 130 {
 		t.Fatalf("res=%+v err=%v", res, err)
 	}

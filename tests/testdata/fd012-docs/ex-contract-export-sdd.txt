@@ -1,0 +1,3 @@
+$ forgia contract export FD-001 SDD-001 --json
+# exit 0
+# result keys: bundle_json,bundle_sha256,contract_revision,fd,fd_contract_revision,id

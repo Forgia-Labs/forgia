@@ -4,13 +4,17 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
 	"unicode/utf8"
 
+	forgia "github.com/forgia-labs/forgia"
+	"github.com/forgia-labs/forgia/internal/contract"
 	"github.com/forgia-labs/forgia/internal/vault"
 )
 
@@ -104,8 +108,11 @@ func (p *VaultProvider) callContext(ctx context.Context, a args) (any, error) {
 		if n == 0 {
 			return nil, vault.Errorf(vault.CodeInvalidInput, "required %s templates are missing", kind)
 		}
+	case "contract":
+		// constitution, deny policy and guides are already listed; the five
+		// embedded v1 schemas follow from the binary (no stored revision file).
 	default:
-		return nil, invalid("kind must be architecture, fd or sdd")
+		return nil, invalid("kind must be architecture, fd, sdd or contract")
 	}
 
 	docs := make([]map[string]any, 0, len(items))
@@ -127,11 +134,44 @@ func (p *VaultProvider) callContext(ctx context.Context, a args) (any, error) {
 		}
 		docs = append(docs, map[string]any{"path": doc.Path, "content": string(doc.Data), "revision": doc.Revision})
 	}
+	if kind == "contract" {
+		extra, err := schemaDocuments()
+		if err != nil {
+			return nil, err
+		}
+		for _, d := range extra {
+			if total += len(d.content); total > maxContextBytes {
+				return nil, vault.Errorf(vault.CodeInvalidInput, "authoring context exceeds 2 MiB; nothing was truncated")
+			}
+			docs = append(docs, map[string]any{"path": d.path, "content": d.content, "revision": vault.Revision([]byte(d.content))})
+		}
+	}
 	name, lang, err := vault.ConstitutionMetadata(constitution)
 	if err != nil {
 		return nil, vault.Errorf(vault.CodeUnsupportedFormat, "constitution metadata is invalid")
 	}
 	return map[string]any{"documents": docs, "project_name": name, "document_language": lang}, nil
+}
+
+type schemaDoc struct{ path, content string }
+
+// schemaDocuments returns the embedded v1 schemas in name order.
+func schemaDocuments() ([]schemaDoc, error) {
+	fsys := forgia.SchemasFS()
+	names, err := fs.Glob(fsys, "*.schema.json")
+	if err != nil {
+		return nil, vault.Errorf(vault.CodeIO, "list embedded schemas")
+	}
+	sort.Strings(names)
+	var out []schemaDoc
+	for _, n := range names {
+		b, err := fs.ReadFile(fsys, n)
+		if err != nil {
+			return nil, vault.Errorf(vault.CodeIO, "read embedded schema")
+		}
+		out = append(out, schemaDoc{path: "schemas/v1/" + n, content: string(b)})
+	}
+	return out, nil
 }
 
 // markdownIn lists regular .md files of an optional directory (absent is fine).
@@ -192,6 +232,11 @@ func (p *VaultProvider) callValidate(ctx context.Context, a args) (any, error) {
 		if err := vault.ValidateID(vault.DocFD, fdID); err != nil {
 			return nil, err
 		}
+		if isPaired, err := p.pairedGuard(ctx, p.store, fdID); err != nil {
+			return nil, err
+		} else if isPaired {
+			return nil, pairedRefusal(fdID, "legacy validate cannot validate it", repairValidate)
+		}
 		fds, err := vault.ListFDs(ctx, p.store)
 		if err != nil {
 			return nil, err
@@ -208,6 +253,13 @@ func (p *VaultProvider) callValidate(ctx context.Context, a args) (any, error) {
 	} else {
 		if !p.authoring() && !strings.HasPrefix(rel, vault.VaultDir+"/") {
 			rel = vault.VaultDir + "/" + rel
+		}
+		if pfd, _, ok := vault.PairedPathIDs(rel); ok {
+			if isPaired, err := p.pairedGuard(ctx, p.store, pfd); err != nil {
+				return nil, err
+			} else if isPaired {
+				return nil, pairedRefusal(pfd, "legacy validate cannot validate its files", repairValidate)
+			}
 		}
 		m := sddPathPattern.FindStringSubmatch(rel)
 		if m == nil {
@@ -394,7 +446,45 @@ func (p *VaultProvider) callStatus(ctx context.Context, _ args) (any, error) {
 			"priority": fd.String("priority"), "author": fd.String("author"), "path": fd.Path, "sdds": sddItems,
 		})
 	}
+	paired, err := p.pairedFDs(ctx, p.store)
+	if err != nil {
+		return nil, err
+	}
 	out := map[string]any{"fds": items}
+	if len(paired) > 0 {
+		env, err := p.env()
+		if err != nil {
+			return nil, err
+		}
+		ids := make([]string, 0, len(paired))
+		for _, it := range paired {
+			ids = append(ids, it.Ref.ID())
+		}
+		conflicts := vault.PairedConflicts(fds, ids)
+		counts := map[string]int{}
+		for _, it := range paired {
+			sdds, err := contract.ListSDDs(ctx, p.store, env, it.Ref.FD)
+			if err != nil {
+				return nil, err
+			}
+			sddItems := []map[string]any{}
+			for _, s := range sdds {
+				sddItems = append(sddItems, pairedItemMap(s))
+			}
+			m := pairedItemMap(it)
+			m["sdds"] = sddItems
+			if slices.Contains(conflicts, it.Ref.ID()) {
+				m["ambiguous_id"] = true
+			}
+			counts[it.Status.Value]++
+			items = append(items, m)
+		}
+		out["fds"] = items
+		out["paired_counts"] = counts
+	}
+	if arch := p.archivedCounts(ctx); arch != nil {
+		out["archived"] = arch
+	}
 	if tasks := p.readOPSTasks(ctx); len(tasks) > 0 {
 		out["ops_tasks"] = tasks
 	}

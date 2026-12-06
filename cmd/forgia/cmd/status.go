@@ -13,7 +13,9 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/forgia-labs/forgia/internal/archive"
 	"github.com/forgia-labs/forgia/internal/beads"
+	"github.com/forgia-labs/forgia/internal/contract"
 	"github.com/forgia-labs/forgia/internal/vault"
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
@@ -38,16 +40,115 @@ func runStatus(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("vault: %w", err)
 	}
 
-	return printDashboard(ctx, v)
+	paired, err := pairedStatusRows(ctx)
+	if err != nil {
+		return fmt.Errorf("list paired FDs: %w", err)
+	}
+	if err := printDashboardWith(ctx, v, paired); err != nil {
+		return err
+	}
+	return printArchivedLine(ctx)
+}
+
+// printArchivedLine prints the archived counts after the dashboard, only when
+// the catalog holds items. A project without .forgia/archive prints nothing and
+// never opens the store; a catalog that cannot be counted is reported on one
+// line and never fails the command.
+func printArchivedLine(ctx context.Context) error {
+	if fi, err := os.Stat(filepath.Join(".forgia", "archive")); err != nil || !fi.IsDir() {
+		return nil
+	}
+	store, err := vault.OpenStore(".")
+	if err != nil {
+		return nil
+	}
+	defer store.Close()
+	var c archive.CatalogCounts
+	asc, err := archiveSchemas()
+	if err == nil {
+		c, err = archive.Counts(ctx, store, archive.Kit{Schemas: asc})
+	}
+	if err != nil {
+		rule, ok := archive.RuleOf(err)
+		if !ok {
+			rule = "archive_unavailable"
+		}
+		fmt.Printf("Archived: unavailable (%s); run 'forgia archive verify'\n", rule)
+		return nil
+	}
+	if c.FDs+c.SDDs+c.LegacyFDs > 0 {
+		fmt.Printf("Archived: %d FDs, %d SDDs, %d legacy FDs (%d item revisions)\n", c.FDs, c.SDDs, c.LegacyFDs, c.Revisions)
+	}
+	return nil
 }
 
 func printDashboard(ctx context.Context, v vault.Vault) error {
+	return printDashboardWith(ctx, v, nil)
+}
+
+// pairedFD is one paired feature with its SDDs for the dashboard.
+type pairedFD struct {
+	item contract.Item
+	sdds []contract.Item
+}
+
+// pairedStatusRows lists the paired FDs and their SDDs; a project without
+// paired folders costs one directory read and yields nothing.
+func pairedStatusRows(ctx context.Context) ([]pairedFD, error) {
+	// A legacy-only project (even a partial one without a deny policy) never
+	// reaches the store: look for a paired folder name first.
+	entries, err := os.ReadDir(filepath.Join(".forgia", "fd"))
+	if err != nil {
+		return nil, nil
+	}
+	found := false
+	for _, e := range entries {
+		found = found || (e.IsDir() && vault.ValidateID(vault.DocFD, e.Name()) == nil)
+	}
+	if !found {
+		return nil, nil
+	}
+	s, err := openSurface(ctx, ".")
+	if err != nil {
+		return nil, err
+	}
+	defer s.close()
+	ids, err := vault.PairedFDIDs(ctx, s.store)
+	if err != nil || len(ids) == 0 {
+		return nil, err
+	}
+	items, err := contract.ListFDs(ctx, s.store, s.env)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]pairedFD, 0, len(items))
+	for _, it := range items {
+		sdds, err := contract.ListSDDs(ctx, s.store, s.env, it.Ref.FD)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, pairedFD{item: it, sdds: sdds})
+	}
+	return out, nil
+}
+
+// pairedStatusText is the status column of a paired row: the effective status,
+// then the flags in brackets.
+func pairedStatusText(it contract.Item) string {
+	out := it.Status.Value
+	for _, f := range it.Status.Flags {
+		out += " [" + f + "]"
+	}
+	return out
+}
+
+func printDashboardWith(ctx context.Context, v vault.Vault, paired []pairedFD) error {
 	fds, err := v.ListFDs(ctx)
 	if err != nil {
 		return fmt.Errorf("list FDs: %w", err)
 	}
 
-	if len(fds) == 0 {
+	if len(fds) == 0 && len(paired) == 0 {
 		fmt.Println("No Feature Designs found.")
 		fmt.Println("Create one with: forgia skill fd-new --profile NAME (configure a planning profile in the user config first)")
 		return nil
@@ -115,6 +216,14 @@ func printDashboard(ctx context.Context, v vault.Vault) error {
 				prefix = "[rejected] "
 			}
 			printFDRow(ctx, w, v, fd, prefix)
+		}
+	}
+
+	// Paired features follow the legacy rows.
+	for _, p := range paired {
+		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n", p.item.Ref.FD, p.item.Title, pairedStatusText(p.item), "", p.item.Author)
+		for _, sdd := range p.sdds {
+			fmt.Fprintf(w, "  └ %s\t%s\t%s\t\t\n", sdd.Ref.SDD, sdd.Title, pairedStatusText(sdd))
 		}
 	}
 
