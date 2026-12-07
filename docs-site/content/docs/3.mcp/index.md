@@ -62,4 +62,4 @@ Most clients accept a JSON configuration like this one. Use an absolute path for
 - [Authoring over MCP](/docs/mcp/authoring): tool families, paths, revisions, errors and a complete sequence.
 - [`forgia mcp serve`](/docs/cli/mcp): command-line flags and startup errors.
 - [Examples](/docs/examples): a runnable project that replays an authoring session.
-- [Exhaustive native reference](https://github.com/Forgia-Labs/forgia/blob/v0.8.0/docs/native-mcp-authoring.md): every rule, legacy-data handling, lock and crash behavior.
+- [Exhaustive native reference](https://github.com/Forgia-Labs/forgia/blob/v0.9.0/docs/native-mcp-authoring.md): every rule, legacy-data handling, lock and crash behavior.

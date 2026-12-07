@@ -1,0 +1,3 @@
+$ forgia archive release show r-1 --json
+# exit 0
+# result keys: created_at,items,release,summary,view_written,written

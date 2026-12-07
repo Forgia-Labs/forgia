@@ -1,0 +1,263 @@
+{
+  "commands": {
+    "archive": [
+      "docs-site/content/docs/2.cli/13.archive.md"
+    ],
+    "archive extract": [
+      "docs-site/content/docs/2.cli/13.archive.md"
+    ],
+    "archive pack": [
+      "docs-site/content/docs/2.cli/13.archive.md"
+    ],
+    "archive recover": [
+      "docs-site/content/docs/2.cli/13.archive.md"
+    ],
+    "archive release": [
+      "docs-site/content/docs/2.cli/13.archive.md"
+    ],
+    "archive release create": [
+      "docs-site/content/docs/2.cli/13.archive.md"
+    ],
+    "archive release show": [
+      "docs-site/content/docs/2.cli/13.archive.md"
+    ],
+    "archive repack": [
+      "docs-site/content/docs/2.cli/13.archive.md"
+    ],
+    "archive resolve": [
+      "docs-site/content/docs/2.cli/13.archive.md"
+    ],
+    "archive verify": [
+      "docs-site/content/docs/2.cli/13.archive.md"
+    ],
+    "attempt": [
+      "docs-site/content/docs/2.cli/11.attempt.md"
+    ],
+    "attempt decide": [
+      "docs-site/content/docs/2.cli/11.attempt.md"
+    ],
+    "attempt list": [
+      "docs-site/content/docs/2.cli/11.attempt.md"
+    ],
+    "attempt open": [
+      "docs-site/content/docs/2.cli/11.attempt.md"
+    ],
+    "attempt render": [
+      "docs-site/content/docs/2.cli/11.attempt.md"
+    ],
+    "attempt repair": [
+      "docs-site/content/docs/2.cli/11.attempt.md"
+    ],
+    "attempt report": [
+      "docs-site/content/docs/2.cli/11.attempt.md"
+    ],
+    "attempt review": [
+      "docs-site/content/docs/2.cli/11.attempt.md"
+    ],
+    "attempt show": [
+      "docs-site/content/docs/2.cli/11.attempt.md"
+    ],
+    "contract": [
+      "docs-site/content/docs/2.cli/09.contract.md"
+    ],
+    "contract create": [
+      "docs-site/content/docs/2.cli/09.contract.md"
+    ],
+    "contract export": [
+      "docs-site/content/docs/2.cli/09.contract.md"
+    ],
+    "contract repair": [
+      "docs-site/content/docs/2.cli/09.contract.md"
+    ],
+    "contract revalidate": [
+      "docs-site/content/docs/2.cli/09.contract.md"
+    ],
+    "contract show": [
+      "docs-site/content/docs/2.cli/09.contract.md"
+    ],
+    "contract update": [
+      "docs-site/content/docs/2.cli/09.contract.md"
+    ],
+    "contract validate": [
+      "docs-site/content/docs/2.cli/09.contract.md"
+    ],
+    "doctor": [
+      "docs-site/content/docs/2.cli/02.doctor.md"
+    ],
+    "init": [
+      "docs-site/content/docs/2.cli/01.init.md"
+    ],
+    "lifecycle": [
+      "docs-site/content/docs/2.cli/10.lifecycle.md"
+    ],
+    "lifecycle set": [
+      "docs-site/content/docs/2.cli/10.lifecycle.md"
+    ],
+    "lifecycle show": [
+      "docs-site/content/docs/2.cli/10.lifecycle.md"
+    ],
+    "mcp": [
+      "docs-site/content/docs/2.cli/08.mcp.md"
+    ],
+    "mcp serve": [
+      "docs-site/content/docs/2.cli/08.mcp.md"
+    ],
+    "sdd": [
+      "docs-site/content/docs/2.cli/12.finalize.md"
+    ],
+    "sdd finalize": [
+      "docs-site/content/docs/2.cli/12.finalize.md"
+    ],
+    "skill": [
+      "docs-site/content/docs/2.cli/05.skill.md"
+    ],
+    "skill show": [
+      "docs-site/content/docs/2.cli/05.skill.md"
+    ],
+    "skills": [
+      "docs-site/content/docs/2.cli/06.skills.md"
+    ],
+    "status": [
+      "docs-site/content/docs/2.cli/03.status.md"
+    ],
+    "sync": [
+      "docs-site/content/docs/2.cli/07.sync.md"
+    ],
+    "validate": [
+      "docs-site/content/docs/2.cli/04.validate.md"
+    ],
+    "version": [
+      "docs-site/content/docs/2.cli/index.md"
+    ]
+  },
+  "tools": {
+    "forgia_vault_architecture_get": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_architecture_write": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_archive_get": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_archive_resolve": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_attempt_decide": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_attempt_get": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_attempt_list": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_attempt_open": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_attempt_report": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_attempt_review": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_authoring_context": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_context_get": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_context_write": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_contract_create": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_contract_export": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_contract_get": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_contract_repair": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_contract_revalidate": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_contract_update": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_contract_validate": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_fd_create": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_fd_get": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_fd_list": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_fd_update": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_init": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_lifecycle_get": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_lifecycle_set": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_release_get": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_sdd_create": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_sdd_finalize": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_sdd_get": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_sdd_list": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_sdd_update": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ],
+    "forgia_vault_status": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_threat_model_get": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_validate": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md",
+      "docs/native-mcp-authoring.md"
+    ]
+  }
+}

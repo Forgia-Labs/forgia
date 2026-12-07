@@ -1,0 +1,5 @@
+$ forgia archive resolve zzz
+exit: 2
+--- stdout
+--- stderr
+Error: identity "zzz" has no kind prefix (fd:, sdd: or legacy-fd:)

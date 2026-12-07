@@ -1,0 +1,12 @@
+=== Forgia Dashboard ===
+
+ID           TITLE            STATUS       PRIORITY  AUTHOR
+──           ─────            ──────       ────────  ──────
+FD-001       Task list        approved     high      alice
+  └ SDD-001  Storage          planned                
+  └ SDD-002  CLI              in-progress            
+  └ SDD-003  Incomplete       planned                
+FD-002       Slugged feature  planned      medium    carol
+  └ SDD-001  Slugged storage  validated              
+FD-dup       Duplicate A      planned                dave
+FD-dup       Duplicate B      planned                dave

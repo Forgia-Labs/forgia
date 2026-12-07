@@ -1,0 +1,17 @@
+{
+  "attempt": "a-1",
+  "contract_revision": "<sdd_rev>",
+  "actor": {"kind": "agent", "name": "example-executor", "model": "example-model", "harness": "example-harness", "session": "session-1"},
+  "outcome": "delivered",
+  "code_revision": {"vcs": "none", "commit": "", "dirty": false},
+  "changes": [{"path": "internal/notes/store.go", "change": "added"}],
+  "environment": {"os": "linux", "arch": "amd64", "toolchains": [{"name": "go", "version": "1.25"}]},
+  "tests": [{"id": "T-1", "command": "go test ./internal/notes/...", "result": "pass", "evidence": "all tests passed"}],
+  "criteria": [{"id": "AC-1", "claim": "met", "evidence": "T-1 passes"}],
+  "decisions": [{"what": "keep notes in memory first", "why": "the file format is out of scope"}],
+  "missing_evidence": [],
+  "deviations": [],
+  "problems": [],
+  "escalations": [],
+  "artifacts": []
+}

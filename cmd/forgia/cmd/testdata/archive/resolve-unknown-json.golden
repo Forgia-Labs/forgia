@@ -1,0 +1,5 @@
+$ forgia archive resolve fd:FD-zzz --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","details":[{"message":"no archived item for fd:FD-zzz","path":"","repair":"check the identity and revision; an item is archived once 'forgia archive pack' completed (after an interrupted pack run 'forgia archive recover')","rule":"item_not_found"}],"message":"no archived item for fd:FD-zzz"},"ok":false}
+--- stderr

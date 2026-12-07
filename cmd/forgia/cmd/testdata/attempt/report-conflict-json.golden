@@ -1,0 +1,5 @@
+$ forgia attempt report FD-t1 SDD-001 --payload - --json
+exit: 3
+--- stdout
+{"error":{"code":"conflict","message":"a record with a different payload already exists at .forgia/fd/FD-t1/sdd/SDD-001/attempts/a-1/executor-report.json"},"ok":false}
+--- stderr

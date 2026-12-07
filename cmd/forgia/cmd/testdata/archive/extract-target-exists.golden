@@ -1,0 +1,5 @@
+$ forgia archive extract sdd:FD-t1/SDD-001@<sha256> --to out --json
+exit: 1
+--- stdout
+{"error":{"code":"precondition_failed","details":[{"message":"the target already exists","path":"","repair":"","rule":"target_exists"}],"message":"the target already exists"},"ok":false}
+--- stderr

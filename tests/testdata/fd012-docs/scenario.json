@@ -1,0 +1,148 @@
+{
+  "steps": [
+    {
+      "example": "ex-contract-create-fd.txt",
+      "capture": {
+        "fd_rev": "contract_revision",
+        "fd_lc_rev": "lifecycle_revision"
+      }
+    },
+    {
+      "example": "ex-contract-validate-fd.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-lifecycle-approve-fd.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-contract-create-sdd.txt",
+      "capture": {
+        "sdd_rev": "contract_revision",
+        "sdd_lc_rev": "lifecycle_revision"
+      }
+    },
+    {
+      "example": "ex-lifecycle-ready-sdd.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-contract-export-sdd.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-attempt-open.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-attempt-report.txt",
+      "capture": {
+        "report_sha": "record_sha256"
+      }
+    },
+    {
+      "example": "ex-attempt-review.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-attempt-decide.txt",
+      "capture": {
+        "decision_sha": "record_sha256"
+      }
+    },
+    {
+      "example": "ex-attempt-list.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-sdd-finalize.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-attempt-render.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-contract-create-sdd2.txt",
+      "capture": {
+        "sdd2_lc_rev": "lifecycle_revision"
+      }
+    },
+    {
+      "example": "ex-lifecycle-cancel-sdd2.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-lifecycle-show-fd.txt",
+      "capture": {
+        "fd_lc_rev2": "lifecycle_revision"
+      }
+    },
+    {
+      "example": "ex-lifecycle-close-fd.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-archive-pack.txt",
+      "capture": {
+        "item_rev": "items.0.item_revision"
+      }
+    },
+    {
+      "example": "ex-archive-verify.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-archive-release-create.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-archive-release-show.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-archive-resolve.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-archive-resolve-release.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-archive-extract.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-archive-repack.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-archive-recover.txt",
+      "capture": {
+      }
+    },
+    {
+      "example": "ex-status.txt",
+      "capture": {
+      }
+    }
+  ]
+}

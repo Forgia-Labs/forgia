@@ -1,0 +1,5 @@
+$ forgia archive verify --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"counts":{"indexes":2,"items":5,"journals_unfinished":0,"packs":2,"quarantined":0,"releases":2,"retired":0},"issues":[{"message":"the entry is neither a pack nor a pack index","path":".forgia/archive/packs/stray.txt","pointer":"","repair":"","rule":"unexpected_entry","severity":"warning"}],"verified":true}}
+--- stderr

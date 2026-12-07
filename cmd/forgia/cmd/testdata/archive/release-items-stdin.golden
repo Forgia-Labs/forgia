@@ -1,0 +1,5 @@
+$ forgia archive release create r-2 --summary Second. --items-file - --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"created_at":"<time>","items":[{"identity":"legacy-fd:FD-100","item_revision":"<sha256>","terminal":"closed"}],"release":"r-2","summary":"Second.","view_written":true,"written":true}}
+--- stderr

@@ -1,0 +1,2 @@
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{}},"protocolVersion":"2024-11-05","serverInfo":{"name":"forgia","version":"v0.8.0"}}}
+{"jsonrpc":"2.0","id":42,"result":{"content":[{"text":"{\"error\":{\"code\":\"invalid_input\",\"message\":\"FD FD-pa1 not found\"}}","type":"text"}],"isError":true}}

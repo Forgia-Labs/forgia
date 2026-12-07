@@ -1,0 +1,5 @@
+$ forgia contract show FD-t1 --part lifecycle
+exit: 0
+--- stdout
+{"fd":"FD-t1","history":[{"actor":{"kind":"agent","name":"planner"},"at":"2026-12-05T10:00:00Z","contract_revision":"d7c65c7c102ef074f1696eafdbb297de4ba2d55e62de29e718762c6e213c5581","from":null,"to":"planned"}],"kind":"fd","schema":"forgia.lifecycle/v1","status":"planned"}
+--- stderr

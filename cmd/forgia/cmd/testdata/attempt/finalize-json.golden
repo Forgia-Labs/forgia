@@ -1,0 +1,5 @@
+$ forgia sdd finalize FD-t1 SDD-001 --payload - --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"attempt":"a-1","fd":"FD-t1","file":"finalization.json","kind":"finalization","path":".forgia/fd/FD-t1/sdd/SDD-001/finalization.json","record":{"attestation":"recorded-claim","fd":"FD-t1","payload":{"actor":{"kind":"agent","name":"lead"},"attempt":"a-1","contract_revision":"507133198128147cc0c86ea0b9dcab96f96aa8e78eb65ecb5cd4ab18df85562e","decision_sha256":"c14abd106340859da4ea0d74d9eeb5768ecae36aea5560ec8a8240e54a9a911e","retrospective":{"didnt_work":"","suggestions":"","worked":"tests first"}},"recorded_at":"2026-12-05T10:07:00Z","schema":"forgia.finalization/v1","sdd":"SDD-001"},"record_sha256":"9bac573093d509adbf2ad7588cbbb889f545a970e9e0a185e40f246152372d91","recorded_at":"2026-12-05T10:07:00Z","sdd":"SDD-001","view_stale":false,"warnings":[],"written":true}}
+--- stderr

@@ -1,0 +1,5 @@
+$ forgia contract create FD-t1 --contract dup.json --rationale r --actor a
+exit: 2
+--- stdout
+--- stderr
+Error: the contract input is not strict JSON: duplicate_key at byte 38

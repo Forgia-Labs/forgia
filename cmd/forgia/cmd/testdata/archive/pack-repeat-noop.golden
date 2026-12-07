@@ -1,0 +1,5 @@
+$ forgia archive pack legacy-fd:FD-300 --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"items":[{"action":"catalogued","identity":"legacy-fd:FD-300","item_revision":"<sha256>","pack":"","pruned":false,"sequence":1,"terminal":"closed"}],"kind":"pack","packs":[],"prune":false,"skipped":[],"state":"","txn":"","warnings":[],"written":false}}
+--- stderr

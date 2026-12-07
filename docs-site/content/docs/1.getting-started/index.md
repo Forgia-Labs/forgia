@@ -1,21 +1,46 @@
 ---
 title: "Getting Started"
-description: "Install Forgia, initialize a project, plan a feature, validate and hand off."
+description: "Why Forgia exists, the shortest path to a validated task, and where to go next."
 navigation:
   title: "Getting Started"
 ---
 
 # Getting Started
 
-One linear path from an empty project to a validated SDD ready for handoff. Forgia plans, validates and hands off; it does not execute SDDs.
+## The problem Forgia solves
 
-## What Forgia produces
+A coding agent can write code quickly. What it usually lacks is the reason for the task and the limits around it: which business goal the change serves, which architectural boundaries apply, which interfaces it must keep, and how anyone will decide it is done. When that context sits in chat history, a ticket or someone's head, tasks drift from the requirements and nobody can say which version of the plan an agent actually received.
 
-In your repository, a vault `.forgia/` holding: a constitution, architecture files, bounded contexts, Feature Designs (`fd/`) and SDDs (`sdd/FD-NNN/`). The Forgia CLI, a planning harness you configure, or an MCP client writes and checks them.
+Forgia keeps that context in your repository as human-readable documents: architecture and bounded contexts, a Feature Design (FD) that says what to build and why, and one or more Software Design Documents (SDDs), each a small, self-contained task contract for an executor. Forgia plans, validates and hands off. It does not run the work: an external executor (an agent client, a coordinator, CI or a developer) does.
+
+## The short path
+
+1. [Install](/docs/getting-started/installation) Forgia and check `forgia version`.
+2. Run `forgia init` in your project.
+3. Write the architecture and a Feature Design for one small feature.
+4. Review and approve the FD yourself.
+5. Generate an SDD, validate it, hand it to your executor.
+
+Version 0.9 adds an optional layout for the same path, with paired contracts, attempt records and an archive: see [Paired features](/docs/getting-started/paired-features).
+
+The tutorial below walks through exactly this. To understand why the artifacts are shaped this way, and how they connect to requirements written elsewhere, read [From business intent to a small task](/docs/getting-started/from-intent-to-contract).
+
+## Which path should I take?
+
+| You want to... | Use | Needs a model? |
+|---|---|---|
+| Learn Forgia on your own project, step by step | This page | Only for the planning steps |
+| Follow the paired path (contracts, attempts, finalize, archive) with commands you can run | [Paired features](/docs/getting-started/paired-features) and the [paired contract example](/docs/examples/paired-contract) | No model. Needs Forgia v0.9.0 |
+| See the files a Forgia planning run produces, and replay them without a model | [getting-start](https://github.com/Forgia-Labs/getting-start): a standalone example (a task list) with a smoke test | No model. Needs Forgia v0.8.0+, Python 3 and bash |
+| See the whole chain: BMAD planning, Forgia contracts, an agent executing and an independent review, then a safe resume | [getting-start-agent-workflow](https://github.com/Forgia-Labs/getting-start-agent-workflow): an example (a slug library) that uses BMAD, Forgia and an agent host together | CI needs none; the agent steps use your own subscriptions |
+
+The second repository is a guide to one optional way of working. Forgia does not require BMAD or that guide. See [Working with BMAD](/docs/getting-started/bmad-workflow).
+
+The two repositories demonstrate Forgia v0.8.0 today. The workflow guide has not been verified against newer releases. The standalone example does not yet cover paired features.
 
 ## Prerequisites
 
-- Forgia v0.8.0 or later, see [Installation](/docs/getting-started/installation).
+- Forgia v0.8.0 or later for the tutorial below, v0.9.0 for [paired features](/docs/getting-started/paired-features); see [Installation](/docs/getting-started/installation).
 - A git repository (or any project directory) to plan in.
 - For the agent steps: a planning harness. [Claude Code](https://claude.ai/claude-code) is optional: it is only needed for slash commands or the `claude` adapter. Any harness works through the generic `command` adapter.
 - [GitHub CLI](https://cli.github.com/) is optional, only to create FDs from GitHub issues.
@@ -52,7 +77,9 @@ Expected: `✓` for vault, config, guardrails and git. A `○` on `planning prof
 ```toml
 [planning]
 default_profile = "architect"
+```
 
+```toml
 [planning.profiles.architect]
 adapter = "claude"
 command = "claude"
@@ -69,7 +96,7 @@ args    = ["--model", "{model}", "--mcp", "{mcp_config}"]
 model   = "m1"
 ```
 
-Check: `forgia doctor` now shows the resolved profile. Details, exit codes and security notes: [`forgia skill`](/docs/cli/skill).
+Check: `forgia doctor` now shows the resolved profile. Details: [`forgia skill`](/docs/cli/skill).
 
 ## 5. Architecture, FD and SDD
 
@@ -79,7 +106,7 @@ These steps run a model: **requires a configured planning harness; output varies
 forgia skill arch-init --profile architect -- "<one-paragraph project brief>"
 ```
 
-Expected: `.forgia/architecture/*.yaml` and `.forgia/contexts/<name>.yaml` written.
+Expected: `.forgia/architecture/*.yaml` and `.forgia/contexts/<name>.yaml` written. If you already have requirements or an architecture from another tool, put the relevant text in the brief and keep a pointer to the source document, as described in [From business intent to a small task](/docs/getting-started/from-intent-to-contract).
 
 ```bash
 forgia skill fd-new    --profile architect -- "Add rate limiting"
@@ -94,9 +121,9 @@ After you have reviewed the FD yourself, record the approval in its frontmatter 
 forgia skill fd-sdd    --profile architect -- FD-001
 ```
 
-Expected: SDD files under `.forgia/sdd/FD-001/` (for example `SDD-001.md`), one SDD per component. Forgia requires an approved FD before it creates an SDD.
+Expected: SDD files under `.forgia/sdd/FD-001/` (for example `SDD-001.md`), one SDD per component.
 
-Check progress at any time with `forgia status`, which lists each FD and its SDDs.
+Check progress at any time with `forgia status`.
 
 ## 6. Validate
 
@@ -105,11 +132,11 @@ forgia validate .forgia/sdd/FD-001/SDD-001.md
 forgia validate FD-001
 ```
 
-Expected: `✓ SDD-001.md — valid` and exit code 0. A non-zero exit lists the problems; fix and rerun.
+Expected: `✓ SDD-001.md — valid` and exit code 0. A non-zero exit lists the problems; fix and rerun. Validation checks structure. It does not check that the design is complete or that code written from it is correct.
 
 ## 7. Hand off
 
-Give the validated SDD to your external execution environment: an agent client, a coordinator, CI, or a developer. The executor implements it and fills the SDD Work Log. See [Handing off an SDD](/docs/sdd/handoff). Forgia does not execute it.
+Give the validated SDD to your external execution environment. The executor implements it and records the work: it fills the SDD Work Log for a legacy SDD, or records attempts for a paired SDD, where the Work Log is generated from the records ([Paired features](/docs/getting-started/paired-features)). See [Handing off an SDD](/docs/sdd/handoff). Forgia does not execute it.
 
 ## Alternative: an MCP client
 
@@ -117,6 +144,10 @@ An MCP client can do the same without `forgia skill`: connect it to `forgia mcp 
 
 ## Next
 
+- [Paired features](/docs/getting-started/paired-features): contracts as JSON plus Markdown, attempt records, finalize and archive (0.9)
+- [From business intent to a small task](/docs/getting-started/from-intent-to-contract): how requirements, architecture, FD and SDD fit together
+- [Working with BMAD](/docs/getting-started/bmad-workflow): the optional, documented BMAD workflow and its example repository
 - [Your first feature](/docs/getting-started/first-feature): the same flow with slash commands, issues and verification
 - [Feature Lifecycle](/docs/getting-started/lifecycle): every phase and gate
 - [Migrating from 0.7](/docs/getting-started/migration): removed commands
+- [Migrating to 0.9](/docs/getting-started/migrate-0-9): what 0.9 adds and how layouts coexist

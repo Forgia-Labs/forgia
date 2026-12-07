@@ -1,0 +1,69 @@
+$ forgia contract show FD-t1 --part markdown
+exit: 0
+--- stdout
+---
+id: FD-t1
+title: Task list
+schema: forgia.fd/v1
+---
+# FD-t1: Task list
+
+Because.
+
+<!-- forgia:generated goal -->
+## Goal
+
+One sentence outcome.
+<!-- forgia:end goal -->
+
+<!-- forgia:generated scope -->
+## Scope
+
+Includes:
+- tasks storage
+
+Excludes:
+- remote sync
+<!-- forgia:end scope -->
+
+<!-- forgia:generated permissions -->
+## Permissions
+
+Write:
+- `internal/tasks/**`
+
+Forbidden:
+- `internal/tasks/testdata/golden/**`
+<!-- forgia:end permissions -->
+
+<!-- forgia:generated guidelines -->
+## Guidelines
+
+- `.forgia/architecture/constraints.yaml`: applies `all`, sha256 `dedf73ad6b5502ea4393c8afc7ed3bf8cf117260827db00803d9f8750360bec9`
+<!-- forgia:end guidelines -->
+
+<!-- forgia:generated inputs -->
+## Pinned inputs
+
+- `file:.forgia/constitution.md`: sha256 `96271e25afe9f0d43678eb67fae996d9eee60a5e40cfdfb399cbe452ce7766fc`
+<!-- forgia:end inputs -->
+
+<!-- forgia:generated interfaces -->
+## Interfaces
+
+- `tasks.Store` (provides): Stores tasks.
+<!-- forgia:end interfaces -->
+
+<!-- forgia:generated planned_sdds -->
+## Planned SDDs
+
+- `SDD-001`: Storage
+- `SDD-002`: CLI
+<!-- forgia:end planned_sdds -->
+
+<!-- forgia:generated acceptance -->
+## Acceptance
+
+- `AC-1` (test): Tasks persist.
+<!-- forgia:end acceptance -->
+--- stderr

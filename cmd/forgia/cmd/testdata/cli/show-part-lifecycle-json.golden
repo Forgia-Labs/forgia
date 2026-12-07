@@ -1,0 +1,5 @@
+$ forgia contract show FD-t1 --part lifecycle --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"author":"planner","bound":false,"history":[{"actor":{"kind":"agent","name":"planner"},"at":"2026-12-05T10:00:00Z","contract_revision":"d7c65c7c102ef074f1696eafdbb297de4ba2d55e62de29e718762c6e213c5581","from":null,"to":"planned"}],"id":"FD-t1","kind":"fd","lifecycle_revision":"cfb6eba02087e30eef96df5561302019eadabcd2f7eb47dee0ae9a3da4b256c9","status":{"flags":[],"value":"planned"},"stored_status":"planned"}}
+--- stderr

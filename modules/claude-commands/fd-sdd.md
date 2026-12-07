@@ -98,6 +98,12 @@ language as an implicit override. Apply the same rule to file and MCP creation.
      - Hand off each validated SDD to your external execution environment (agent client, coordinator or developer); Forgia does not execute SDDs. See the handoff guide in the documentation
      - If Beads is the selected tracker, check ready tasks: `bd ready`
 
+## Paired features
+
+Detect the layout first: `forgia_vault_fd_get` and `forgia_vault_sdd_get` return `layout: "paired"` for a paired item (a folder with `<ID>.json`, `<ID>.md` and `lifecycle.json`). The legacy instructions above apply unchanged to a legacy item. This method never runs `forgia archive` and never sets `reviewed`, `reviewer` or an approval.
+
+For a paired FD, create each SDD with `forgia_vault_contract_create` (`kind: "sdd"`) only for an id already listed in the FD's `planned_sdds`; an id that is occupied in either layout or in the archive catalog returns `conflict`. The eight-section list above applies to legacy bodies; a paired SDD is a JSON contract (see `forgia_vault_authoring_context` with `kind: "contract"`) whose Markdown is generated. The FD must already be approved by a person other than its author; do not approve it here.
+
 ## Important
 
 - NEVER generate SDDs from an unapproved FD

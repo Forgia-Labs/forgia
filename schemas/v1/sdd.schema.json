@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgia-labs.github.io/forgia/schemas/v1/sdd.schema.json",
+  "title": "Forgia SDD contract v1 (stored form)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "id", "fd", "title", "markdown", "goal", "scope", "permissions",
+    "guidelines", "interfaces", "dependencies", "inputs", "acceptance",
+    "verification", "escalation", "limits"
+  ],
+  "properties": {
+    "schema": {"const": "forgia.sdd/v1"},
+    "id": {"$ref": "common.schema.json#/$defs/sddId"},
+    "fd": {"$ref": "common.schema.json#/$defs/fdId"},
+    "title": {"$ref": "common.schema.json#/$defs/title"},
+    "markdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "pattern": "^SDD-[A-Za-z0-9]{1,10}\\.md$"},
+        "sha256": {"$ref": "common.schema.json#/$defs/sha256"}
+      }
+    },
+    "goal": {"$ref": "common.schema.json#/$defs/text"},
+    "scope": {"$ref": "common.schema.json#/$defs/scope"},
+    "permissions": {"$ref": "common.schema.json#/$defs/permissions"},
+    "guidelines": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {"$ref": "common.schema.json#/$defs/guideline"}
+    },
+    "interfaces": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {"$ref": "common.schema.json#/$defs/sddInterface"}
+    },
+    "dependencies": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sdd", "requires"],
+        "properties": {
+          "sdd": {"type": "string", "minLength": 1, "maxLength": 128},
+          "requires": {"const": "finalized"}
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "prefixItems": [
+        {"$ref": "common.schema.json#/$defs/forbiddenPin"},
+        {"$ref": "common.schema.json#/$defs/coveringPin"},
+        {"$ref": "common.schema.json#/$defs/constitutionPin"}
+      ],
+      "items": false
+    },
+    "acceptance": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {"$ref": "common.schema.json#/$defs/acceptance"}
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["environment", "commands", "required_tests"],
+      "properties": {
+        "environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["os", "toolchains", "notes"],
+          "properties": {
+            "os": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {"type": "string", "pattern": "^[a-z0-9_.-]{1,32}$"}
+            },
+            "toolchains": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "version"],
+                "properties": {
+                  "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$"},
+                  "version": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+~-]{0,63}$"}
+                }
+              }
+            },
+            "notes": {"$ref": "common.schema.json#/$defs/textOrEmpty"}
+          }
+        },
+        "commands": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "run", "expect"],
+            "properties": {
+              "id": {"$ref": "common.schema.json#/$defs/itemId"},
+              "run": {"$ref": "common.schema.json#/$defs/text"},
+              "expect": {"$ref": "common.schema.json#/$defs/text"}
+            }
+          }
+        },
+        "required_tests": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "level", "what"],
+            "properties": {
+              "id": {"$ref": "common.schema.json#/$defs/itemId"},
+              "level": {"$ref": "common.schema.json#/$defs/itemId"},
+              "what": {"$ref": "common.schema.json#/$defs/text"}
+            }
+          }
+        }
+      }
+    },
+    "escalation": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["when", "route", "action"],
+        "properties": {
+          "when": {"$ref": "common.schema.json#/$defs/text"},
+          "route": {"enum": ["executor", "designer", "human"]},
+          "action": {"$ref": "common.schema.json#/$defs/text"}
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_attempts"],
+      "properties": {
+        "max_attempts": {"type": "integer", "minimum": 1, "maximum": 20}
+      }
+    },
+    "extensions": {"$ref": "common.schema.json#/$defs/extensions"}
+  }
+}

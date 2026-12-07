@@ -6,6 +6,8 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/forgia-labs/forgia/internal/board"
@@ -37,6 +39,11 @@ func (a *VaultAdapter) AllItems(ctx context.Context) ([]board.BoardItem, error) 
 
 	var items []board.BoardItem
 	for _, fd := range fds {
+		if vault.LayoutOf(fd.FilePath) == vault.LayoutPaired {
+			// A paired FD is pushed with its effective status; its SDDs are never cards.
+			items = append(items, pairedFDItem(fd))
+			continue
+		}
 		fields := map[string]string{}
 		if fd.UpstreamIssue != "" {
 			fields["upstream_issue"] = fd.UpstreamIssue
@@ -105,9 +112,79 @@ func (a *VaultAdapter) AllItems(ctx context.Context) ([]board.BoardItem, error) 
 	return items, nil
 }
 
+// pairedFDItem maps a paired FD to a board card: its effective status in the FD
+// vocabulary; an invalid pair (status unknown) is planned with invalid=true.
+func pairedFDItem(fd *vault.FD) board.BoardItem {
+	item := board.BoardItem{ID: fd.ID, Title: fd.Title, Column: string(fd.Status), Assignee: fd.Author, Fields: map[string]string{}}
+	if !validFDStatuses[fd.Status] {
+		item.Column = string(vault.FDPlanned)
+		item.Fields["invalid"] = "true"
+	}
+	return item
+}
+
+// refusePaired refuses a pull on a paired FD or SDD with precondition_failed
+// before the status string is validated and writes nothing. A cross-layout
+// conflict is returned unchanged; an unknown identity is left to the legacy path.
+func (a *VaultAdapter) refusePaired(ctx context.Context, id string) error {
+	paired := false
+	if len(id) > 4 && id[:4] == "SDD-" {
+		fds, err := a.vault.ListFDs(ctx)
+		if err != nil {
+			return nil
+		}
+		for _, fd := range fds {
+			if vault.LayoutOf(fd.FilePath) != vault.LayoutPaired {
+				continue
+			}
+			sdds, err := a.vault.ListSDDs(ctx, fd.ID)
+			if err != nil {
+				if vault.CodeOf(err) == vault.CodeConflict {
+					return err
+				}
+				continue
+			}
+			for _, sdd := range sdds {
+				if sdd.ID == id {
+					paired = true
+				}
+			}
+		}
+	} else {
+		fd, err := a.vault.GetFD(ctx, id)
+		if err != nil {
+			// Only a conflict on an id that also has a paired folder is the
+			// cross-layout case; a legacy-only duplicate id falls through to
+			// the legacy path (same check order and text as v0.8.0).
+			if vault.CodeOf(err) == vault.CodeConflict && a.pairedFolder(id) {
+				return err
+			}
+			return nil
+		}
+		paired = vault.LayoutOf(fd.FilePath) == vault.LayoutPaired
+	}
+	if paired {
+		return vault.Errorf(vault.CodePreconditionFailed,
+			"%s is a paired contract; a board pull cannot change it: use contract_update (content) or lifecycle_set / forgia lifecycle set (status)", id)
+	}
+	return nil
+}
+
+// pairedFolder reports that fd/<id> is a folder of the paired layout.
+func (a *VaultAdapter) pairedFolder(id string) bool {
+	if vault.ValidateID(vault.DocFD, id) != nil {
+		return false
+	}
+	info, err := os.Lstat(filepath.Join(a.vault.Dir(), "fd", id))
+	return err == nil && info.IsDir()
+}
+
 // UpdateStatus updates a vault item's status by ID.
 // Detects FD vs SDD by ID prefix.
 func (a *VaultAdapter) UpdateStatus(ctx context.Context, id, status string) error {
+	if err := a.refusePaired(ctx, id); err != nil {
+		return err
+	}
 	if len(id) > 4 && id[:4] == "SDD-" {
 		return a.updateSDDStatus(ctx, id, status)
 	}

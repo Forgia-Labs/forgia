@@ -57,3 +57,16 @@ func ListSlashCommands() []string {
 func ReadSlashCommand(name string) ([]byte, error) {
 	return fs.ReadFile(SlashCommandFS(), name+".md")
 }
+
+//go:embed schemas/v1
+var schemasEmbed embed.FS
+
+// SchemasFS returns the embedded Forgia v1 JSON schemas. Root is
+// "schemas/v1/" — callers see common.schema.json, fd.schema.json, etc.
+func SchemasFS() fs.FS {
+	sub, err := fs.Sub(schemasEmbed, "schemas/v1")
+	if err != nil {
+		panic("embedded schemas missing: " + err.Error())
+	}
+	return sub
+}

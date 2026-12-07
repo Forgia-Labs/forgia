@@ -57,7 +57,7 @@ Example client configuration:
 
 ## Tool catalog
 
-Authoring mode registers exactly these 15 tools. Results use the standard MCP
+Authoring mode registers exactly these 20 authoring tools (the 15 of 0.8 and five paired-contract tools added in 0.9; a client that pins the catalog to 15 tools must accept five new ones). Results use the standard MCP
 `CallToolResult`: the application JSON is the text of `content[0]`. A failed call
 has `isError: true` and `{"error":{"code":"...","message":"..."}}`; an unknown
 tool is a JSON-RPC protocol error. Arguments are strict: an unknown or mistyped
@@ -67,14 +67,58 @@ argument fails with `invalid_input` and nothing is written.
 | --- | --- |
 | `forgia_vault_init` | Create the vault (`project_name`, `document_language`) |
 | `forgia_vault_authoring_context` | Read the real rules and templates (`kind`: `architecture`, `fd`, `sdd`) |
-| `forgia_vault_architecture_get` / `_write` | Read / write the six architecture files |
-| `forgia_vault_context_get` / `_write` | Read / write bounded contexts |
-| `forgia_vault_fd_create` / `_get` / `_list` / `_update` | Feature Designs |
-| `forgia_vault_sdd_create` / `_get` / `_list` / `_update` | SDDs |
-| `forgia_vault_validate` | Structural SDD validation |
+| `forgia_vault_architecture_get` / `forgia_vault_architecture_write` | Read / write the six architecture files |
+| `forgia_vault_context_get` / `forgia_vault_context_write` | Read / write bounded contexts |
+| `forgia_vault_fd_create` / `forgia_vault_fd_get` / `forgia_vault_fd_list` / `forgia_vault_fd_update` | Feature Designs |
+| `forgia_vault_sdd_create` / `forgia_vault_sdd_get` / `forgia_vault_sdd_list` / `forgia_vault_sdd_update` | SDDs |
+| `forgia_vault_validate` | Structural SDD validation (legacy layout) |
+| `forgia_vault_contract_create` | Create a paired FD or SDD (JSON plus generated Markdown plus lifecycle) from the v1 input form |
+| `forgia_vault_contract_get` | Read a paired contract: stored JSON, exact Markdown, effective status, revisions, findings |
+| `forgia_vault_contract_update` | Replace the contract under `expected_revision`; `rationale` is required after a hand edit of the Markdown |
+| `forgia_vault_contract_validate` | Validate a paired contract read-only (schema, pair, lifecycle, staleness, permission narrowing, dependencies) |
+| `forgia_vault_lifecycle_get` | Read the stored lifecycle with effective status, binding and history |
 
 Error codes: `vault_not_initialized`, `invalid_input`, `invalid_policy`,
-`policy_denied`, `conflict`, `unsupported_format`, `io_error`.
+`policy_denied`, `conflict`, `unsupported_format`, `io_error` and, since 0.9,
+`precondition_failed`.
+
+`precondition_failed` means the call was valid but the state does not allow it. Its
+envelope carries `details`, up to 50 entries `{rule, path, message, repair}`, with every
+blocker of the call listed together:
+
+```json
+{"error":{"code":"precondition_failed","message":"the parent FD is planned, not approved",
+ "details":[{"rule":"fd_not_approved","path":".forgia/fd/FD-001/lifecycle.json",
+   "message":"the parent FD is planned, not approved","repair":"approve the FD first"}]}}
+```
+
+Authoring mode has no lifecycle writes, no export, no attempt records and no archive
+tools: planning cannot approve or accept anything. The ordinary catalog has the full
+set; see the [paired tools](https://forgia-labs.github.io/forgia/docs/mcp/paired-tools)
+page. `contract_repair` is an ordinary-only tool.
+
+### Paired contracts (0.9)
+
+`forgia_vault_authoring_context` accepts `kind: "contract"`: the constitution, the deny
+policy, the guides and the embedded v1 schemas, within a 2 MiB budget (the other kinds
+are unchanged). `fd_get`, `sdd_get`, `fd_list` and `sdd_list` return `layout: "paired"`
+or `"legacy"` per item; a paired item also returns `contract_path` and `markdown_revision`, and `flags` (for example `approval_stale`) only when its status carries any. The legacy write tools
+(`fd_create`, `fd_update`, `sdd_create`, `sdd_update`) and the legacy `validate` refuse a
+paired ID with `precondition_failed` and the rule `paired_layout`; the `repair` text names
+the paired tool. An ID that exists in both layouts is a `conflict`.
+
+Markdown rendering: the generated Markdown has one block per contract member between
+`<!-- forgia:generated NAME -->` and `<!-- forgia:end NAME -->`; prose outside the blocks
+is free. The stored JSON is canonical. A hand edit inside a block is `pair_block_drift`; a
+Markdown that no longer matches the digest bound in the JSON is `pair_unbound`; valid but
+non-canonical JSON is the warning `json_not_canonical`. `contract_update` accepts a hand
+edit only with `expected_markdown_revision` and a `rationale`.
+
+Numbers in contracts are integers within plus or minus 9007199254740991; MCP arguments
+arrive as decoded floats, so a non-integral number or a larger one is `number_not_integer`
+(`invalid_input`), and duplicate member names or raw number spellings cannot be seen over
+MCP. `extensions` values follow the same rules, may not contain NUL or lone surrogates,
+and the FD allows integers only.
 
 ### Path conventions (read this once)
 
@@ -266,6 +310,21 @@ duplicate in the vault first; Forgia never picks one.
 
 An SDD requires a parent FD that is reviewed and `approved` (or `in-progress`).
 
+### Step 5b: a paired SDD
+
+For a **paired** FD, create the SDD with `forgia_vault_contract_create` instead. The ID must
+already be listed in the FD's `planned_sdds` (an FD planner picks a free FD ID with
+`forgia_vault_fd_list` plus the hash-ID syntax; an occupied ID is `conflict`), the FD must be
+approved by a person other than its author, and the permissions may not widen the FD's:
+
+```json
+{"name":"forgia_vault_contract_create","arguments":{"kind":"sdd","fd":"FD-001","id":"SDD-001",
+ "contract":{"schema":"forgia.sdd/v1","id":"SDD-001","fd":"FD-001","title":"Store","...":"..."},
+ "rationale":"Store design.","actor":{"kind":"agent","name":"example-author"}}}
+```
+
+The full input is shown on the [paired example](https://forgia-labs.github.io/forgia/docs/examples/paired-contract).
+
 ```json
 {"name":"forgia_vault_sdd_create","arguments":{"fd":"FD-901","title":"Reservation API","body":"# SDD-001: Reservation API\n\n## Scope\n...\n\n## Interfaces\n\n```mermaid\nsequenceDiagram\n  Client->>API: POST /reservations\n  API->>DB: INSERT\n  DB-->>API: ok or conflict\n  API-->>Client: 201 or 409\n```\n\n## Constraints\n...\n\n## Test Requirements\n...\n\n## Acceptance Criteria\n- [ ] Overlapping slots are rejected.\n\n## Context\n\n- `.forgia/architecture/system-context.yaml`\n- `.forgia/contexts/reservations.yaml`\n\n## Constitution Check\n- [ ] ...\n\n## Work Log\n\n### Agent\n- Executor: not started\n"}}
 ```
@@ -299,6 +358,13 @@ identity or model: write the client/model name into the Work Log yourself only
 when the client supplies it. Replaying `sdd_create` with an existing ID conflicts
 instead of creating a duplicate task. Dispatching the SDD to an implementation
 agent and accepting its result happen outside Forgia.
+
+### Resuming a paired SDD
+
+For a paired SDD the second client reads, it does not edit a Work Log: `forgia_vault_contract_get`
+returns the contract and revisions, `forgia_vault_lifecycle_get` the stored and effective status,
+and (ordinary mode) `forgia_vault_attempt_list` the attempts. `WORKLOG.md` is generated from the
+attempt records; nobody edits it.
 
 ## Policy and safety
 
@@ -367,6 +433,12 @@ flags), not only authoring mode:
   of plain text; results gained `path`, `revision`, `frontmatter` and `body`.
   Body updates require `expected_revision`.
 - The four architecture/context tools are **not** registered in ordinary mode.
+- Since 0.9 the ordinary catalog also serves the paired-contract tools, the lifecycle, export,
+  revalidate and repair tools, the seven attempt and finalization tools (`attempt_open`,
+  `attempt_report`, `attempt_review`, `attempt_decide`, `sdd_finalize`, `attempt_get`,
+  `attempt_list`) and the read-only archive tools (`archive_resolve`, `archive_get`,
+  `release_get`): 30 ordinary vault tools in all. `forgia mcp serve --role executor|reviewer|coordinator`
+  restricts them to a role set; it is a convenience, not a security boundary.
 
 ## Not covered here
 

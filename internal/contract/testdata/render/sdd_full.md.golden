@@ -1,0 +1,98 @@
+---
+id: SDD-001
+fd: FD-3fa2
+title: Storage
+schema: forgia.sdd/v1
+---
+# SDD-001: Storage
+
+Why this feature exists.
+
+Second paragraph.
+
+<!-- forgia:generated goal -->
+## Goal
+
+Persist tasks.
+<!-- forgia:end goal -->
+
+<!-- forgia:generated scope -->
+## Scope
+
+Includes:
+- store
+
+Excludes:
+- cli
+<!-- forgia:end scope -->
+
+<!-- forgia:generated permissions -->
+## Permissions
+
+Write:
+- `internal/tasks/**`
+
+Forbidden:
+- `internal/tasks/testdata/golden/**`
+<!-- forgia:end permissions -->
+
+<!-- forgia:generated interfaces -->
+## Interfaces
+
+- `tasks.Store` (provides, ref `SDD-002`): Stores tasks.
+<!-- forgia:end interfaces -->
+
+<!-- forgia:generated dependencies -->
+## Dependencies
+
+- `SDD-000`: requires finalized
+<!-- forgia:end dependencies -->
+
+<!-- forgia:generated guidelines -->
+## Guidelines
+
+- `.forgia/architecture/constraints.yaml`: applies `all`, sha256 `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`
+<!-- forgia:end guidelines -->
+
+<!-- forgia:generated inputs -->
+## Pinned inputs
+
+- `fd:/permissions/forbidden`: sha256 `dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd`
+- `fd:/permissions/write#covering`: sha256 `eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee`
+- `file:.forgia/constitution.md`: sha256 `cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc`
+<!-- forgia:end inputs -->
+
+<!-- forgia:generated acceptance -->
+## Acceptance
+
+- `AC-1` (test): Tasks persist.
+<!-- forgia:end acceptance -->
+
+<!-- forgia:generated verification -->
+## Verification
+
+Environment:
+- os: `linux`, `darwin`
+- toolchains: `go 1.25.14`
+- notes: None.
+
+Commands:
+- `unit`: run `go test ./internal/tasks/...`, expect `exit 0`
+
+Required tests:
+- `T-1` (unit): Round trip.
+<!-- forgia:end verification -->
+
+<!-- forgia:generated escalation -->
+## Escalation
+
+- When: a file outside permissions.write must change
+  Route: `designer`
+  Action: stop and report
+<!-- forgia:end escalation -->
+
+<!-- forgia:generated limits -->
+## Limits
+
+- max_attempts: `3`
+<!-- forgia:end limits -->

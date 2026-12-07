@@ -1,0 +1,12 @@
+MCP server commands
+
+Usage:
+  forgia mcp [command]
+
+Available Commands:
+  serve       Start Forgia as an MCP server on stdio
+
+Flags:
+  -h, --help   help for mcp
+
+Use "forgia mcp [command] --help" for more information about a command.

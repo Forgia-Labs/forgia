@@ -1,0 +1,31 @@
+{
+  "path_segments": [
+    "a",
+    "b",
+    "ab",
+    "xb",
+    "x",
+    "a.go",
+    "x.go",
+    ".go",
+    "o"
+  ],
+  "pattern_segments": [
+    "a",
+    "b",
+    "ab",
+    "x",
+    ".go",
+    "*",
+    "**",
+    "*o",
+    "*b",
+    "*.go"
+  ],
+  "path_depth": 4,
+  "pattern_depth": 3,
+  "paths": 7381,
+  "patterns": 1110,
+  "pairs": 1232100,
+  "cells": 8192910
+}

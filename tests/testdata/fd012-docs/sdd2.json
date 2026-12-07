@@ -1,0 +1,42 @@
+{
+  "schema": "forgia.sdd/v1",
+  "id": "SDD-002",
+  "fd": "FD-001",
+  "title": "List command",
+  "goal": "Add a command that prints the notes.",
+  "scope": {
+    "includes": ["a list command"],
+    "excludes": ["changes to the store"]
+  },
+  "permissions": {
+    "write": ["internal/notes/**"],
+    "forbidden": ["internal/notes/secret/**"]
+  },
+  "guidelines": [
+    {"path": ".forgia/constitution.md", "applies": "all"}
+  ],
+  "interfaces": [
+    {"name": "notes list", "kind": "provides", "description": "Prints one note per line."}
+  ],
+  "dependencies": [],
+  "acceptance": [
+    {"id": "AC-1", "text": "The command prints every stored note.", "verification": "test"}
+  ],
+  "verification": {
+    "environment": {
+      "os": ["linux", "darwin"],
+      "toolchains": [{"name": "go", "version": "1.25"}],
+      "notes": ""
+    },
+    "commands": [
+      {"id": "unit", "run": "go test ./internal/notes/...", "expect": "exit 0"}
+    ],
+    "required_tests": [
+      {"id": "T-1", "level": "unit", "what": "The command prints every stored note."}
+    ]
+  },
+  "escalation": [
+    {"when": "a file outside permissions.write must change", "route": "designer", "action": "stop and report"}
+  ],
+  "limits": {"max_attempts": 3}
+}

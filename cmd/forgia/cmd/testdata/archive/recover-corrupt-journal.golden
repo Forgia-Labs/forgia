@@ -1,0 +1,5 @@
+$ forgia archive recover --json
+exit: 1
+--- stdout
+{"ok":false,"result":{"journals":[{"actions":["journal_corrupt"],"from":"corrupt","to":"corrupt","txn":"<txn>"}],"orphans":[],"warnings":[{"message":"the journal is unreadable or invalid; recovery of it stopped and changed nothing","path":".forgia/archive/journal/<txn>.json","pointer":"","repair":"repair or replace the journal by hand","rule":"journal_corrupt","severity":"warning"}]}}
+--- stderr

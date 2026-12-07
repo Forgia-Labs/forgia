@@ -1,0 +1,7 @@
+$ forgia archive pack fd:FD-t1 legacy-fd:FD-200 --prune
+exit: 0
+--- stdout
+packed fd:FD-t1@<sha256> sequence 1 -> <pack>
+packed legacy-fd:FD-200@<sha256> sequence 1 -> <pack>
+pruned 2 item(s)
+--- stderr

@@ -1,0 +1,5 @@
+$ forgia archive repack --all
+exit: 0
+--- stdout
+nothing to do
+--- stderr

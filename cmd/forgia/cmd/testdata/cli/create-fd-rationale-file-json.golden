@@ -1,0 +1,5 @@
+$ forgia contract create FD-t3 --contract fd2.json --rationale-file rationale.md --actor planner --json
+exit: 1
+--- stdout
+{"error":{"code":"precondition_failed","details":[{"message":"the document id differs from its folder and file name","path":".forgia/fd/FD-t3/FD-t3.json#/id","repair":"restore the identity from version control: folder, file names, markdown.path and frontmatter must agree with the JSON","rule":"pair_identity"}],"message":"the document id differs from its folder and file name"},"ok":false}
+--- stderr

@@ -1,6 +1,6 @@
 ---
 title: "CLI Reference"
-description: "Every public Forgia command: init, doctor, status, validate, skill, skills, sync, mcp serve, version and completion."
+description: "Every public Forgia command: init, doctor, status, validate, skill, skills, sync, mcp serve, contract, lifecycle, attempt, sdd finalize, archive, version and completion."
 navigation:
   title: "CLI Reference"
 ---
@@ -22,7 +22,12 @@ To install the binary, see [Installation](/docs/getting-started/installation).
 | [`forgia skill`](/docs/cli/skill) | Run a planning method on a configured planning profile; `forgia skill show` prints a method |
 | [`forgia skills`](/docs/cli/skills) | List the available methods and tools |
 | [`forgia sync`](/docs/cli/sync) | Sync FD and SDD status between the vault and a project board |
-| [`forgia mcp serve`](/docs/cli/mcp) | Serve the vault to an MCP client; see the [MCP section](/docs/mcp) |
+| [`forgia mcp serve`](/docs/cli/mcp) | Serve the vault to an MCP client; see the [MCP section](/docs/mcp). `--role` restricts the ordinary tools |
+| [`forgia contract`](/docs/cli/contract) | Create, show, update, validate, export, revalidate and repair paired FD and SDD contracts (0.9) |
+| [`forgia lifecycle`](/docs/cli/lifecycle) | Show and set the stored lifecycle of paired contracts (0.9) |
+| [`forgia attempt`](/docs/cli/attempt) | Open, report, review, decide, list, show, render and repair the attempts of a paired SDD (0.9) |
+| [`forgia sdd finalize`](/docs/cli/finalize) | Finalize a paired SDD whose latest attempt is accepted (0.9) |
+| [`forgia archive`](/docs/cli/archive) | Pack, verify, resolve, extract, release, repack and recover archived FDs and SDDs (0.9) |
 | `forgia version` | Print the version, as `forgia <version>`; a development build prints `forgia dev`. Takes no flags. |
 | `forgia completion <shell>` | Print a shell completion script for `bash`, `zsh`, `fish` or `powershell`. For example `forgia completion zsh > "${fpath[1]}/_forgia"`. Run `forgia completion <shell> --help` for the per-shell setup notes. |
 
@@ -37,16 +42,16 @@ To install the binary, see [Installation](/docs/getting-started/installation).
 
 ## Exit codes and output
 
-- `0` success. `1` any failure. Errors are printed to stderr as `Error: <message>`.
+- `0` success. `1` any failure. The paired commands (`contract`, `lifecycle`, `attempt`, `sdd finalize`, `archive`) use the exit table of their own pages: `1` precondition failed or invalid, `2` usage or invalid input, `3` conflict, `4` policy, vault, format or I/O failure, and print a canonical JSON line with `--json`. Errors are printed to stderr as `Error: <message>`.
 - Exceptions: `forgia skill` also uses `124` (timed out), `130` (cancelled by SIGINT) and `143` (cancelled by SIGTERM); see [`forgia skill`](/docs/cli/skill#report-and-exit-codes). `forgia doctor` exits `0` even when it reports failed checks.
 - Diagnostic log lines (`INFO`, `WARN`) go to stderr, so stdout holds only the command result. `forgia mcp serve` writes protocol frames and nothing else to stdout.
 - Commands read the current directory. They do not search parent directories, except that `forgia skill` and `forgia mcp serve --authoring` take an explicit absolute `--project-root`.
 
-Commands that existed in earlier releases and are gone in 0.8 are covered on the [migration page](/docs/getting-started/migration).
+Commands that existed in earlier releases and are gone in 0.8 are covered on the [migration page](/docs/getting-started/migration). What 0.9 adds is covered in [Migrating to 0.9](/docs/getting-started/migrate-0-9).
 
 ## Claude Code slash commands (optional)
 
-The repository ships 19 Claude Code slash commands in `modules/claude-commands/`. They are an optional convenience for people who work in Claude Code: every planning step also works through `forgia skill` with any configured harness, or through an MCP client. Nothing in the CLI requires them.
+The repository ships 19 Claude Code slash commands (the method set is unchanged in 0.9; nine of them read paired records when the feature is paired) in `modules/claude-commands/`. They are an optional convenience for people who work in Claude Code: every planning step also works through `forgia skill` with any configured harness, or through an MCP client. Nothing in the CLI requires them.
 
 | Group | Commands |
 |-------|----------|

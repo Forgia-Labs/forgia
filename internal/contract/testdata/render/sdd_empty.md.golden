@@ -1,0 +1,96 @@
+---
+id: SDD-001
+fd: FD-3fa2
+title: Storage
+schema: forgia.sdd/v1
+---
+# SDD-001: Storage
+
+Why this feature exists.
+
+Second paragraph.
+
+<!-- forgia:generated goal -->
+## Goal
+
+Persist tasks.
+<!-- forgia:end goal -->
+
+<!-- forgia:generated scope -->
+## Scope
+
+Includes:
+None.
+
+Excludes:
+None.
+<!-- forgia:end scope -->
+
+<!-- forgia:generated permissions -->
+## Permissions
+
+Write:
+None.
+
+Forbidden:
+None.
+<!-- forgia:end permissions -->
+
+<!-- forgia:generated interfaces -->
+## Interfaces
+
+None.
+<!-- forgia:end interfaces -->
+
+<!-- forgia:generated dependencies -->
+## Dependencies
+
+None.
+<!-- forgia:end dependencies -->
+
+<!-- forgia:generated guidelines -->
+## Guidelines
+
+None.
+<!-- forgia:end guidelines -->
+
+<!-- forgia:generated inputs -->
+## Pinned inputs
+
+- `fd:/permissions/forbidden`: sha256 `dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd`
+- `fd:/permissions/write#covering`: sha256 `eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee`
+- `file:.forgia/constitution.md`: sha256 `cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc`
+<!-- forgia:end inputs -->
+
+<!-- forgia:generated acceptance -->
+## Acceptance
+
+None.
+<!-- forgia:end acceptance -->
+
+<!-- forgia:generated verification -->
+## Verification
+
+Environment:
+- os: None.
+- toolchains: None.
+- notes: None.
+
+Commands:
+None.
+
+Required tests:
+None.
+<!-- forgia:end verification -->
+
+<!-- forgia:generated escalation -->
+## Escalation
+
+None.
+<!-- forgia:end escalation -->
+
+<!-- forgia:generated limits -->
+## Limits
+
+- max_attempts: `3`
+<!-- forgia:end limits -->

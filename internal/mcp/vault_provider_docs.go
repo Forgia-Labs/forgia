@@ -6,8 +6,156 @@ import (
 	"log/slog"
 	"slices"
 
+	"github.com/forgia-labs/forgia/internal/contract"
 	"github.com/forgia-labs/forgia/internal/vault"
 )
+
+// --- paired layout (read side and refusals) ---
+
+func pairedPath(fd string) string { return vault.VaultDir + "/fd/" + fd }
+
+// pairedRefusal is the precondition_failed of a legacy tool on a paired ID.
+func pairedRefusal(fd, what, repair string) error {
+	return &contract.PreconditionError{Details: []contract.Issue{{
+		Rule: "paired_layout", Severity: contract.SeverityError, Path: pairedPath(fd),
+		Message: fmt.Sprintf("%s is a paired contract; %s", fd, what), Repair: repair,
+	}}}
+}
+
+const (
+	repairUpdate   = "use contract_update (content) or lifecycle_set (status)"
+	repairCreate   = "use contract_create"
+	repairValidate = "use contract_validate"
+)
+
+func crossLayout(id string) error {
+	return vault.Errorf(vault.CodeConflict, "%s exists in the legacy and the paired layout; resolve the duplicate identity first", id)
+}
+
+// pairedGuard reports whether fd is a paired FD folder. An FD that also exists
+// in the legacy layout is a conflict, never a choice.
+func (p *VaultProvider) pairedGuard(ctx context.Context, r vault.Reader, fd string) (bool, error) {
+	ids, err := vault.PairedFDIDs(ctx, r)
+	if err != nil {
+		return false, err
+	}
+	if !slices.Contains(ids, fd) {
+		return false, nil
+	}
+	fds, err := vault.ListFDs(ctx, r)
+	if err != nil {
+		return false, err
+	}
+	if vault.IDOccupied(fds, fd) {
+		return false, crossLayout(fd)
+	}
+	return true, nil
+}
+
+// pairedItemMap renders a paired listing item.
+func pairedItemMap(it contract.Item) map[string]any {
+	m := map[string]any{
+		"id": it.Ref.ID(), "title": it.Title, "status": it.Status.Value,
+		"layout": vault.LayoutPaired, "path": it.MarkdownPath, "contract_path": it.Path,
+		"revision": it.ContractRevision, "markdown_revision": it.MarkdownRevision, "author": it.Author,
+	}
+	if len(it.Status.Flags) > 0 {
+		m["flags"] = it.Status.Flags
+	}
+	if it.Ref.Kind == vault.DocSDD {
+		m["fd"] = it.Ref.FD
+	}
+	return m
+}
+
+// pairedFDs returns the paired FD items; env is only built when a folder exists.
+func (p *VaultProvider) pairedFDs(ctx context.Context, r vault.Reader) ([]contract.Item, error) {
+	ids, err := vault.PairedFDIDs(ctx, r)
+	if err != nil || len(ids) == 0 {
+		return nil, err
+	}
+	env, err := p.env()
+	if err != nil {
+		return nil, err
+	}
+	return contract.ListFDs(ctx, p.store, env)
+}
+
+// pairedDoc is the fd_get/sdd_get result of a paired item: the listing keys plus
+// the parsed frontmatter and the body of the Markdown.
+func (p *VaultProvider) pairedDoc(ctx context.Context, ref contract.Ref) (map[string]any, error) {
+	env, err := p.env()
+	if err != nil {
+		return nil, err
+	}
+	v, err := contract.PairView(ctx, p.store, env, ref)
+	if err != nil {
+		return nil, err
+	}
+	title := ""
+	if c, ok := v["contract"].(map[string]any); ok {
+		title, _ = c["title"].(string)
+	}
+	st, _ := v["status"].(map[string]any)
+	m := map[string]any{
+		"id": ref.ID(), "title": title, "status": st["value"], "layout": vault.LayoutPaired,
+		"path": v["markdown_path"], "contract_path": v["path"], "revision": v["contract_revision"],
+		"markdown_revision": v["markdown_revision"], "author": v["author"],
+	}
+	if fl, _ := st["flags"].([]string); len(fl) > 0 {
+		m["flags"] = fl
+	}
+	if ref.Kind == vault.DocSDD {
+		m["fd"] = ref.FD
+	}
+	md, _ := v["markdown"].(string)
+	m["frontmatter"], m["body"] = map[string]any{}, md
+	if rec, err := vault.ParseRecord(ref.Kind, ref.FD, vault.Document{Path: ref.Paths().Markdown, Data: []byte(md), Revision: fmt.Sprint(v["markdown_revision"])}); err == nil {
+		m["frontmatter"], m["body"] = rec.Frontmatter, rec.Body
+	}
+	return m, nil
+}
+
+// recOccupiesAny reports whether a legacy record declares or is named by one of ids.
+func recOccupiesAny(r *vault.Record, ids []string) bool {
+	for _, id := range ids {
+		if vault.IDOccupied([]*vault.Record{r}, id) {
+			return true
+		}
+	}
+	return false
+}
+
+// filteredWith lists legacy records (as filtered does) followed by the paired
+// items matching status; items present in both layouts carry ambiguous_id.
+func filteredWith(recs []*vault.Record, paired []contract.Item, status string) []map[string]any {
+	ids := make([]string, 0, len(paired))
+	for _, it := range paired {
+		ids = append(ids, it.Ref.ID())
+	}
+	conflicts := vault.PairedConflicts(recs, ids)
+	items := []map[string]any{}
+	for _, r := range recs {
+		if status == "" || r.String("status") == status {
+			m := listItem(r)
+			if len(conflicts) > 0 && recOccupiesAny(r, conflicts) {
+				m["ambiguous_id"] = true
+			}
+			items = append(items, m)
+		}
+	}
+	for _, it := range paired {
+		if status != "" && it.Status.Value != status {
+			continue
+		}
+		m := pairedItemMap(it)
+		if slices.Contains(conflicts, it.Ref.ID()) {
+			m["ambiguous_id"] = true
+		}
+		items = append(items, m)
+	}
+	return items
+}
 
 // docResult is the full document result: existing top-level metadata plus
 // {id, fd?, path, frontmatter, body, revision}.
@@ -74,9 +222,19 @@ func (p *VaultProvider) callFDGet(ctx context.Context, a args) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	rec, err := vault.FindUnique(recs, vault.DocFD, id)
+	paired, err := vault.PairedFDIDs(ctx, p.store)
 	if err != nil {
 		return nil, err
+	}
+	if slices.Contains(paired, id) {
+		if vault.IDOccupied(recs, id) {
+			return nil, crossLayout(id)
+		}
+		return p.pairedDoc(ctx, contract.Ref{Kind: vault.DocFD, FD: id})
+	}
+	rec, err := vault.FindUnique(recs, vault.DocFD, id)
+	if err != nil {
+		return nil, p.archivedAbsent(ctx, vault.DocFD, "", id, err)
 	}
 	return docResult(rec), nil
 }
@@ -95,7 +253,15 @@ func (p *VaultProvider) callFDList(ctx context.Context, a args) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"count": countFiltered(recs, status), "fds": filtered(recs, status)}, nil
+	paired, err := p.pairedFDs(ctx, p.store)
+	if err != nil {
+		return nil, err
+	}
+	if len(paired) == 0 {
+		return map[string]any{"count": countFiltered(recs, status), "fds": filtered(recs, status)}, nil
+	}
+	items := filteredWith(recs, paired, status)
+	return map[string]any{"count": len(items), "fds": items}, nil
 }
 
 func filtered(recs []*vault.Record, status string) []map[string]any {
@@ -128,11 +294,47 @@ func (p *VaultProvider) callSDDGet(ctx context.Context, a args) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	rec, err := vault.FindUnique(recs, vault.DocSDD, id)
+	isPaired, err := p.pairedGuardReads(ctx, fd, len(recs))
 	if err != nil {
 		return nil, err
 	}
+	if isPaired {
+		ids, err := vault.PairedSDDIDs(ctx, p.store, fd)
+		if err != nil {
+			return nil, err
+		}
+		if slices.Contains(ids, id) {
+			return p.pairedDoc(ctx, contract.Ref{Kind: vault.DocSDD, FD: fd, SDD: id})
+		}
+	}
+	rec, err := vault.FindUnique(recs, vault.DocSDD, id)
+	if err != nil {
+		return nil, p.archivedAbsent(ctx, vault.DocSDD, fd, id, err)
+	}
 	return docResult(rec), nil
+}
+
+// pairedGuardReads reports whether fd is a paired FD for a read of its SDDs;
+// legacy SDD files under it, or a legacy FD of the same identity, conflict.
+func (p *VaultProvider) pairedGuardReads(ctx context.Context, fd string, legacySDDs int) (bool, error) {
+	ids, err := vault.PairedFDIDs(ctx, p.store)
+	if err != nil {
+		return false, err
+	}
+	if !slices.Contains(ids, fd) {
+		return false, nil
+	}
+	if legacySDDs > 0 {
+		return false, crossLayout(fd)
+	}
+	fds, err := vault.ListFDs(ctx, p.store)
+	if err != nil {
+		return false, err
+	}
+	if vault.IDOccupied(fds, fd) {
+		return false, crossLayout(fd)
+	}
+	return true, nil
 }
 
 func (p *VaultProvider) callSDDList(ctx context.Context, a args) (any, error) {
@@ -153,7 +355,28 @@ func (p *VaultProvider) callSDDList(ctx context.Context, a args) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"count": countFiltered(recs, status), "sdds": filtered(recs, status)}, nil
+	isPaired, err := p.pairedGuardReads(ctx, fd, len(recs))
+	if err != nil {
+		return nil, err
+	}
+	if !isPaired {
+		return map[string]any{"count": countFiltered(recs, status), "sdds": filtered(recs, status)}, nil
+	}
+	env, err := p.env()
+	if err != nil {
+		return nil, err
+	}
+	items, err := contract.ListSDDs(ctx, p.store, env, fd)
+	if err != nil {
+		return nil, err
+	}
+	out := []map[string]any{}
+	for _, it := range items {
+		if status == "" || it.Status.Value == status {
+			out = append(out, pairedItemMap(it))
+		}
+	}
+	return map[string]any{"count": len(out), "sdds": out}, nil
 }
 
 // --- create ---
@@ -251,8 +474,17 @@ func (p *VaultProvider) callFDCreate(ctx context.Context, a args) (any, error) {
 		if id == "" {
 			id = vault.NewFDID(title, author)
 		}
-		if vault.IDOccupied(existing, id) {
+		pairedIDs, err := vault.PairedFDIDs(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if vault.IDOccupiedAny(existing, pairedIDs, id) {
 			return vault.Errorf(vault.CodeConflict, "FD %s already exists", id)
+		}
+		if _, _, ok, err := p.derived().Archived("fd:" + id); err != nil {
+			return err
+		} else if ok {
+			return vault.Errorf(vault.CodeConflict, "FD %s already exists in the archive catalog", id)
 		}
 		body, err := p.bodyArg(a, fmt.Sprintf("# %s: %s\n", id, title))
 		if err != nil {
@@ -333,6 +565,11 @@ func (p *VaultProvider) callSDDCreate(ctx context.Context, a args) (any, error) 
 	if err != nil {
 		return nil, err
 	}
+	if isPaired, err := p.pairedGuard(ctx, p.store, fdID); err != nil {
+		return nil, err
+	} else if isPaired {
+		return nil, pairedRefusal(fdID, "legacy sdd_create cannot add an SDD to it", repairCreate)
+	}
 
 	var enrichment map[string]any
 	if p.registry != nil {
@@ -359,12 +596,23 @@ func (p *VaultProvider) callSDDCreate(ctx context.Context, a args) (any, error) 
 		if err != nil {
 			return err
 		}
+		pairedIDs, err := vault.PairedSDDIDs(ctx, tx, fdID)
+		if err != nil {
+			return err
+		}
 		id := explicit
 		if id == "" {
-			id = vault.NextSDDID(existing)
+			if id, err = p.nextFreeSDDID(fdID, vault.NextSDDIDAny(existing, pairedIDs)); err != nil {
+				return err
+			}
 		}
-		if vault.IDOccupied(existing, id) {
+		if vault.IDOccupiedAny(existing, pairedIDs, id) {
 			return vault.Errorf(vault.CodeConflict, "SDD %s already exists under %s", id, fdID)
+		}
+		if _, _, ok, err := p.derived().Archived("sdd:" + fdID + "/" + id); err != nil {
+			return err
+		} else if ok {
+			return vault.Errorf(vault.CodeConflict, "SDD %s already exists under %s in the archive catalog", id, fdID)
 		}
 		body, err := p.bodyArg(a, fmt.Sprintf("# %s: %s\n\n> Parent FD: [[%s]]\n", id, title, fdID))
 		if err != nil {
@@ -398,6 +646,26 @@ func (p *VaultProvider) callSDDCreate(ctx context.Context, a args) (any, error) 
 		res["enrichment"] = enrichment
 	}
 	return res, nil
+}
+
+// nextFreeSDDID skips identities that exist in the archive catalog, probing at
+// most 1000 candidates before it gives up with a conflict.
+func (p *VaultProvider) nextFreeSDDID(fd, id string) (string, error) {
+	for i := 0; i < 1000; i++ {
+		_, _, ok, err := p.derived().Archived("sdd:" + fd + "/" + id)
+		if err != nil {
+			return "", err
+		}
+		if !ok {
+			return id, nil
+		}
+		var n int
+		if _, err := fmt.Sscanf(id, "SDD-%d", &n); err != nil {
+			return "", vault.Errorf(vault.CodeConflict, "no free SDD identifier under %s", fd)
+		}
+		id = fmt.Sprintf("SDD-%03d", n+1)
+	}
+	return "", vault.Errorf(vault.CodeConflict, "no free SDD identifier under %s after 1000 probes", fd)
 }
 
 // legacySDDFields carries the ordinary-mode scope/constraints/criteria
@@ -454,11 +722,17 @@ func (p *VaultProvider) callFDUpdate(ctx context.Context, a args) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	if isPaired, err := p.pairedGuard(ctx, p.store, id); err != nil {
+		return nil, err
+	} else if isPaired {
+		return nil, pairedRefusal(id, "legacy fd_update cannot modify it", repairUpdate)
+	}
 	set, err := p.metadataPatch(a, fields, fdStatuses)
 	if err != nil {
 		return nil, err
 	}
-	return p.update(ctx, a, vault.DocFD, "", id, set)
+	res, err := p.update(ctx, a, vault.DocFD, "", id, set)
+	return res, p.archivedAbsent(ctx, vault.DocFD, "", id, err)
 }
 
 func (p *VaultProvider) callSDDUpdate(ctx context.Context, a args) (any, error) {
@@ -476,11 +750,17 @@ func (p *VaultProvider) callSDDUpdate(ctx context.Context, a args) (any, error) 
 	if err != nil {
 		return nil, err
 	}
+	if isPaired, err := p.pairedGuard(ctx, p.store, fd); err != nil {
+		return nil, err
+	} else if isPaired {
+		return nil, p.archivedPairedSDD(ctx, fd, id, pairedRefusal(fd, "legacy sdd_update cannot modify its SDDs", repairUpdate))
+	}
 	set, err := p.metadataPatch(a, fields, sddStatuses)
 	if err != nil {
 		return nil, err
 	}
-	return p.update(ctx, a, vault.DocSDD, fd, id, set)
+	res, err := p.update(ctx, a, vault.DocSDD, fd, id, set)
+	return res, p.archivedAbsent(ctx, vault.DocSDD, fd, id, err)
 }
 
 func (p *VaultProvider) metadataPatch(a args, fields, statuses []string) ([]vault.KV, error) {

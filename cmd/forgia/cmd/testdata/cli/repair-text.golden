@@ -1,0 +1,6 @@
+$ forgia contract repair FD-e1
+exit: 0
+--- stdout
+FD-e1: rolled_back (before: D)
+  remove_dir .forgia/fd/FD-e1
+--- stderr

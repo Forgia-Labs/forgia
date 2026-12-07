@@ -1,0 +1,3 @@
+$ forgia status
+# exit 0
+# text output

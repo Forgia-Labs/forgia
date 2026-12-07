@@ -1,0 +1,5 @@
+$ forgia archive extract sdd:FD-t1/SDD-001@<sha256> --to no/such/parent --json
+exit: 1
+--- stdout
+{"error":{"code":"precondition_failed","details":[{"message":"the parent of the target does not exist or cannot be inspected","path":"","repair":"","rule":"target_parent_invalid"}],"message":"the parent of the target does not exist or cannot be inspected"},"ok":false}
+--- stderr

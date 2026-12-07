@@ -1,0 +1,5 @@
+$ forgia archive resolve --release nope --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","details":[{"message":"no release named nope","path":"","repair":"","rule":"release_not_found"}],"message":"no release named nope"},"ok":false}
+--- stderr

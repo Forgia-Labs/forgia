@@ -1,0 +1,5 @@
+$ forgia validate .forgia/sdd/FD-001/SDD-001.md --json
+exit: 1
+--- stdout
+{"ok":false,"result":{"files":[{"errors":[{"category":"section","message":"missing required section: ## Interfaces"},{"category":"section","message":"missing required section: ## Constraints"},{"category":"section","message":"missing required section: ## Test Requirements"},{"category":"section","message":"missing required section: ## Acceptance Criteria"},{"category":"section","message":"missing required section: ## Context"},{"category":"section","message":"missing required section: ## Constitution Check"},{"category":"section","message":"missing required section: ## Work Log"}],"file":"SDD-001.md","path":".forgia/sdd/FD-001/SDD-001.md","valid":false}]}}
+--- stderr

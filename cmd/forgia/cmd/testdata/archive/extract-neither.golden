@@ -1,0 +1,5 @@
+$ forgia archive extract --to out
+exit: 2
+--- stdout
+--- stderr
+Error: give identity@revision or --release NAME, not both and not neither

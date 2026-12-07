@@ -1,0 +1,5 @@
+$ forgia archive extract sdd:FD-t1/SDD-001@<sha256> --to link --json
+exit: 1
+--- stdout
+{"error":{"code":"precondition_failed","details":[{"message":"the target is a symlink","path":"","repair":"","rule":"target_symlink"}],"message":"the target is a symlink"},"ok":false}
+--- stderr

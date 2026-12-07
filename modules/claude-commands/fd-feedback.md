@@ -253,6 +253,12 @@ Given FD identifier: $ARGUMENTS
 In practice, run `/fd-feedback` after `/fd-close` (it is the superset).
 If only architecture updates are needed without learnings, use `/arch-update`.
 
+## Paired features
+
+Detect the layout first: `forgia_vault_fd_get` and `forgia_vault_sdd_get` return `layout: "paired"` for a paired item (a folder with `<ID>.json`, `<ID>.md` and `lifecycle.json`). The legacy instructions above apply unchanged to a legacy item. This method never runs `forgia archive` and never sets `reviewed`, `reviewer` or an approval.
+
+For a paired SDD, read the retrospectives and the Decisions from the generated `WORKLOG.md` and from the records (`forgia_vault_attempt_list`, `forgia_vault_attempt_get`): failed and superseded attempts, escalations raised in reports, rejected decisions and their reasons. The placeholder detection above applies to legacy Work Logs only.
+
 ## Important
 
 - This skill **MODIFIES vault files** — writes to `architecture/`, `contexts/`, and `learnings/`

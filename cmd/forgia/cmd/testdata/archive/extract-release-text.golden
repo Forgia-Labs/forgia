@@ -1,0 +1,5 @@
+$ forgia archive extract --release r-1 --to out-rel
+exit: 0
+--- stdout
+16 files, <n> bytes -> <project>/out-rel
+--- stderr

@@ -1,0 +1,5 @@
+$ forgia contract create FD-t1 --contract fd.json --rationale r --actor a --actor-kind robot
+exit: 2
+--- stdout
+--- stderr
+Error: --actor-kind must be human, agent or service

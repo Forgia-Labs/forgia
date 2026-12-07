@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgia-labs.github.io/forgia/schemas/v1/pack-index.schema.json",
+  "title": "Forgia archive pack index v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "pack",
+    "pack_sha256",
+    "pack_size",
+    "txn",
+    "created_at",
+    "members"
+  ],
+  "properties": {
+    "schema": {
+      "const": "forgia.pack-index/v1"
+    },
+    "pack": {
+      "$ref": "#/$defs/packName"
+    },
+    "pack_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "pack_size": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "txn": {
+      "$ref": "#/$defs/txn"
+    },
+    "created_at": {
+      "$ref": "#/$defs/time"
+    },
+    "members": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "member",
+          "logical_path",
+          "sha256",
+          "size"
+        ],
+        "properties": {
+          "member": {
+            "type": "string",
+            "minLength": 66,
+            "maxLength": 305
+          },
+          "logical_path": {
+            "$ref": "#/$defs/logicalPath"
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 33554432
+          }
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "pattern": "^[a-z0-9-]+\\.[a-z0-9.-]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 2048
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "logicalPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "txn": {
+      "type": "string",
+      "pattern": "^tx-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}(-[0-9]{1,3})?$"
+    },
+    "packName": {
+      "type": "string",
+      "pattern": "^pack-[0-9]{8}-[0-9a-f]{8}$"
+    }
+  }
+}

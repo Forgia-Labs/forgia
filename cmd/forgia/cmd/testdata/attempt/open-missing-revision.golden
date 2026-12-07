@@ -1,0 +1,5 @@
+$ forgia attempt open FD-t1 SDD-001 --attempt a-2 --actor b
+exit: 2
+--- stdout
+--- stderr
+Error: --contract-revision is required

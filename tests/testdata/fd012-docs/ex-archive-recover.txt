@@ -1,0 +1,3 @@
+$ forgia archive recover --json
+# exit 0
+# result keys: journals,orphans,warnings

@@ -24,13 +24,13 @@ Before any SDD can be generated:
 After all SDDs are executed:
 - All acceptance criteria met
 - All tests pass
-- Work Log completed in every SDD
+- Work Log completed in every SDD (a paired SDD: the generated `WORKLOG.md` and the attempt records)
 - Constitution compliance re-checked
 - Commits follow conventions
 
 ### Gate 3: Close (`/fd-close`)
 
-Before archiving:
+Before closing:
 - FD status is "complete" (Gate 2 passed)
 - Retrospective insights aggregated
 - Changelog updated
@@ -52,7 +52,7 @@ Before archiving:
 
 ## Work Log Review
 
-The Work Log in each SDD is reviewed during `/fd-verify`:
+The Work Log in each SDD (for a paired SDD: the generated `WORKLOG.md` and the attempt records) is reviewed during `/fd-verify`:
 - Agent section: who, when, how long
 - Decisions: any deviations from the plan
 - Output: commits, PRs, files

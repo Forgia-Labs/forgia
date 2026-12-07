@@ -1,0 +1,5 @@
+$ forgia attempt show FD-t1 SDD-001 zz --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","message":"attempt not found"},"ok":false}
+--- stderr

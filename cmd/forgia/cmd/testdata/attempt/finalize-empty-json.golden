@@ -1,0 +1,5 @@
+$ forgia sdd finalize FD-t1 SDD-001 --payload - --json
+exit: 1
+--- stdout
+{"error":{"code":"precondition_failed","details":[{"message":"the retrospective has no non-blank part","path":"#/retrospective","repair":"state what worked, what did not or a suggestion","rule":"retrospective_empty"}],"message":"the retrospective has no non-blank part"},"ok":false}
+--- stderr

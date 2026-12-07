@@ -2,6 +2,7 @@ package e2e
 
 import (
 	"encoding/json"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -183,29 +184,31 @@ func TestIntegration_VaultTools_ToolsList(t *testing.T) {
 	}
 
 	// Count vault tools and other tools (composite skills) separately.
-	var vaultTools, otherTools int
+	var otherTools int
 	var toolNames []string
 	for _, item := range tools {
 		tool, _ := item.(map[string]any)
 		name, _ := tool["name"].(string)
 		toolNames = append(toolNames, name)
-		if strings.HasPrefix(name, "forgia_vault_") {
-			vaultTools++
-		} else {
+		if !strings.HasPrefix(name, "forgia_vault_") {
 			otherTools++
 		}
 	}
 
-	if vaultTools != 11 {
-		t.Errorf("expected 11 vault tools, got %d; tools: %v", vaultTools, toolNames)
+	var gotVault []string
+	for _, n := range toolNames {
+		if strings.HasPrefix(n, "forgia_vault_") {
+			gotVault = append(gotVault, n)
+		}
+	}
+	sort.Strings(gotVault)
+	wantVault := append([]string(nil), ordinaryVaultToolNames...)
+	sort.Strings(wantVault)
+	if strings.Join(gotVault, " ") != strings.Join(wantVault, " ") {
+		t.Errorf("vault tools\n got %v\nwant %v", gotVault, wantVault)
 	}
 	if otherTools != 7 {
 		t.Errorf("expected 7 composite skills, got %d; tools: %v", otherTools, toolNames)
-	}
-
-	expectedTotal := 18
-	if len(tools) != expectedTotal {
-		t.Errorf("expected %d total tools, got %d; tools: %v", expectedTotal, len(tools), toolNames)
 	}
 
 	// Verify specific vault tool names are present.
@@ -306,3 +309,9 @@ func extractToolResult(t *testing.T, resp map[string]any) map[string]any {
 	}
 	return result
 }
+
+// ordinaryVaultToolNames is the exact ordinary vault catalog: the 11 v0.8
+// tools, the nine contract tools of SDD-003, the seven record tools of
+// SDD-004 and the three archive read tools of SDD-006. Assertions compare
+// names, not counts (SDD-004 C grant).
+var ordinaryVaultToolNames = []string{"forgia_vault_fd_get", "forgia_vault_fd_list", "forgia_vault_sdd_get", "forgia_vault_sdd_list", "forgia_vault_status", "forgia_vault_validate", "forgia_vault_threat_model_get", "forgia_vault_fd_create", "forgia_vault_fd_update", "forgia_vault_sdd_create", "forgia_vault_sdd_update", "forgia_vault_contract_create", "forgia_vault_contract_get", "forgia_vault_contract_update", "forgia_vault_contract_validate", "forgia_vault_lifecycle_get", "forgia_vault_lifecycle_set", "forgia_vault_contract_export", "forgia_vault_contract_revalidate", "forgia_vault_contract_repair", "forgia_vault_attempt_open", "forgia_vault_attempt_report", "forgia_vault_attempt_review", "forgia_vault_attempt_decide", "forgia_vault_sdd_finalize", "forgia_vault_attempt_get", "forgia_vault_attempt_list", "forgia_vault_archive_resolve", "forgia_vault_archive_get", "forgia_vault_release_get"}

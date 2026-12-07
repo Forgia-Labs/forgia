@@ -1,0 +1,5 @@
+$ forgia contract create FD-t1 --contract array.json --rationale r --actor a
+exit: 2
+--- stdout
+--- stderr
+Error: the contract input is not strict JSON: not_object at byte 0

@@ -1,0 +1,5 @@
+$ forgia attempt review FD-t1 SDD-001 --payload - --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"attempt":"a-1","fd":"FD-t1","file":"review-01.json","kind":"review","path":".forgia/fd/FD-t1/sdd/SDD-001/attempts/a-1/review-01.json","record":{"attestation":"recorded-claim","fd":"FD-t1","payload":{"actor":{"kind":"agent","name":"reviewer"},"attempt":"a-1","criteria":[{"evidence":"checked","id":"AC-1","verdict":"met"}],"findings":[],"independence":{"statement":"I did not write the change."},"reviewed":{"code_revision":{"commit":"","dirty":false,"vcs":"none"},"contract_revision":"507133198128147cc0c86ea0b9dcab96f96aa8e78eb65ecb5cd4ab18df85562e","report_sha256":"b3d93de332acda139a5bf7d953f487e52d17b64450182fbc14f6c284112dd1d4"},"round":1,"tests_rerun":[],"verdict":"accept"},"recorded_at":"2026-12-05T10:05:00Z","schema":"forgia.review/v1","sdd":"SDD-001"},"record_sha256":"8b37d72a93a36d7480191735717078e5f43603c8e8a9daf2be4760b3581c4813","recorded_at":"2026-12-05T10:05:00Z","sdd":"SDD-001","view_stale":false,"warnings":[],"written":true}}
+--- stderr

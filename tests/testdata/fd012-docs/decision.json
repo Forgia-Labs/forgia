@@ -1,0 +1,8 @@
+{
+  "attempt": "a-1",
+  "decision": "accepted",
+  "actor": {"kind": "human", "name": "example-lead"},
+  "human_approval": false,
+  "reason": "",
+  "reviewed_rounds": 1
+}

@@ -1,0 +1,5 @@
+$ forgia validate .forgia/fd/FD-t1/sdd/SDD-001/SDD-001.json --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"files":[{"errors":[],"file":"SDD-001.json","path":".forgia/fd/FD-t1/sdd/SDD-001/SDD-001.json","stale":false,"status":{"flags":[],"value":"planned"},"valid":true,"warnings":[]}],"limitations":["Prose outside generated blocks is not semantically compared; reviewing it remains a human or reviewer duty."]}}
+--- stderr

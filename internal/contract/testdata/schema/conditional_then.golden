@@ -1,0 +1,2 @@
+schema		"missing property 'contract_revision'"
+schema	/status	"value must be one of 'planned', 'approved', 'rejected', 'abandoned', 'closed'"

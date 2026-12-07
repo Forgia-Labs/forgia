@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgia-labs.github.io/forgia/schemas/v1/fd.schema.json",
+  "title": "Forgia FD contract v1 (stored form)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "id", "title", "markdown", "goal", "scope", "permissions",
+    "guidelines", "interfaces", "planned_sdds", "acceptance", "inputs"
+  ],
+  "properties": {
+    "schema": {"const": "forgia.fd/v1"},
+    "id": {"$ref": "common.schema.json#/$defs/fdId"},
+    "title": {"$ref": "common.schema.json#/$defs/title"},
+    "markdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "pattern": "^FD-[A-Za-z0-9]{1,10}\\.md$"},
+        "sha256": {"$ref": "common.schema.json#/$defs/sha256"}
+      }
+    },
+    "goal": {"$ref": "common.schema.json#/$defs/text"},
+    "scope": {"$ref": "common.schema.json#/$defs/scope"},
+    "permissions": {"$ref": "common.schema.json#/$defs/permissions"},
+    "guidelines": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {"$ref": "common.schema.json#/$defs/guideline"}
+    },
+    "interfaces": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {"$ref": "common.schema.json#/$defs/interface"}
+    },
+    "planned_sdds": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title"],
+        "properties": {
+          "id": {"$ref": "common.schema.json#/$defs/sddId"},
+          "title": {"$ref": "common.schema.json#/$defs/title"}
+        }
+      }
+    },
+    "acceptance": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {"$ref": "common.schema.json#/$defs/acceptance"}
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "prefixItems": [{"$ref": "common.schema.json#/$defs/constitutionPin"}],
+      "items": false
+    },
+    "extensions": {"$ref": "common.schema.json#/$defs/extensions"}
+  }
+}

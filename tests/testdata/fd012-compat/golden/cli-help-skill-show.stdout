@@ -1,0 +1,7 @@
+Print a method's rendered text (no vault access, no harness)
+
+Usage:
+  forgia skill show <method> [method-args...] [flags]
+
+Flags:
+  -h, --help   help for show

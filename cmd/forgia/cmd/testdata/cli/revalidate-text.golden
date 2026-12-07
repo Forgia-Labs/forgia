@@ -1,0 +1,11 @@
+$ forgia contract revalidate FD-t1 SDD-001 --expected-revision 507133198128147cc0c86ea0b9dcab96f96aa8e78eb65ecb5cd4ab18df85562e --actor planner
+exit: 0
+--- stdout
+file:.forgia/architecture/constraints.yaml: dedf73ad6b5502ea4393c8afc7ed3bf8cf117260827db00803d9f8750360bec9 -> eefffbb021e9fa272f81a4d83c6990e0d9f4ca61711c2fa22163492a1ce47625 (changed)
+FD-t1/SDD-001  Storage
+  status:    planned [approval_stale]
+  author:    planner
+  contract:  .forgia/fd/FD-t1/sdd/SDD-001/SDD-001.json (revision 4dcd4382e74d5024623c4ec3ae10524986719edf99ceb7056bf481152868e51f)
+  markdown:  .forgia/fd/FD-t1/sdd/SDD-001/SDD-001.md (revision 0be63527a28ce1968377a26520ccfd23c896f1416cce177d7fb2f8b40ea432bf)
+  lifecycle: revision 55224ba68fc3dfe8384de0c3e1b88435ce7ccddba5f474ac360bb0369ad6c63e
+--- stderr

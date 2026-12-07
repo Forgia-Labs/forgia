@@ -1,0 +1,3 @@
+$ forgia lifecycle set FD-001 --to approved --expected-revision <fd_lc_rev> --actor example-lead --reviewer example-reviewer --reviewer-kind agent --json
+# exit 0
+# result keys: author,bound,contract_revision,entry,history,id,kind,lifecycle_revision,status,stored_status

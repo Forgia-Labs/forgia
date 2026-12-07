@@ -1,0 +1,8 @@
+$ forgia contract validate FD-t1
+exit: 1
+--- stdout
+✗ FD-t1 — 1 error(s):
+    [pin_stale] .forgia/fd/FD-t1/FD-t1.json#/inputs: pin file:.forgia/architecture/constraints.yaml is stale (changed) (repair: contract_revalidate)
+limitation: Prose outside generated blocks is not semantically compared; reviewing it remains a human or reviewer duty.
+--- stderr
+Error: validation failed: 1 error(s) in 1 file(s)

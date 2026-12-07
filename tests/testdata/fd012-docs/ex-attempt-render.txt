@@ -1,0 +1,3 @@
+$ forgia attempt render FD-001 SDD-001 --json
+# exit 0
+# result keys: path,written

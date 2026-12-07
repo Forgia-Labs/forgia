@@ -1,0 +1,3 @@
+$ forgia contract validate FD-001 --json
+# exit 0
+# result keys: contract_revision,issues,limitations,stale,status,valid

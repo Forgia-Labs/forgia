@@ -1,0 +1,25 @@
+Runs a planning method (arch-init, arch-update, fd-new, fd-review, fd-sdd) with the
+policy-checked project context on the explicitly configured planning harness.
+
+The harness is selected from the user config ($XDG_CONFIG_HOME/forgia/config.toml,
+default ~/.config/forgia/config.toml), table [planning]; a [planning] table in a
+project file is ignored. Pass --profile NAME or set planning.default_profile.
+The harness writes only through the Forgia authoring MCP server; Forgia reports
+the changes it finds under .forgia/. Completion never means review approval.
+
+Usage:
+  forgia skill <method> [flags] [-- method-args...]
+  forgia skill [command]
+
+Available Commands:
+  show        Print a method's rendered text (no vault access, no harness)
+
+Flags:
+  -h, --help                  help for skill
+      --json                  print exactly one JSON report object on stdout
+      --model string          model override for the selected profile
+      --profile string        planning profile name from the user config
+      --project-root string   absolute project root (default: current directory; no parent search)
+      --timeout duration      harness timeout, 1s..24h (default: planning.timeout_seconds or 15m)
+
+Use "forgia skill [command] --help" for more information about a command.

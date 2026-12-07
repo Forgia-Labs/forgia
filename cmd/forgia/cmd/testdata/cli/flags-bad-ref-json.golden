@@ -1,0 +1,5 @@
+$ forgia contract create nonsense --contract fd.json --rationale r --actor a --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","message":"invalid FD ID \"nonsense\""},"ok":false}
+--- stderr

@@ -63,3 +63,7 @@ Edit the FD to:
 4. List the SDDs you want generated
 
 Then run `/fd-review FD-NNN` to advance to approved.
+
+## Paired creation (0.9)
+
+An FD can also be created as a **paired** contract: JSON for tools plus generated Markdown, with a lifecycle. Use `forgia contract create FD-NNN --contract fd.json --actor NAME` or the MCP tool `forgia_vault_contract_create`; a planner picks a free FD ID from `forgia_vault_fd_list` plus the hash-ID syntax, and an occupied ID is `conflict`. The legacy path above remains the default for a legacy vault. See [Paired features](/docs/getting-started/paired-features).

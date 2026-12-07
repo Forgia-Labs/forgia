@@ -1,5 +1,6 @@
 # Forgia SDD — YAML format (machine-parseable, auto-validatable)
 # Equivalent to sdd-template.md but structured for programmatic use.
+# Legacy layout. Paired features are created with `contract_create` (or `forgia contract create`), which generates the Markdown.
 
 meta:
   id: "{{SDD_ID}}"

@@ -1,0 +1,6 @@
+$ forgia attempt decide FD-t1 SDD-001 --payload -
+exit: 1
+--- stdout
+--- stderr
+Error: the decision saw 0 review rounds but 1 are stored
+  [reviews_changed] #/reviewed_rounds: the decision saw 0 review rounds but 1 are stored (repair: read the attempt again and decide on what is stored)

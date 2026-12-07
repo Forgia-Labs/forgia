@@ -1,0 +1,1 @@
+schema	/acceptance/1/verification	"value must be one of 'test', 'review', 'inspection', 'demo'"

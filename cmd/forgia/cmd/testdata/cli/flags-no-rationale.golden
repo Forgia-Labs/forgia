@@ -1,0 +1,5 @@
+$ forgia contract create FD-t1 --contract fd.json --actor a
+exit: 2
+--- stdout
+--- stderr
+Error: --rationale or --rationale-file is required

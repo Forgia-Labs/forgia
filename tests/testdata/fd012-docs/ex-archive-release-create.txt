@@ -1,0 +1,3 @@
+$ forgia archive release create r-1 fd:FD-001@<item_rev> --summary "Notes release" --json
+# exit 0
+# result keys: created_at,items,release,summary,view_written,written

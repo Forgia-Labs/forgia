@@ -1,0 +1,5 @@
+$ forgia attempt open FD-t1 SDD-001 --attempt A! --contract-revision 507133198128147cc0c86ea0b9dcab96f96aa8e78eb65ecb5cd4ab18df85562e --actor builder --actor-kind agent --model m1 --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","message":"invalid attempt ID: it must match [a-z0-9][a-z0-9._-]{0,63}"},"ok":false}
+--- stderr

@@ -48,9 +48,11 @@ The executor must:
 - stay within the SDD scope and constraints;
 - run the tests the SDD requires;
 - not read or write anything denied by `.forgia/guardrails/deny.toml`;
-- fill the Work Log.
+- fill the Work Log (legacy SDD), or record an attempt report (paired SDD).
 
 ## 4. Work Log expectations
+
+For a **paired** SDD the executor does not edit a Work Log: it records an attempt (`forgia attempt open`, `attempt report`), a reviewer other than the executor records a review, and a decider records the decision. `WORKLOG.md` is generated from those records, and finalization requires a retrospective. See [`forgia attempt`](/docs/cli/attempt). The rest of this section describes the legacy Work Log.
 
 The Work Log is mandatory and is part of the evidence for acceptance:
 

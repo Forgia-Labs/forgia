@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgia-labs.github.io/forgia/schemas/v1/lifecycle.schema.json",
+  "title": "Forgia lifecycle record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "kind", "fd", "status", "history"],
+  "properties": {
+    "schema": {"const": "forgia.lifecycle/v1"},
+    "kind": {"enum": ["fd", "sdd"]},
+    "fd": {"$ref": "common.schema.json#/$defs/fdId"},
+    "sdd": {"$ref": "common.schema.json#/$defs/sddId"},
+    "status": {"enum": ["planned", "approved", "rejected", "abandoned", "closed", "ready", "cancelled"]},
+    "contract_revision": {"$ref": "common.schema.json#/$defs/sha256"},
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"kind": {"const": "fd"}}, "required": ["kind"]},
+      "then": {
+        "properties": {"status": {"enum": ["planned", "approved", "rejected", "abandoned", "closed"]}},
+        "not": {"required": ["sdd"]}
+      },
+      "else": {
+        "required": ["sdd"],
+        "properties": {"status": {"enum": ["planned", "ready", "cancelled"]}}
+      }
+    },
+    {
+      "if": {"properties": {"status": {"enum": ["approved", "ready"]}}, "required": ["status"]},
+      "then": {"required": ["contract_revision"]},
+      "else": {"not": {"required": ["contract_revision"]}}
+    }
+  ],
+  "$defs": {
+    "status": {"enum": ["planned", "approved", "rejected", "abandoned", "closed", "ready", "cancelled"]},
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "from", "to", "actor", "contract_revision"],
+      "properties": {
+        "at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+        "from": {"enum": [null, "planned", "approved", "rejected", "abandoned", "closed", "ready", "cancelled"]},
+        "to": {"$ref": "#/$defs/status"},
+        "actor": {"$ref": "common.schema.json#/$defs/actor"},
+        "contract_revision": {"$ref": "common.schema.json#/$defs/sha256"},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 2048},
+        "reviewer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["actor"],
+          "properties": {
+            "actor": {"$ref": "common.schema.json#/$defs/actor"},
+            "ref": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path", "sha256"],
+              "properties": {
+                "path": {"type": "string", "minLength": 1, "maxLength": 512},
+                "sha256": {"$ref": "common.schema.json#/$defs/sha256"}
+              }
+            }
+          }
+        }
+      },
+      "if": {"properties": {"to": {"enum": ["rejected", "abandoned", "cancelled"]}}, "required": ["to"]},
+      "then": {"required": ["reason"]}
+    }
+  }
+}

@@ -1,0 +1,5 @@
+$ forgia archive pack sdd:FD-t1/SDD-001@<sha256> --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","message":"pack takes identities without @revision: sdd:FD-t1/SDD-001@<sha256>"},"ok":false}
+--- stderr

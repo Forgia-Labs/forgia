@@ -1,0 +1,66 @@
+---
+id: FD-3fa2
+title: Task list
+schema: forgia.fd/v1
+---
+# FD-3fa2: Task list
+
+Why this feature exists.
+
+Second paragraph.
+
+<!-- forgia:generated goal -->
+## Goal
+
+One sentence outcome.
+<!-- forgia:end goal -->
+
+<!-- forgia:generated scope -->
+## Scope
+
+Includes:
+None.
+
+Excludes:
+None.
+<!-- forgia:end scope -->
+
+<!-- forgia:generated permissions -->
+## Permissions
+
+Write:
+None.
+
+Forbidden:
+None.
+<!-- forgia:end permissions -->
+
+<!-- forgia:generated guidelines -->
+## Guidelines
+
+None.
+<!-- forgia:end guidelines -->
+
+<!-- forgia:generated inputs -->
+## Pinned inputs
+
+- `file:.forgia/constitution.md`: sha256 `cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc`
+<!-- forgia:end inputs -->
+
+<!-- forgia:generated interfaces -->
+## Interfaces
+
+None.
+<!-- forgia:end interfaces -->
+
+<!-- forgia:generated planned_sdds -->
+## Planned SDDs
+
+None.
+<!-- forgia:end planned_sdds -->
+
+<!-- forgia:generated acceptance -->
+## Acceptance
+
+None.
+<!-- forgia:end acceptance -->

@@ -1,0 +1,7 @@
+Checks frontmatter, required sections, guardrails, and boundaries.
+
+Usage:
+  forgia validate <sdd-file | FD-NNN> [flags]
+
+Flags:
+  -h, --help   help for validate

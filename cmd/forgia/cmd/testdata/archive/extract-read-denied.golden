@@ -1,0 +1,5 @@
+$ forgia archive extract sdd:FD-t1/SDD-001@<sha256> --to denied --json
+exit: 4
+--- stdout
+{"error":{"code":"policy_denied","message":"read denied by guardrails policy"},"ok":false}
+--- stderr

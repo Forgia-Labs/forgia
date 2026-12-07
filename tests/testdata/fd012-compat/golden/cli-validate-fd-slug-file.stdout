@@ -1,0 +1,10 @@
+✗ FD-002-slugged-title.md — 9 error(s):
+    [frontmatter] missing required field: fd:
+    [section] missing required section: ## Scope
+    [section] missing required section: ## Interfaces
+    [section] missing required section: ## Constraints
+    [section] missing required section: ## Test Requirements
+    [section] missing required section: ## Acceptance Criteria
+    [section] missing required section: ## Context
+    [section] missing required section: ## Constitution Check
+    [section] missing required section: ## Work Log

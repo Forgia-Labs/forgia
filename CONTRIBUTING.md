@@ -49,7 +49,8 @@ CI (`.github/workflows/ci.yml`) runs:
 | Build | `mise run go:build` |
 | Removed-commands gate | `bash scripts/check-removed-commands.sh` |
 | Docs site | in `docs-site/`: `pnpm install --frozen-lockfile`, `pnpm run generate`, `pnpm run smoke` |
-| Newer Go toolchain | a subset of tests (`./internal/mcp`, `./internal/planning`, and the `FD010`/`FD011` E2E tests) on Go 1.27 |
+| Scripted demonstration | job `demo`: `bash scripts/demo-fd012.sh` on the `build` artifact |
+| Newer Go toolchain | a subset of tests (`./cmd/...`, `./internal/{mcp,planning,contract,records,archive,vault}`, and the `FD010`/`FD011`/`FD012` E2E tests) on Go 1.27 |
 
 The removed-commands gate fails if user-facing documentation (README, `CLAUDE.md`,
 this file, `install.sh`, `docs/` except `docs/history/` and `docs/release-notes/`,
@@ -91,13 +92,20 @@ The current internal imports are:
 
 ```
 vault       -> guardrails
+contract    -> guardrails, vault
+records     -> contract, guardrails, vault
+archive     -> contract, guardrails, records, vault
 planning    -> config, vault
-mcp         -> board, config, vault
+mcp         -> archive, board, config, contract, records, vault
 boardsync   -> board, vault
 skill       -> guardrails, mcp, vault
 beads, board, config, guardrails, knowledge, scm   (no internal imports)
 cmd/forgia/cmd -> all of the above except scm, which nothing imports (wiring only)
 ```
+
+The edges `contract -> vault` and `contract -> guardrails` are new in 0.9: the paired
+contract library writes only through vault transactions and applies the deny policy to
+permissions. `vault` never imports `contract`.
 
 Keep it acyclic. Put new domain logic in an `internal/` package and keep `cmd/` to
 flag parsing, wiring and output. See [docs/architecture.md](docs/architecture.md).
@@ -113,6 +121,9 @@ cmd/forgia/           # CLI entry point (Cobra); commands in cmd/forgia/cmd/
 internal/
   vault/              # Store/FileVault: safe .forgia/ read/write, revisions, locking
   guardrails/         # deny.toml policy
+  contract/           # paired contracts: schemas, canonical JSON, pairs, lifecycle, permissions, bundle
+  records/            # attempt, review, decision and finalization records, derived statuses
+  archive/            # ZIP packs, catalog, releases, journal, recovery
   config/             # TOML config loading, planning profiles
   planning/           # planning harness launcher and context composition
   mcp/                # MCP server, vault/board providers, subprocess providers
@@ -122,6 +133,7 @@ internal/
   knowledge/          # optional codebase-memory-mcp client
   beads/              # optional Beads (bd) client
   scm/                # Git/GitHub/GitLab abstraction
+schemas/v1/           # published JSON Schemas (embedded; served at /schemas/v1/ by the site)
 modules/
   claude-commands/    # method texts / Claude Code slash commands
   vault-template/     # template for forgia init
@@ -144,6 +156,14 @@ go test ./tests/           # E2E suite only
 E2E tests are Go tests in the `tests/` package. They build the `forgia` binary into
 a temporary directory and run commands against temporary projects.
 
+The documentation test (`tests/fd012_docs_test.go`) checks that every command and MCP
+tool of the built binary is documented, that every marked example on a page equals
+its file under `tests/testdata/fd012-docs/` and replays, and that the repository
+documents stay generic. The demonstration test (`tests/fd012_demo_test.go`) runs only
+when `FORGIA_DEMO_BIN` names a binary: `bash scripts/demo-fd012.sh <binary> <dir>`.
+The crash hook used by the archive crash tests is built with `-tags fd012crash` and
+is never part of a release build.
+
 ### Writing tests
 
 - Put tests in `*_test.go` next to the code; use table-driven tests and
@@ -161,7 +181,11 @@ a temporary directory and run commands against temporary projects.
   it is the canonical place for installation and command usage.
 - `docs/native-mcp-authoring.md` is the exhaustive MCP reference;
   `docs/architecture.md` describes the current design;
-  `docs/history/` holds archived design documents and is not maintained.
+  `docs/history/` holds archived design documents and is not maintained. ("Archived"
+  here means the old design papers in `docs/history/`; the archive feature of 0.9 is
+  `forgia archive`, which packs finished FDs and SDDs.)
+- The JSON Schemas are published from `schemas/v1/` by `docs-site/scripts/sync-schemas.sh`
+  (build-time copy, untracked); `pnpm run smoke` compares the copies byte for byte.
 - Public documentation is written in English.
 
 ## Review process
@@ -178,7 +202,8 @@ a temporary directory and run commands against temporary projects.
 Agents implementing a Forgia SDD handed off to them must:
 
 1. Follow the SDD scope strictly; no out-of-scope changes.
-2. Update the Work Log in the SDD file when done.
+2. Update the Work Log in the SDD file when done (paired SDDs: record attempts with
+   `forgia attempt` or the MCP tools instead; `WORKLOG.md` is generated from the records).
 3. Commit with a message referencing the SDD ID: `feat(FD-xxxx): SDD-xxx - description`.
 4. Run `go build ./...` and `go test ./...` before committing.
 5. Never modify `.forgia/` meta files (`config.toml`, `constitution.md`) unless the SDD

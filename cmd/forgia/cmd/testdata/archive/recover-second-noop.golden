@@ -1,0 +1,5 @@
+$ forgia archive recover --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"journals":[],"orphans":[],"warnings":[]}}
+--- stderr

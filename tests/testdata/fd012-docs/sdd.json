@@ -1,0 +1,42 @@
+{
+  "schema": "forgia.sdd/v1",
+  "id": "SDD-001",
+  "fd": "FD-001",
+  "title": "Store",
+  "goal": "Implement the note store.",
+  "scope": {
+    "includes": ["notes.Store with Add and List"],
+    "excludes": ["the list command"]
+  },
+  "permissions": {
+    "write": ["internal/notes/**"],
+    "forbidden": ["internal/notes/secret/**"]
+  },
+  "guidelines": [
+    {"path": ".forgia/constitution.md", "applies": "all"}
+  ],
+  "interfaces": [
+    {"name": "notes.Store", "kind": "provides", "description": "Add and list notes."}
+  ],
+  "dependencies": [],
+  "acceptance": [
+    {"id": "AC-1", "text": "Add then List returns the note.", "verification": "test"}
+  ],
+  "verification": {
+    "environment": {
+      "os": ["linux", "darwin"],
+      "toolchains": [{"name": "go", "version": "1.25"}],
+      "notes": ""
+    },
+    "commands": [
+      {"id": "unit", "run": "go test ./internal/notes/...", "expect": "exit 0"}
+    ],
+    "required_tests": [
+      {"id": "T-1", "level": "unit", "what": "Add then List returns the note."}
+    ]
+  },
+  "escalation": [
+    {"when": "a file outside permissions.write must change", "route": "designer", "action": "stop and report"}
+  ],
+  "limits": {"max_attempts": 3}
+}

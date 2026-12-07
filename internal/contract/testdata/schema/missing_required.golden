@@ -1,0 +1,1 @@
+schema		"missing properties 'id', 'title', 'markdown', 'goal', 'scope', 'permissions', 'guidelines', 'interfaces', 'planned_sdds', 'acceptance', 'inputs'"

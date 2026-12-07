@@ -1,0 +1,2 @@
+schema	/a~1b~0c	"got number, want string"
+schema	/~01/x~1y	"got string, want integer"

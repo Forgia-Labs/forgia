@@ -1,0 +1,19 @@
+INFO starting MCP server on stdio command=mcp-serve mode=authoring root={{DIR}}
+INFO tools/call component=mcp-server tool=forgia_vault_fd_list
+INFO tools/call component=mcp-server tool=forgia_vault_fd_list
+INFO tools/call component=mcp-server tool=forgia_vault_fd_list
+WARN vault tool failed code=invalid_input error="invalid_input: argument \"extra\" is not accepted by this tool"
+INFO tools/call component=mcp-server tool=forgia_vault_fd_get
+INFO tools/call component=mcp-server tool=forgia_vault_fd_get
+WARN vault tool failed code=conflict error="conflict: 2 documents declare FD FD-dup; resolve the duplicate identity first"
+INFO tools/call component=mcp-server tool=forgia_vault_sdd_list
+INFO tools/call component=mcp-server tool=forgia_vault_sdd_list
+WARN vault tool failed code=unsupported_format error="unsupported_format: YAML SDD .forgia/sdd/FD-001/SDD-002.yaml is not supported by authoring"
+INFO tools/call component=mcp-server tool=forgia_vault_sdd_get
+INFO tools/call component=mcp-server tool=forgia_vault_validate
+INFO tools/call component=mcp-server tool=forgia_vault_validate
+INFO tools/call component=mcp-server tool=forgia_vault_validate
+WARN vault tool failed code=invalid_input error="invalid_input: path must be a canonical project-relative Markdown SDD path such as .forgia/sdd/FD-001/SDD-001.md"
+INFO tools/call component=mcp-server tool=forgia_vault_authoring_context
+WARN vault tool failed code=invalid_input error="invalid_input: required fd templates are missing or unreadable"
+INFO MCP server stopped (stdin EOF) command=mcp-serve mode=authoring

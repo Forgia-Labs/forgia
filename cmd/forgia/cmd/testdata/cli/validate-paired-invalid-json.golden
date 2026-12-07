@@ -1,0 +1,5 @@
+$ forgia validate FD-t1 --json
+exit: 1
+--- stdout
+{"ok":false,"result":{"files":[{"errors":[{"message":"pin file:.forgia/architecture/constraints.yaml is stale (changed)","path":".forgia/fd/FD-t1/FD-t1.json#/inputs","repair":"contract_revalidate","rule":"pin_stale"}],"file":"FD-t1.json","path":".forgia/fd/FD-t1/FD-t1.json","stale":true,"status":{"flags":[],"value":"approved"},"valid":false,"warnings":[]},{"errors":[{"message":"pin file:.forgia/architecture/constraints.yaml is stale (changed)","path":".forgia/fd/FD-t1/sdd/SDD-001/SDD-001.json#/inputs","repair":"contract_revalidate","rule":"pin_stale"}],"file":"SDD-001.json","path":".forgia/fd/FD-t1/sdd/SDD-001/SDD-001.json","stale":true,"status":{"flags":[],"value":"planned"},"valid":false,"warnings":[]}],"limitations":["Prose outside generated blocks is not semantically compared; reviewing it remains a human or reviewer duty."]}}
+--- stderr

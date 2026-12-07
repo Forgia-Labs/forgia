@@ -1,0 +1,9 @@
+## 1 archive with prune
+$ forgia archive pack sdd:FD-arc/SDD-001 sdd:FD-arc/SDD-002 fd:FD-arc legacy-fd:FD-L001 --prune --json | exit 0 | ok=true result{items,kind,packs,prune,skipped,state,txn,warnings,written}
+$ forgia status | exit 0 | -
+1 mcp fd_get {"id":"FD-arc"} | error code=precondition_failed
+1 mcp sdd_get {"fd":"FD-arc","id":"SDD-001"} | error code=precondition_failed
+1 mcp contract_get {"id":"FD-arc","kind":"fd"} | error code=precondition_failed
+1 mcp lifecycle_get {"id":"FD-arc","kind":"fd"} | error code=precondition_failed
+$ forgia contract show FD-arc --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=archived
+1 mcp fd_create {"author":"fixture","body":"# FD-901: Equipment reservation\n\n## Problem\nStaff double book shared lab equipment.\n\n## Scope\nThe reservation API, its storage and the web client booking flow.\n\n## Architecture\n\n```mermaid\nflowchart LR\n  Client[Web client] --\u003e|http| API[Reservation API] --\u003e DB[(PostgreSQL)]\n```\n\n## Interfaces\nPOST /reservations, DELETE /reservations/{id}, GET /reservations?equipment=.\n\n## Constraints\nNo double booking; two-engineer team.\n\n## Tests\nOverlap rejection, cancellation, p95 latency.\n\n## Acceptance\nAll overlapping requests are rejected with 409.\n\n## Context\n.forgia/architecture/system-context.yaml, .forgia/contexts/reservations.yaml\n\n## Constitution check\nSpec first; fail-closed gates; Work Log mandatory.\n","id":"FD-arc","title":"Again"} | error code=conflict

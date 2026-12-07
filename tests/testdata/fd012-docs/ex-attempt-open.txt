@@ -1,0 +1,3 @@
+$ forgia attempt open FD-001 SDD-001 --attempt a-1 --contract-revision <sdd_rev> --actor example-executor --actor-kind agent --json
+# exit 0
+# result keys: attempt,bundle_sha256,fd,file,kind,path,record,record_sha256,recorded_at,sdd,sequence,view_stale,warnings,written

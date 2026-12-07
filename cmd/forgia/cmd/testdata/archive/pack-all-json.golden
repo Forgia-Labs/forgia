@@ -1,0 +1,5 @@
+$ forgia archive pack --all --json
+exit: 0
+--- stdout
+{"ok":true,"result":{"items":[{"action":"new","identity":"legacy-fd:FD-300","item_revision":"<sha256>","pack":"<pack>","pruned":false,"sequence":1,"terminal":"closed"}],"kind":"pack","packs":[{"items":1,"members":1,"name":"<pack>","sha256":"<sha256>","size":<n>}],"prune":false,"skipped":[{"blockers":[{"message":"the FD is in-progress, only closed, rejected or abandoned FDs are packed","path":".forgia/fd/FD-400.md","pointer":"","repair":"close the FD first","rule":"not_terminal","severity":"error"}],"identity":"legacy-fd:FD-400"}],"state":"done","txn":"<txn>","warnings":[],"written":true}}
+--- stderr

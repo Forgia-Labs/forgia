@@ -28,9 +28,10 @@ const (
 
 	// MaxPolicyBytes bounds the deny policy read at startup and per operation.
 	maxPolicyBytes = 1 << 20
-
-	lockWait = 15 * time.Second
 )
+
+// lockWait bounds how long a lock acquisition polls; a var so tests can lower it.
+var lockWait = 15 * time.Second
 
 // Store is a project-root-bound document store. Every operation addresses a
 // project-relative slash path, is resolved with root-relative primitives (no
@@ -45,6 +46,9 @@ type Store struct {
 	rootInfo fs.FileInfo // identity of the bound directory
 	root     *os.Root
 	dir      *os.File
+
+	hook    FaultHook // nil outside fault-injection tests
+	derived bool      // derived stores share handles and never close them
 }
 
 // Document is the exact stored bytes of one file and their revision.
@@ -132,6 +136,9 @@ func OpenStore(projectRoot string) (*Store, error) {
 
 // Close releases the root handles.
 func (s *Store) Close() error {
+	if s.derived {
+		return nil
+	}
 	return errors.Join(s.root.Close(), s.dir.Close())
 }
 
@@ -422,7 +429,7 @@ func (s *Store) WithLock(ctx context.Context, fn func(tx *Tx) error) (err error)
 	if state != VaultPresent {
 		return newError(CodeNotInitialized, nil, "vault is not initialized")
 	}
-	f, err := s.openLock()
+	f, err := s.acquireLock(ctx, lockRel, "vault is locked by another writer", "vault")
 	if err != nil {
 		return err
 	}
@@ -431,22 +438,6 @@ func (s *Store) WithLock(ctx context.Context, fn func(tx *Tx) error) (err error)
 			err = newError(CodeIO, cerr, "close lock")
 		}
 	}()
-	waitCtx, cancel := context.WithTimeout(ctx, lockWait)
-	defer cancel()
-	for {
-		ok, lerr := tryLockFile(f)
-		if lerr != nil {
-			return newError(CodeIO, lerr, "acquire vault lock")
-		}
-		if ok {
-			break
-		}
-		select {
-		case <-waitCtx.Done():
-			return newError(CodeConflict, waitCtx.Err(), "vault is locked by another writer")
-		case <-time.After(10 * time.Millisecond):
-		}
-	}
 	defer func() {
 		if uerr := unlockFile(f); uerr != nil && err == nil {
 			err = newError(CodeIO, uerr, "release vault lock")
@@ -465,7 +456,36 @@ func (s *Store) WithLock(ctx context.Context, fn func(tx *Tx) error) (err error)
 	return fn(&Tx{Store: s})
 }
 
-func (s *Store) openLock() (*os.File, error) {
+// acquireLock opens the lock file rel and polls for an exclusive flock until
+// lockWait elapses. On success the caller owns the open, locked file; on error
+// the file is closed. busy is the conflict message, what names the lock in
+// I/O error messages.
+func (s *Store) acquireLock(ctx context.Context, rel, busy, what string) (*os.File, error) {
+	f, err := s.openLock(rel)
+	if err != nil {
+		return nil, err
+	}
+	waitCtx, cancel := context.WithTimeout(ctx, lockWait)
+	defer cancel()
+	for {
+		ok, lerr := tryLockFile(f)
+		if lerr != nil {
+			_ = f.Close()
+			return nil, newError(CodeIO, lerr, "acquire %s lock", what)
+		}
+		if ok {
+			return f, nil
+		}
+		select {
+		case <-waitCtx.Done():
+			_ = f.Close()
+			return nil, newError(CodeConflict, waitCtx.Err(), "%s", busy)
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+}
+
+func (s *Store) openLock(lockRel string) (*os.File, error) {
 	if err := s.noSymlinks(lockRel); err != nil {
 		return nil, err
 	}
@@ -612,6 +632,11 @@ func (tx *Tx) Create(_ context.Context, rel string, data []byte) (Document, erro
 		return Document{}, err
 	}
 	linkErr := tx.root.Link(tmp, rel)
+	if linkErr == nil {
+		if ferr := tx.fault("create.after_link"); ferr != nil {
+			return Document{}, ferr
+		}
+	}
 	rmErr := tx.root.Remove(tmp)
 	if linkErr != nil {
 		if errors.Is(linkErr, fs.ErrExist) {
@@ -657,6 +682,9 @@ func (tx *Tx) Replace(_ context.Context, rel, expectedRevision string, data []by
 	if err := tx.root.Rename(tmp, rel); err != nil {
 		_ = tx.root.Remove(tmp)
 		return Document{}, newError(CodeIO, err, "replace document")
+	}
+	if ferr := tx.fault("replace.after_rename"); ferr != nil {
+		return Document{}, ferr
 	}
 	return tx.verifyReadback(rel, data)
 }

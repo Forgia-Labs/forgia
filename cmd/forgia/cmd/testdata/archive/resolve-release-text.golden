@@ -1,0 +1,7 @@
+$ forgia archive resolve --release r-1
+exit: 0
+--- stdout
+release r-1: 2 item(s)
+  legacy-fd:FD-100@<sha256> (2 files)
+  sdd:FD-t1/SDD-001@<sha256> (14 files)
+--- stderr

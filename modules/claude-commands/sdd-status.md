@@ -32,6 +32,12 @@ Summary: 4 SDDs — 1 done, 1 in-progress, 1 assigned, 1 planned
    - SDDs "done" with empty Work Log
    - SDDs "assigned" but never started
 
+## Paired features
+
+Detect the layout first: `forgia_vault_fd_get` and `forgia_vault_sdd_get` return `layout: "paired"` for a paired item (a folder with `<ID>.json`, `<ID>.md` and `lifecycle.json`). The legacy instructions above apply unchanged to a legacy item. This method never runs `forgia archive` and never sets `reviewed`, `reviewer` or an approval.
+
+For a paired SDD show the derived status (`forgia_vault_lifecycle_get`: `ready`, `in-progress`, `accepted`, `finalized`, `cancelled`) with its flags (`approval_stale`), the attempts (`forgia_vault_attempt_list`: state, rounds, verification) and the retrospective from `WORKLOG.md` for finalized SDDs. Report archived SDDs with the count from `forgia status`.
+
 ## Important
 
 - This is a READ-ONLY operation

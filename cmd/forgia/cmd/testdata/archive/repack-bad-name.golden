@@ -1,0 +1,5 @@
+$ forgia archive repack not-a-pack --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","message":"\"not-a-pack\" is not a pack name (pack-YYYYMMDD-xxxxxxxx)"},"ok":false}
+--- stderr

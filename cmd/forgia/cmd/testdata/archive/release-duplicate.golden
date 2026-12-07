@@ -1,0 +1,5 @@
+$ forgia archive release create r-1 --summary S sdd:FD-t1/SDD-001@<sha256> sdd:FD-t1/SDD-001@<sha256> --json
+exit: 1
+--- stdout
+{"error":{"code":"precondition_failed","details":[{"message":"identity sdd:FD-t1/SDD-001 is cited twice","path":"","repair":"","rule":"release_duplicate"}],"message":"identity sdd:FD-t1/SDD-001 is cited twice"},"ok":false}
+--- stderr

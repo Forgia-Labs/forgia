@@ -1,0 +1,3 @@
+WARN failed to parse FD file component=vault file=FD-001-threat-model.md error="no frontmatter found"
+WARN failed to parse SDD file component=vault file=.gitkeep error="parse SDD frontmatter at .forgia/sdd/FD-dup/.gitkeep: no frontmatter found"
+WARN failed to parse SDD file component=vault file=.gitkeep error="parse SDD frontmatter at .forgia/sdd/FD-dup/.gitkeep: no frontmatter found"

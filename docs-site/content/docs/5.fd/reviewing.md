@@ -53,3 +53,7 @@ Common failures:
 - **Vague problem**: add concrete user impact, not just "the system is slow"
 - **Missing diagrams**: draw the actual component topology, not the template placeholder
 - **Missing integration wiring SDD**: add a final SDD that wires everything together and includes an E2E test
+
+## Planning gate for paired FDs
+
+When a planning method runs through `forgia skill`, changes to a paired FD's lifecycle, to records, or to the contract files of an approved FD are flagged, and `fd-review` is not exempt: a review never writes an approval. For a paired FD the independence fields and the review record go through `contract_update` and a new approval with `lifecycle_set`, by a person other than the author. See [`forgia skill`](/docs/cli/skill) and [`forgia lifecycle`](/docs/cli/lifecycle).

@@ -17,7 +17,10 @@ const (
 	CodePolicyDenied      ErrorCode = "policy_denied"
 	CodeConflict          ErrorCode = "conflict"
 	CodeUnsupportedFormat ErrorCode = "unsupported_format"
-	CodeIO                ErrorCode = "io_error"
+	// CodePreconditionFailed reports that a contract precondition failed; the
+	// details travel in contract.PreconditionError.
+	CodePreconditionFailed ErrorCode = "precondition_failed"
+	CodeIO                 ErrorCode = "io_error"
 )
 
 // Error is a classified storage failure. Message is safe to return to a client

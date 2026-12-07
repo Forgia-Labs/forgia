@@ -1,0 +1,5 @@
+$ forgia attempt report FD-t1 SDD-001 --payload -
+exit: 2
+--- stdout
+--- stderr
+Error: the payload is not strict JSON: not_object at byte 0

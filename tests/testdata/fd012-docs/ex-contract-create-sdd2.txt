@@ -1,0 +1,3 @@
+$ forgia contract create FD-001 SDD-002 --contract sdd2.json --rationale "List design." --actor example-author --json
+# exit 0
+# result keys: author,contract,contract_revision,fd,id,issues,kind,layout,lifecycle_revision,markdown,markdown_path,markdown_revision,path,status,warnings,written

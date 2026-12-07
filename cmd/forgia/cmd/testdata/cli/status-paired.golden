@@ -1,0 +1,7 @@
+=== Forgia Dashboard ===
+
+ID           TITLE       STATUS                    PRIORITY  AUTHOR
+──           ─────       ──────                    ────────  ──────
+FD-001       Legacy one  approved                  high      ann
+FD-t1        Task list   planned [approval_stale]            planner
+  └ SDD-001  Storage     planned                             

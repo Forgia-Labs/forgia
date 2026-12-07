@@ -1,0 +1,5 @@
+$ forgia attempt report FD-t1 SDD-001 --payload - --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","message":"the payload is not strict JSON: syntax at byte 1"},"ok":false}
+--- stderr

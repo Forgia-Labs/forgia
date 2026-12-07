@@ -1,0 +1,5 @@
+$ forgia archive pack --nope --json
+exit: 2
+--- stdout
+--- stderr
+Error: unknown flag: --nope

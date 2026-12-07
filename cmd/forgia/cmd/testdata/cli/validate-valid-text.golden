@@ -1,0 +1,6 @@
+$ forgia contract validate FD-t1 SDD-001
+exit: 0
+--- stdout
+✓ SDD-001 — valid
+limitation: Prose outside generated blocks is not semantically compared; reviewing it remains a human or reviewer duty.
+--- stderr

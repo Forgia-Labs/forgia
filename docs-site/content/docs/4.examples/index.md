@@ -12,10 +12,11 @@ The example repository [Forgia-Labs/getting-start](https://github.com/Forgia-Lab
 | Example | What it shows |
 |---------|---------------|
 | [01 Task list](/docs/examples/task-list) | A tiny command-line task list: brief, architecture, one context, one FD, one SDD, validation and handoff |
+| [02 Paired contract](/docs/examples/paired-contract) | A notes feature taken through paired contracts, an attempt, finalization, closing, an archive and a release (Forgia v0.9.0) |
 
 ## Run the check
 
-Requirements: Forgia v0.8.0 or later, Python 3 and bash on Linux or macOS. No network and no model are needed.
+Requirements: Forgia v0.8.0 or later (v0.9.0 or later for the [paired contract example](/docs/examples/paired-contract)), Python 3 and bash on Linux or macOS. No network and no model are needed.
 
 ```bash
 git clone https://github.com/Forgia-Labs/getting-start

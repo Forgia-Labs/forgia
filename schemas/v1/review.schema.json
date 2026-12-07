@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgia-labs.github.io/forgia/schemas/v1/review.schema.json",
+  "title": "Forgia attempt review v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "fd",
+    "sdd",
+    "payload",
+    "recorded_at",
+    "attestation"
+  ],
+  "properties": {
+    "schema": {
+      "const": "forgia.review/v1"
+    },
+    "fd": {
+      "$ref": "#/$defs/fdId"
+    },
+    "sdd": {
+      "$ref": "#/$defs/sddId"
+    },
+    "payload": {
+      "$ref": "#/$defs/payload"
+    },
+    "recorded_at": {
+      "$ref": "#/$defs/time"
+    },
+    "attestation": {
+      "const": "recorded-claim"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "itemId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$"
+    },
+    "fdId": {
+      "type": "string",
+      "pattern": "^FD-[A-Za-z0-9]{1,10}$"
+    },
+    "sddId": {
+      "type": "string",
+      "pattern": "^SDD-[A-Za-z0-9]{1,10}$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "codeRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vcs",
+        "commit",
+        "dirty"
+      ],
+      "properties": {
+        "vcs": {
+          "enum": [
+            "git",
+            "none"
+          ]
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{7,64})?$"
+        },
+        "dirty": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "vcs": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "vcs"
+            ]
+          },
+          "then": {
+            "properties": {
+              "commit": {
+                "const": ""
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "commit": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt",
+        "round",
+        "actor",
+        "reviewed",
+        "verdict",
+        "criteria",
+        "tests_rerun",
+        "findings",
+        "independence"
+      ],
+      "properties": {
+        "attempt": {
+          "$ref": "#/$defs/id"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "actor": {
+          "$ref": "common.schema.json#/$defs/actor"
+        },
+        "reviewed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contract_revision",
+            "code_revision",
+            "report_sha256"
+          ],
+          "properties": {
+            "contract_revision": {
+              "$ref": "#/$defs/sha256"
+            },
+            "code_revision": {
+              "$ref": "#/$defs/codeRevision"
+            },
+            "report_sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "verdict": {
+          "enum": [
+            "accept",
+            "changes-required",
+            "reject"
+          ]
+        },
+        "criteria": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "verdict",
+              "evidence"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/itemId"
+              },
+              "verdict": {
+                "enum": [
+                  "met",
+                  "not-met",
+                  "not-verified"
+                ]
+              },
+              "evidence": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "tests_rerun": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "command",
+              "result",
+              "evidence"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/itemId"
+              },
+              "command": {
+                "$ref": "#/$defs/text"
+              },
+              "result": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not-run"
+                ]
+              },
+              "evidence": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "severity",
+              "text"
+            ],
+            "properties": {
+              "severity": {
+                "enum": [
+                  "blocker",
+                  "major",
+                  "minor",
+                  "note"
+                ]
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              },
+              "path": {
+                "$ref": "#/$defs/path"
+              }
+            }
+          }
+        },
+        "independence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "statement"
+          ],
+          "properties": {
+            "statement": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    }
+  }
+}

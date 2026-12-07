@@ -1,0 +1,6 @@
+$ forgia lifecycle set FD-t1 --to approved --expected-revision cfb6eba02087e30eef96df5561302019eadabcd2f7eb47dee0ae9a3da4b256c9 --actor planner --actor-kind agent --reviewer gate1 --reviewer-kind agent
+exit: 1
+--- stdout
+--- stderr
+Error: the approving actor is the author of the feature
+  [approval_not_distinct] .forgia/fd/FD-t1/lifecycle.json: the approving actor is the author of the feature (repair: approval needs a different actor)

@@ -1,0 +1,5 @@
+$ forgia contract create FD-t1 SDD-001 SDD-002
+exit: 2
+--- stdout
+--- stderr
+Error: accepts 1 to 2 argument(s), received 3

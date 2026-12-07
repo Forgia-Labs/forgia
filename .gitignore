@@ -27,3 +27,6 @@ dist/
 
 # nuxt generate symlink (absolute path, never commit)
 /docs-site/dist
+
+# Published schema copies (docs-site/scripts/sync-schemas.sh)
+docs-site/public/schemas/

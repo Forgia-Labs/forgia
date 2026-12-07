@@ -153,9 +153,10 @@ func TestIntegration_ServerE2E_ToolsList(t *testing.T) {
 		t.Fatal("missing tools array in result")
 	}
 
-	// Minimal vault → no external providers, but 7 composite skills + 11 vault tools = 18.
-	if len(tools) != 18 {
-		t.Errorf("expected 18 tools (7 composite skills + 11 vault tools), got %d", len(tools))
+	// Minimal vault → no external providers: 7 composite skills plus the vault
+	// catalog (names, not a count: SDD-004 C grant).
+	if want := 7 + len(ordinaryVaultToolNames); len(tools) != want {
+		t.Errorf("expected %d tools (7 composite skills + the vault catalog), got %d", want, len(tools))
 	}
 
 	// Verify vault tools are present.

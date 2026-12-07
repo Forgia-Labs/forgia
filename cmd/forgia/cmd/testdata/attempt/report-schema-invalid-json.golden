@@ -1,0 +1,5 @@
+$ forgia attempt report FD-t1 SDD-001 --payload - --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","details":[{"message":"the payload does not satisfy the record schema: /outcome","path":"","repair":"fix the payload fields named by the pointers","rule":"record_schema"},{"message":"value must be one of 'delivered', 'failed', 'blocked'","path":"#/outcome","repair":"","rule":"schema"}],"message":"the payload does not satisfy the record schema: /outcome (+1 more)"},"ok":false}
+--- stderr

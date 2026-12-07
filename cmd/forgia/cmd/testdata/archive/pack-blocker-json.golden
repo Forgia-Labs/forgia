@@ -1,0 +1,5 @@
+$ forgia archive pack fd:FD-t1 legacy-fd:FD-400 --json
+exit: 1
+--- stdout
+{"error":{"code":"precondition_failed","details":[{"message":"SDD SDD-001 is neither archived nor selected together with the FD","path":".forgia/fd/FD-t1/sdd/SDD-001","repair":"archive the SDD first or select it in the same transaction","rule":"sdd_not_archived"},{"message":"SDD SDD-002 is neither archived nor selected together with the FD","path":".forgia/fd/FD-t1/sdd/SDD-002","repair":"archive the SDD first or select it in the same transaction","rule":"sdd_not_archived"},{"message":"the FD is in-progress, only closed, rejected or abandoned FDs are packed","path":".forgia/fd/FD-400.md","repair":"close the FD first","rule":"not_terminal"}],"message":"SDD SDD-001 is neither archived nor selected together with the FD (+2 more)"},"ok":false}
+--- stderr

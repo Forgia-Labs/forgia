@@ -37,7 +37,7 @@ Each SDD is populated with:
 - **Test requirements** specific to that component
 - **Acceptance criteria** traceable to the FD's verification section
 - **Context** — pointers to existing files the agent must read first
-- **Work Log** — empty, ready to be filled by the executor
+- **Work Log** — empty, ready to be filled by the executor (legacy SDDs; a paired SDD has no Work Log section: its `WORKLOG.md` is generated from the attempt records)
 
 ## The integration wiring SDD
 
@@ -58,3 +58,7 @@ Review each generated SDD for completeness:
 - Acceptance criteria should be objectively verifiable
 
 Then validate and hand off: see [Handing off an SDD](/docs/sdd/handoff).
+
+## Paired SDDs
+
+For a paired FD, an SDD is created with `forgia contract create <FD> <SDD>` or `forgia_vault_contract_create`, only for an ID listed in the FD's `planned_sdds`, and only under an approved FD. The eight-section list describes legacy bodies; a paired SDD is a JSON contract (see the [published schemas](/docs/mcp/schemas)) with generated Markdown.

@@ -1,0 +1,5 @@
+$ forgia lifecycle set FD-t1 --to approved --expected-revision aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --actor a --reviewer r --reviewer-kind alien
+exit: 2
+--- stdout
+--- stderr
+Error: --reviewer-kind must be human, agent or service

@@ -1,0 +1,5 @@
+$ forgia archive release create r-1 --summary S sdd:FD-t1/SDD-001 --json
+exit: 2
+--- stdout
+{"error":{"code":"invalid_input","message":"sdd:FD-t1/SDD-001 needs @revision (repair: forgia archive resolve sdd:FD-t1/SDD-001)"},"ok":false}
+--- stderr

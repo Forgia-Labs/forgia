@@ -1,0 +1,15 @@
+{
+  "attempt": "a-1",
+  "round": 1,
+  "actor": {"kind": "agent", "name": "example-reviewer"},
+  "reviewed": {
+    "contract_revision": "<sdd_rev>",
+    "code_revision": {"vcs": "none", "commit": "", "dirty": false},
+    "report_sha256": "<report_sha>"
+  },
+  "verdict": "accept",
+  "criteria": [{"id": "AC-1", "verdict": "met", "evidence": "re-ran T-1"}],
+  "tests_rerun": [],
+  "findings": [{"severity": "note", "text": "Looks correct."}],
+  "independence": {"statement": "I did not write or run the change."}
+}

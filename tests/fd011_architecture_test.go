@@ -220,7 +220,7 @@ func TestFD011ArchitectureHandoffEndToEnd(t *testing.T) {
 	if ping["error"] != nil || ping["id"] != float64(c1.nextID) {
 		t.Fatalf("ping after notification: %v", ping)
 	}
-	// Catalog: exactly the 15 native tools; unknown/ordinary-only tools are protocol errors.
+	// Catalog: the 15 v0.8 native tools plus the five contract tools (20); unknown/ordinary-only tools are protocol errors.
 	var names []string
 	for _, x := range asList(asMap(c1.rpc("tools/list", nil)["result"])["tools"]) {
 		names = append(names, asMap(x)["name"].(string))
@@ -230,7 +230,7 @@ func TestFD011ArchitectureHandoffEndToEnd(t *testing.T) {
 			t.Errorf("catalog lacks %s: %v", want, names)
 		}
 	}
-	if len(names) != 15 {
+	if len(names) != 20 {
 		t.Errorf("catalog size %d: %v", len(names), names)
 	}
 	if resp := c1.rpc("tools/call", map[string]any{"name": "forgia_vault_status", "arguments": map[string]any{}}); resp["error"] == nil {

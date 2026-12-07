@@ -11,6 +11,8 @@ completed: ""
 tags: []
 ---
 
+<!-- Legacy layout. Paired features are created with `contract_create` (or `forgia contract create`), which generates the Markdown. -->
+
 # {{SDD_ID}}: {{TITLE}}
 
 > Parent FD: [[{{FD_ID}}]]
@@ -95,7 +97,7 @@ tags: []
 
 ### Agent / Agente
 
-- **Executor**: <!-- openhands | claude-code | manual | name -->
+- **Executor**: <!-- claude-code | manual | name -->
 - **Started**: <!-- timestamp -->
 - **Completed**: <!-- timestamp -->
 - **Duration / Durata**: <!-- total time -->

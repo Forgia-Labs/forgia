@@ -1,0 +1,8 @@
+$ forgia sdd finalize FD-t1 SDD-001 --payload -
+exit: 0
+--- stdout
+FD-t1/SDD-001/a-1  finalization: unchanged (identical repeat)
+  file:          .forgia/fd/FD-t1/sdd/SDD-001/finalization.json
+  record_sha256: 9bac573093d509adbf2ad7588cbbb889f545a970e9e0a185e40f246152372d91
+  recorded_at:   2026-12-05T10:07:00Z
+--- stderr

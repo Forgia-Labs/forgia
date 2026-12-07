@@ -1,0 +1,3 @@
+$ forgia attempt review FD-001 SDD-001 --payload review.json --json
+# exit 0
+# result keys: attempt,fd,file,kind,path,record,record_sha256,recorded_at,sdd,view_stale,warnings,written

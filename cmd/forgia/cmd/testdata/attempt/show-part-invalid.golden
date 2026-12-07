@@ -1,0 +1,5 @@
+$ forgia attempt show FD-t1 SDD-001 a-1 --part everything
+exit: 2
+--- stdout
+--- stderr
+Error: --part must be attempt, report, review-NN, decision or bundle

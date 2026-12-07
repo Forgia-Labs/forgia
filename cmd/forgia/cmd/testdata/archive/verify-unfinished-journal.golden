@@ -1,0 +1,5 @@
+$ forgia archive verify --json
+exit: 1
+--- stdout
+{"ok":false,"result":{"counts":{"indexes":1,"items":3,"journals_unfinished":1,"packs":1,"quarantined":0,"releases":2,"retired":0},"issues":[{"message":"the transaction is planned, not finished","path":".forgia/archive/journal/<txn>.json","pointer":"","repair":"forgia archive recover","rule":"journal_unfinished","severity":"error"}],"verified":false}}
+--- stderr

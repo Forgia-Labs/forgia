@@ -61,6 +61,12 @@ Given FD identifier: $ARGUMENTS
    - List all failed checks with specific feedback
    - Report: "CHANGES REQUIRED" with action items
 
+## Paired features
+
+Detect the layout first: `forgia_vault_fd_get` and `forgia_vault_sdd_get` return `layout: "paired"` for a paired item (a folder with `<ID>.json`, `<ID>.md` and `lifecycle.json`). The legacy instructions above apply unchanged to a legacy item. This method never runs `forgia archive` and never sets `reviewed`, `reviewer` or an approval.
+
+For a paired FD, the independence fields and the review record go through `forgia_vault_contract_update` (with `expected_revision` and a rationale), and the approval itself is a separate `lifecycle_set` by a person other than the author, which is not part of this method. The planning gate does not exempt this method: a planning run that changes a lifecycle, a record or the contract files of an approved FD is flagged.
+
 ## Important
 
 - This is a GATE — the FD CANNOT proceed to SDD generation without passing review

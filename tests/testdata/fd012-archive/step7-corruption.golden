@@ -1,0 +1,22 @@
+## 7 corruption
+$ forgia archive verify --deep --json | exit 1 | ok=false result{counts,issues,verified}
+$ forgia archive resolve sdd:FD-arc/SDD-001@<sha256> --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved
+$ forgia archive extract sdd:FD-arc/SDD-001@<sha256> --to <target> --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved
+$ forgia archive resolve sdd:FD-arc/SDD-001@<sha256> --json | exit 0 | ok=true result{archived_at,contract_revision,fd,files,id,identity,item_revision,kind,sequence,terminal,warnings}
+7b mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/SDD-001.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+## 7c truncated pack
+$ forgia archive verify --json | exit 1 | ok=false result{counts,issues,verified}
+## 7c deleted pack
+$ forgia archive verify --json | exit 1 | ok=false result{counts,issues,verified}
+$ forgia archive resolve sdd:FD-arc/SDD-001@<sha256> --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved,item_unresolved
+## 7c catalog digest
+$ forgia archive resolve sdd:FD-arc/SDD-001@<sha256> --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=catalog_corrupt,catalog_revision
+## 7c tampered release
+$ forgia archive release show r-1 --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=json_invalid,release_corrupt
+7c mcp archive_get {"path":"fd/FD-arc/sdd/SDD-001/SDD-001.json","ref":"sdd:FD-arc/SDD-001@<sha256>"} | ok content,digest_verified,encoding,identity,item_revision,length,member,offset,pack,path,sha256,size,truncated
+## 7c existing target
+$ forgia archive extract sdd:FD-arc/SDD-001@<sha256> --to <exists> --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=target_exists
+## 7c symlinked target
+$ forgia archive extract sdd:FD-arc/SDD-001@<sha256> --to <link> --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=target_symlink
+## 7c target in the vault
+$ forgia archive extract sdd:FD-arc/SDD-001@<sha256> --to .forgia/out --json | exit 1 | ok=false error{code,details,message} code=precondition_failed rules=target_in_vault
