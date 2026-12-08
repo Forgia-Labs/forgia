@@ -31,12 +31,12 @@ The tutorial below walks through exactly this. To understand why the artifacts a
 |---|---|---|
 | Learn Forgia on your own project, step by step | This page | Only for the planning steps |
 | Follow the paired path (contracts, attempts, finalize, archive) with commands you can run | [Paired features](/docs/getting-started/paired-features) and the [paired contract example](/docs/examples/paired-contract) | No model. Needs Forgia v0.9.0 |
-| See the files a Forgia planning run produces, and replay them without a model | [getting-start](https://github.com/Forgia-Labs/getting-start): a standalone example (a task list) with a smoke test | No model. Needs Forgia v0.8.0+, Python 3 and bash |
+| See the files a Forgia planning run produces, and replay them without a model | [getting-start](https://github.com/Forgia-Labs/getting-start): standalone examples with a smoke test, 01 (a task list) and 02 (a paired contract) | No model. Example 01 needs Forgia v0.8.0+, example 02 v0.9.0+; Python 3 and bash |
 | See the whole chain: BMAD planning, Forgia contracts, an agent executing and an independent review, then a safe resume | [getting-start-agent-workflow](https://github.com/Forgia-Labs/getting-start-agent-workflow): an example (a slug library) that uses BMAD, Forgia and an agent host together | CI needs none; the agent steps use your own subscriptions |
 
 The second repository is a guide to one optional way of working. Forgia does not require BMAD or that guide. See [Working with BMAD](/docs/getting-started/bmad-workflow).
 
-The two repositories demonstrate Forgia v0.8.0 today. The workflow guide has not been verified against newer releases. The standalone example does not yet cover paired features.
+The standalone repository demonstrates Forgia v0.9.0, with paired features in its example 02; its example 01 still runs on v0.8.0 or later. The workflow guide demonstrates v0.8.0 and has not been verified against newer releases.
 
 ## Prerequisites
 
