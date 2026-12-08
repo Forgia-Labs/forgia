@@ -36,7 +36,7 @@ The tutorial below walks through exactly this. To understand why the artifacts a
 
 The second repository is a guide to one optional way of working. Forgia does not require BMAD or that guide. See [Working with BMAD](/docs/getting-started/bmad-workflow).
 
-The standalone repository demonstrates Forgia v0.9.0, with paired features in its example 02; its example 01 still runs on v0.8.0 or later. The workflow guide demonstrates v0.8.0 and has not been verified against newer releases.
+The standalone repository demonstrates Forgia v0.9.0, with paired features in its example 02; its example 01 still runs on v0.8.0 or later. The workflow guide uses Forgia v0.9.0 paired contracts and execution records, with BMAD 7.1.0; its v0.8.0 version is kept under the tag `guide-forgia-v0.8.0`.
 
 ## Prerequisites
 
