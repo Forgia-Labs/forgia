@@ -2,14 +2,14 @@
 id: "SDD-007"
 fd: "FD-012"
 title: "Documentation, method texts, templates, scripted demonstration and the getting-start example"
-status: in-progress
+status: done
 revision: 1
 fd_revision: 4
 agent: ""
 assigned_to: ""
 created: "2026-12-06"
 started: ""
-completed: ""
+completed: "2026-12-08"
 tags: [docs, methods, site, schemas, demo, release, getting-start, e2e]
 ---
 
@@ -799,6 +799,35 @@ golden), site install, generate and smoke, and the exact `test-go127` commands o
 Go 1.27.4 (packages 498 s, tests 36 s). The coordinator replaced an organization
 name in the Constraints section with a generic wording. Checkpoint D (the
 getting-start repository) follows the release; the SDD stays in progress until D.
+
+### Coordinator acceptance: checkpoint D (2026-12-08)
+
+D green.
+
+The `Forgia-Labs/getting-start` repository was updated for the released v0.9.0 and published through
+[pull request #1](https://github.com/Forgia-Labs/getting-start/pull/1), merge commit 406a525. The update covers:
+
+- example `02-paired-contract`;
+- the table-driven replay, with example 01 still pinned to its 15 v0.8 authoring tools or those plus exactly the
+  five v0.9 additions;
+- `FORGIA_VERSION` set to `v0.9.0`;
+- the README upgrade notes;
+- a separate `evidence/v0.9.0-smoke.md`.
+
+Three independent reviews accepted it with notes and no open blocker: example 02 r1 (one fix: `01` mode keeps a
+v0.8.0 minimum), r2, and the v0.9.0 refresh review. Checks, each with the expected result:
+
+| Binary | Run | Exit |
+|---|---|---|
+| Released `forgia-darwin-arm64` (reports `forgia v0.9.0`) | full smoke test | 0 |
+| Released `forgia-darwin-arm64` | `01` | 0 |
+| v0.8.0 build | full smoke test (version message) | 1 |
+| v0.8.0 build | `01` | 0 |
+| `forgia dev` build | full smoke test | 1 |
+
+On GitHub Actions (ubuntu-latest), the smoke workflow installs the released v0.9.0 asset, checks its version and
+passes on the pull request and on `main` after the merge. AC-7 is met. The site pages about the examples were
+aligned in the same change as this entry.
 
 ### Retrospective
 
