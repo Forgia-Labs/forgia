@@ -14,7 +14,7 @@ FD (Feature Design)  →  SDD (Spec-Driven Dev)  →  Code
 humans decide            external executors         output
 ```
 
-> **See the whole workflow in practice.** [getting-start-agent-workflow](https://github.com/Forgia-Labs/getting-start-agent-workflow) is a worked guide that combines BMAD planning, Forgia contracts, an agent executing the task, an independent review and a safe resume. It is an optional, separate repository and demonstrates Forgia v0.8.0. Read [Working with BMAD](/docs/getting-started/bmad-workflow) first to see where it fits and what it does and does not prove.
+> **See the whole workflow in practice.** [getting-start-agent-workflow](https://github.com/Forgia-Labs/getting-start-agent-workflow) is a worked guide that combines BMAD planning, Forgia contracts, an agent executing the task, an independent review and a safe resume. It is an optional, separate repository and uses Forgia v0.9.0. Read [Working with BMAD](/docs/getting-started/bmad-workflow) first to see where it fits and what it does and does not prove.
 
 ## Start here
 
