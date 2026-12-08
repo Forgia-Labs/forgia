@@ -800,7 +800,7 @@ Go 1.27.4 (packages 498 s, tests 36 s). The coordinator replaced an organization
 name in the Constraints section with a generic wording. Checkpoint D (the
 getting-start repository) follows the release; the SDD stays in progress until D.
 
-### Coordinator acceptance: checkpoint D (2026-12-08)
+### Coordinator acceptance: checkpoint D (2026-12-08 16:35 CET)
 
 D green.
 
@@ -814,8 +814,11 @@ The `Forgia-Labs/getting-start` repository was updated for the released v0.9.0 a
 - the README upgrade notes;
 - a separate `evidence/v0.9.0-smoke.md`.
 
-Three independent reviews accepted it with notes and no open blocker: example 02 r1 (one fix: `01` mode keeps a
-v0.8.0 minimum), r2, and the v0.9.0 refresh review. Checks, each with the expected result:
+Independent reviews: example 02 r1 asked for one fix (`01` mode keeps a v0.8.0 minimum), which was made; r2 and the
+v0.9.0 refresh review accepted with notes and no open blocker. The refresh review's notes were applied in a final
+documentation-only commit (fac3882) that changes no script or input. The r1 review also ran the negative checks of
+the D rows on a pre-release build, among them a wrong expected rule, a widened write permission, a wrong revision
+and a tampered digest, each failing as expected. Checks, each with the expected result:
 
 | Binary | Run | Exit |
 |---|---|---|

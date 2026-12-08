@@ -250,6 +250,7 @@ Import graph of the paired packages: `contract` imports `guardrails` and `vault`
 
 - [`native-mcp-authoring.md`](native-mcp-authoring.md): exhaustive MCP reference
 - [`knowledge-layer.md`](knowledge-layer.md): optional code-graph integration
+- [`release-notes/v0.9.1.md`](release-notes/v0.9.1.md): documentation-only patch
 - [`release-notes/v0.9.0.md`](release-notes/v0.9.0.md): what changed in 0.9
 - [`release-notes/v0.8.0.md`](release-notes/v0.8.0.md): what changed in 0.8
 - Background, for the pre-0.8 runtime: [`history/`](history/README.md), notably

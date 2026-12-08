@@ -95,7 +95,8 @@ policy stops the command. Forgia does not sandbox the harness you configure.
 
 **From 0.8 to 0.9:** additive; nothing was removed. See the
 [migration guide](https://forgia-labs.github.io/forgia/docs/getting-started/migrate-0-9)
-and the [0.9.0 release notes](docs/release-notes/v0.9.0.md).
+and the [0.9.0 release notes](docs/release-notes/v0.9.0.md)
+(0.9.1 is a documentation-only patch: [notes](docs/release-notes/v0.9.1.md)).
 
 **From 0.7:**
 
