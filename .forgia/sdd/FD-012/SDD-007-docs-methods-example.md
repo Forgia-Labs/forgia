@@ -815,10 +815,11 @@ The `Forgia-Labs/getting-start` repository was updated for the released v0.9.0 a
 - a separate `evidence/v0.9.0-smoke.md`.
 
 Independent reviews: example 02 r1 asked for one fix (`01` mode keeps a v0.8.0 minimum), which was made; r2 and the
-v0.9.0 refresh review accepted with notes and no open blocker. The refresh review's notes were applied in a final
-documentation-only commit (fac3882) that changes no script or input. The r1 review also ran the negative checks of
-the D rows on a pre-release build, among them a wrong expected rule, a widened write permission, a wrong revision
-and a tampered digest, each failing as expected. Checks, each with the expected result:
+v0.9.0 refresh review accepted with notes and no open blocker. The refresh review's two findings and two of its three
+notes were applied in a final documentation-only commit (fac3882) that changes no script or input; the note about
+building from source with a version number was left open. The r1 review ran the negative check required by the D
+rows (a wrong expected rule) on a pre-release build, plus extra ones (a widened write permission, a wrong revision,
+a tampered digest), each failing as expected. Checks, each with the expected result:
 
 | Binary | Run | Exit |
 |---|---|---|
