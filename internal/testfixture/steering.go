@@ -35,7 +35,7 @@ func SteeringPackage(t *testing.T, version, verifyGuide string) SteeringFixture 
 		{"guides/build.md", "# Record the build result.\n"},
 		{SteeringVerifyPath, verifyGuide},
 		{"guides/review.md", "# Review the design.\n"},
-		{"examples/result.md", "# Example validation result\n"},
+		{"examples/run/logs/result.md", "# Example validation result\n"},
 	}
 	describe := func(file entry) map[string]any {
 		return map[string]any{"path": file.path, "sha256": vault.Revision([]byte(file.text)), "size": len(file.text)}

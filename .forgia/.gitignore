@@ -1,7 +1,11 @@
 # Local execution artifacts (not shared)
-logs/
-run/
-*.pid
+/logs/
+/run/
+/*.pid
+
+# Runtime locks
+/.authoring.lock
+/archive/.archive.lock
 
 # Beads database (local, not portable)
-.beads/
+/.beads/

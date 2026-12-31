@@ -95,16 +95,6 @@ func runInit(cmd *cobra.Command, args []string) error {
 	langs := detectStack(dir)
 	logger.InfoContext(ctx, "detected languages", "languages", langs)
 
-	// Create .gitignore for .forgia/.
-	gitignorePath := filepath.Join(forgiaDir, ".gitignore")
-	if _, err := os.Stat(gitignorePath); os.IsNotExist(err) {
-		gitignore := "# Local-only files\nlogs/\nrun/\n*.pid\n.beads/\n"
-		if err := os.WriteFile(gitignorePath, []byte(gitignore), 0o644); err != nil {
-			return fmt.Errorf("write .gitignore: %w", err)
-		}
-		logger.InfoContext(ctx, "created .gitignore")
-	}
-
 	// Create .github/CODEOWNERS only if .github/ already exists.
 	githubDir := filepath.Join(dir, ".github")
 	if info, err := os.Stat(githubDir); err == nil && info.IsDir() {
