@@ -14,6 +14,8 @@ import (
 	"github.com/forgia-labs/forgia/internal/beads"
 	"github.com/forgia-labs/forgia/internal/config"
 	"github.com/forgia-labs/forgia/internal/knowledge"
+	"github.com/forgia-labs/forgia/internal/steering"
+	"github.com/forgia-labs/forgia/internal/vault"
 	"github.com/spf13/cobra"
 )
 
@@ -26,6 +28,8 @@ var initCmd = &cobra.Command{
 
 func init() {
 	initCmd.Flags().String("dir", ".", "Target directory")
+	initCmd.Flags().Bool("steering", false, "initialize a managed project steering manifest")
+	addSteeringProjectFlags(initCmd, "steering-")
 	rootCmd.AddCommand(initCmd)
 }
 
@@ -37,44 +41,86 @@ func runInit(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("resolve path: %w", err)
 	}
 
+	managed, _ := cmd.Flags().GetBool("steering")
+	var steeringOptions steering.ProjectInitOptions
+	if managed {
+		steeringOptions, err = steeringProjectOptions(cmd, "steering-")
+		if err != nil {
+			return err
+		}
+	} else {
+		for _, name := range []string{"release", "source-name", "github-repo", "local-directory", "https-directory", "catalog-sha256"} {
+			if cmd.Flags().Changed("steering-" + name) {
+				return usageErr("--steering-%s requires --steering", name)
+			}
+		}
+	}
+
 	logger := slog.With("command", "init")
 	forgiaDir := filepath.Join(dir, ".forgia")
 
 	// Check if vault already exists.
+	// A vault that exists is written under its lock, and not at all while its
+	// migration is not completed (FD-017); a new vault has no lock yet.
+	writeVault := func(fn func() error) error { return fn() }
 	if info, err := os.Stat(forgiaDir); err == nil && info.IsDir() {
 		logger.InfoContext(ctx, "vault already exists, updating templates", "dir", forgiaDir)
+		writeVault = func(fn func() error) error { return withExistingVaultLock(ctx, dir, fn) }
 	} else {
 		logger.InfoContext(ctx, "scaffolding vault", "dir", forgiaDir)
 	}
 
+	// A managed vault (one with a steering manifest, or one that gets it in
+	// this run) takes its guides from steering packages: no Dev Guide entry of
+	// the template is copied into it (FD-017). Whether the vault is managed is
+	// read inside the lock that protects the template copy, never before it:
+	// a migration that ran while this command waited for the lock has made
+	// the vault managed, and the copy must follow the vault that is there
+	// when it writes. The closing text below uses the same decision.
+	withoutDevGuide := managed
+
 	// Copy all files from embedded vault template.
 	templateFS := forgia.VaultTemplateFS()
-	created, skipped, err := copyEmbeddedFS(ctx, templateFS, forgiaDir)
+	var created, skipped int
+	err = writeVault(func() error {
+		withoutDevGuide = managed || managedVault(forgiaDir)
+		var copyErr error
+		if created, skipped, copyErr = copyTemplateFS(ctx, templateFS, forgiaDir, withoutDevGuide); copyErr != nil {
+			return fmt.Errorf("copy templates: %w", copyErr)
+		}
+		return nil
+	})
 	if err != nil {
-		return fmt.Errorf("copy templates: %w", err)
+		return err
 	}
 	logger.InfoContext(ctx, "templates copied", "created", created, "skipped", skipped)
+	if managed {
+		store, err := vault.OpenStore(dir)
+		if err != nil {
+			return err
+		}
+		defer store.Close()
+		if _, _, err := steering.InitProjectSelection(ctx, store, steeringOptions); err != nil {
+			return err
+		}
+	}
 
 	// Create required directories that may be empty (not in templates).
 	for _, d := range []string{"logs"} {
-		if err := os.MkdirAll(filepath.Join(forgiaDir, d), 0o755); err != nil {
-			return fmt.Errorf("create dir %s: %w", d, err)
+		err := writeVault(func() error {
+			if err := os.MkdirAll(filepath.Join(forgiaDir, d), 0o755); err != nil {
+				return fmt.Errorf("create dir %s: %w", d, err)
+			}
+			return nil
+		})
+		if err != nil {
+			return err
 		}
 	}
 
 	// Auto-detect project stack and copy language conventions.
 	langs := detectStack(dir)
 	logger.InfoContext(ctx, "detected languages", "languages", langs)
-
-	// Create .gitignore for .forgia/.
-	gitignorePath := filepath.Join(forgiaDir, ".gitignore")
-	if _, err := os.Stat(gitignorePath); os.IsNotExist(err) {
-		gitignore := "# Local-only files\nlogs/\nrun/\n*.pid\n.beads/\n"
-		if err := os.WriteFile(gitignorePath, []byte(gitignore), 0o644); err != nil {
-			return fmt.Errorf("write .gitignore: %w", err)
-		}
-		logger.InfoContext(ctx, "created .gitignore")
-	}
 
 	// Create .github/CODEOWNERS only if .github/ already exists.
 	githubDir := filepath.Join(dir, ".github")
@@ -113,7 +159,11 @@ func runInit(cmd *cobra.Command, args []string) error {
 	fmt.Println()
 	fmt.Println("Next steps:")
 	fmt.Println("  1. Edit .forgia/constitution.md with your project rules")
-	fmt.Println("  2. Review .forgia/dev-guide/lang/ conventions for your stack")
+	if withoutDevGuide {
+		fmt.Println("  2. Select the steering packages for your stack: forgia steering add (see forgia steering --help)")
+	} else {
+		fmt.Println("  2. Review .forgia/dev-guide/lang/ conventions for your stack")
+	}
 	fmt.Println("  3. Commit .forgia/ to share with your team")
 	fmt.Println("  4. Configure a planning profile in your user config (~/.config/forgia/config.toml,")
 	fmt.Println("     or $XDG_CONFIG_HOME/forgia/config.toml), table [planning]; project files cannot set it")
@@ -122,12 +172,34 @@ func runInit(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
+// devGuideDir is the Dev Guide entry of the vault template.
+const devGuideDir = "dev-guide"
+
+// managedVault reports whether the vault at forgiaDir holds a steering
+// manifest (.forgia/steering.toml).
+func managedVault(forgiaDir string) bool {
+	_, err := os.Lstat(filepath.Join(forgiaDir, "steering.toml"))
+	return err == nil
+}
+
 // copyEmbeddedFS copies all files from an embedded FS to a target directory.
 // Skips files that already exist (idempotent). Returns counts of created and skipped files.
 func copyEmbeddedFS(ctx context.Context, src fs.FS, targetDir string) (created, skipped int, err error) {
+	return copyTemplateFS(ctx, src, targetDir, false)
+}
+
+// copyTemplateFS is copyEmbeddedFS that, with withoutDevGuide, leaves out the
+// dev-guide entry of the template and everything below it.
+func copyTemplateFS(ctx context.Context, src fs.FS, targetDir string, withoutDevGuide bool) (created, skipped int, err error) {
 	return created, skipped, fs.WalkDir(src, ".", func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
+		}
+		if withoutDevGuide && (path == devGuideDir || strings.HasPrefix(path, devGuideDir+"/")) {
+			if d.IsDir() {
+				return fs.SkipDir
+			}
+			return nil
 		}
 
 		targetPath := filepath.Join(targetDir, path)

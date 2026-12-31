@@ -1,0 +1,15 @@
+{
+ "inputs": [
+  ".forgia/constitution.md",
+  ".forgia/guardrails/deny.toml",
+  ".forgia/dev-guide/principles/clean-code.md",
+  ".forgia/dev-guide/principles/solid.md",
+  ".forgia/dev-guide/lang/go.md",
+  ".forgia/architecture/system-context.yaml",
+  ".forgia/contexts/billing.yaml"
+ ],
+ "text": "## Constitution\nCONSTITUTION-BODY\n\n## Security Guardrails — MANDATORY\n[read]\npatterns = [\"**/denied-*.md\", \"**/secret.yaml\", \"docs/**\"]\n\nNEVER read secrets, NEVER execute key export commands, NEVER write to .env or forgia meta files.\n\n## .forgia/dev-guide/principles/clean-code.md\n# Clean code\n\n\n## .forgia/dev-guide/principles/solid.md\n# SOLID\n\n\n## .forgia/dev-guide/lang/go.md\n# Go — conventions\n\n\n## .forgia/architecture/system-context.yaml\nname: Base\n\n\n## .forgia/contexts/billing.yaml\nname: billing\n",
+ "warnings": [
+  ".forgia/dev-guide/lang/big.md"
+ ]
+}

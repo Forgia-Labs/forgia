@@ -9,7 +9,21 @@ import (
 // RejectCompetitors finds all FDs competing with the approved FD and marks them
 // as rejected with the given reason. Sets superseded_by to the approved FD's ID.
 // Idempotent: already-rejected FDs are skipped.
-func (v *FileVault) RejectCompetitors(ctx context.Context, approvedID, reason string) (int, error) {
+//
+// The selection is one operation of the vault: the lock is taken once around
+// the reading of the competitors and every update, and the updates inside do
+// not acquire it again (the lock is not reentrant).
+func (v *FileVault) RejectCompetitors(ctx context.Context, approvedID, reason string) (rejected int, err error) {
+	err = v.WithVaultLock(ctx, func() error {
+		var ferr error
+		rejected, ferr = v.rejectCompetitors(ctx, approvedID, reason)
+		return ferr
+	})
+	return rejected, err
+}
+
+// rejectCompetitors is RejectCompetitors under the held vault lock.
+func (v *FileVault) rejectCompetitors(ctx context.Context, approvedID, reason string) (int, error) {
 	// Use FindCompetitors to catch all competitors (bidirectional competes_with + shared upstream_issue).
 	competitors, err := v.FindCompetitors(ctx, approvedID)
 	if err != nil {
@@ -31,7 +45,7 @@ func (v *FileVault) RejectCompetitors(ctx context.Context, approvedID, reason st
 		fd.RejectedReason = reason
 		fd.SupersededBy = approvedID
 
-		if err := v.UpdateFD(ctx, fd); err != nil {
+		if err := v.updateFD(ctx, fd); err != nil {
 			return rejected, fmt.Errorf("reject FD %s: %w", fd.ID, err)
 		}
 

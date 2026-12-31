@@ -24,6 +24,14 @@ func TestStubsReportUnsupported(t *testing.T) {
 	if err := renameNoReplace(0, "a", "b"); !errors.Is(err, errUnsupportedPlatform) {
 		t.Errorf("renameNoReplace: %v", err)
 	}
+	// FD-017 SDD-003, case A-29: the exchange and the cross-directory
+	// no-replace rename are unsupported here, so a migration fails at its probe.
+	if err := renameExchange(0, "a", 0, "b"); !errors.Is(err, errUnsupportedPlatform) {
+		t.Errorf("renameExchange: %v", err)
+	}
+	if err := renameNoReplaceAt(0, "a", 0, "b"); !errors.Is(err, errUnsupportedPlatform) {
+		t.Errorf("renameNoReplaceAt: %v", err)
+	}
 	if err := platformCheck(); !errors.Is(err, errUnsupportedPlatform) || CodeOf(err) != CodeIO {
 		t.Errorf("platformCheck: %v", err)
 	}

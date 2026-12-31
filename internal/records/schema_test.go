@@ -118,6 +118,16 @@ func validCases(t *testing.T, k Kind) []schemaCase {
 		add("all parts", "/payload/retrospective", "set", obj{"worked": "a", "didnt_work": "b", "suggestions": "c"})
 		add("text 8192", "/payload/retrospective/worked", "set", strings.Repeat("w", 8192))
 		add("empty parts", "/payload/retrospective", "set", obj{"worked": "", "didnt_work": "", "suggestions": ""})
+	case KindSteeringRecheck:
+		add("sequence 99", "/sequence", "set", 99)
+		add("fail", "/payload/guides/0/checks/0/result", "set", "fail")
+		add("not-run", "/payload/guides/0/checks/0/result", "set", "not-run")
+		add("vcs none", "/payload/reviewed/code_revision", "set", obj{"vcs": "none", "commit": "", "dirty": true})
+		add("two checks", "/payload/guides/0/checks", "set", list(
+			obj{"id": "CHK-1", "result": "pass", "evidence": "a"}, obj{"id": "CHK-2", "result": "fail", "evidence": "b"}))
+		add("two artifacts", "/bindings/artifacts", "set", list(
+			obj{"path": "a.bin", "sha256": hex64('1')}, obj{"path": "b.bin", "sha256": hex64('2')}))
+		add("evidence 8192", "/payload/guides/0/checks/0/evidence", "set", strings.Repeat("e", 8192))
 	}
 	return cs
 }
@@ -266,6 +276,43 @@ func invalidCases(t *testing.T, k Kind) []schemaCase {
 		add("retro extra", "/payload/retrospective/x", "set", "x")
 		add("retro 8193", "/payload/retrospective/suggestions", "set", strings.Repeat("s", 8193))
 		add("retro number", "/payload/retrospective/worked", "set", 1)
+	case KindSteeringRecheck:
+		add("sequence 0", "/sequence", "set", 0)
+		add("sequence 100", "/sequence", "set", 100)
+		add("sequence float", "/sequence", "set", 1.5)
+		add("sequence missing", "/sequence", "del", nil)
+		add("bindings missing", "/bindings", "del", nil)
+		add("bindings extra", "/bindings/extra", "set", 1)
+		add("bindings empty", "/bindings/artifacts", "set", list())
+		add("bindings bad sha", "/bindings/artifacts/0/sha256", "set", "x")
+		add("bindings artifact extra", "/bindings/artifacts/0/description", "set", "d")
+		add("payload sequence", "/payload/sequence", "set", 1)
+		add("payload bindings", "/payload/bindings", "set", obj{"artifacts": list()})
+		add("guide ref", "/payload/guides/0/ref", "set", "steering:pcb-example@1.1.0#cad-review-checklist")
+		add("guides empty", "/payload/guides", "set", list())
+		add("guide no package", "/payload/guides/0/package", "del", nil)
+		add("guide no document", "/payload/guides/0/document", "del", nil)
+		add("guide package upper", "/payload/guides/0/package", "set", "PCB")
+		add("guide document slash", "/payload/guides/0/document", "set", "a/b")
+		add("guide path empty", "/payload/guides/0/path", "set", "")
+		add("guide path 1025", "/payload/guides/0/path", "set", strings.Repeat("p", 1025))
+		add("guide sha short", "/payload/guides/0/sha256", "set", "abc")
+		add("checks empty", "/payload/guides/0/checks", "set", list())
+		add("check result", "/payload/guides/0/checks/0/result", "set", "skipped")
+		add("check evidence empty", "/payload/guides/0/checks/0/evidence", "set", "")
+		add("check evidence 8193", "/payload/guides/0/checks/0/evidence", "set", strings.Repeat("e", 8193))
+		add("check id bad", "/payload/guides/0/checks/0/id", "set", "-x")
+		add("check extra", "/payload/guides/0/checks/0/command", "set", "go test")
+		add("reviewed missing", "/payload/reviewed/report_sha256", "del", nil)
+		add("reviewed code", "/payload/reviewed/code_revision/vcs", "set", "x")
+		add("reviewed extra", "/payload/reviewed/round", "set", 1)
+		add("guides 501", "/payload/guides", "set", func() []any {
+			a := make([]any, 501)
+			for i := range a {
+				a[i] = recheckPayload()["guides"].([]any)[0]
+			}
+			return a
+		}())
 	}
 	return cs
 }

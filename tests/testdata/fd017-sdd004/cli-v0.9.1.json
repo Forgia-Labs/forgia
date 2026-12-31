@@ -1,0 +1,289 @@
+{
+ "reference": {
+  "binary": "forgia v0.9.1 (release binary)",
+  "sha256": "bb73544516772989ab00c97b85ca6eed4c7b414ed8517c288036c1922e982243"
+ },
+ "commands": {
+  "(root)": [
+   "--help",
+   "-h"
+  ],
+  "archive": [
+   "--help",
+   "-h"
+  ],
+  "archive extract": [
+   "--help",
+   "--json",
+   "--release",
+   "--to",
+   "-h"
+  ],
+  "archive pack": [
+   "--all",
+   "--help",
+   "--json",
+   "--lock-wait",
+   "--prune",
+   "-h"
+  ],
+  "archive recover": [
+   "--help",
+   "--json",
+   "--lock-wait",
+   "-h"
+  ],
+  "archive release": [
+   "--help",
+   "-h"
+  ],
+  "archive release create": [
+   "--help",
+   "--items-file",
+   "--json",
+   "--lock-wait",
+   "--summary",
+   "--summary-file",
+   "-h"
+  ],
+  "archive release show": [
+   "--help",
+   "--json",
+   "-h"
+  ],
+  "archive repack": [
+   "--all",
+   "--help",
+   "--json",
+   "--lock-wait",
+   "-h"
+  ],
+  "archive resolve": [
+   "--help",
+   "--json",
+   "--release",
+   "-h"
+  ],
+  "archive verify": [
+   "--deep",
+   "--help",
+   "--json",
+   "--lock-wait",
+   "-h"
+  ],
+  "attempt": [
+   "--help",
+   "-h"
+  ],
+  "attempt decide": [
+   "--help",
+   "--json",
+   "--payload",
+   "-h"
+  ],
+  "attempt list": [
+   "--help",
+   "--json",
+   "-h"
+  ],
+  "attempt open": [
+   "--actor",
+   "--actor-kind",
+   "--attempt",
+   "--bundle-sha256",
+   "--contract-revision",
+   "--harness",
+   "--help",
+   "--json",
+   "--model",
+   "--session",
+   "--supersedes",
+   "-h"
+  ],
+  "attempt render": [
+   "--help",
+   "--json",
+   "-h"
+  ],
+  "attempt repair": [
+   "--help",
+   "--json",
+   "-h"
+  ],
+  "attempt report": [
+   "--help",
+   "--json",
+   "--payload",
+   "-h"
+  ],
+  "attempt review": [
+   "--help",
+   "--json",
+   "--payload",
+   "-h"
+  ],
+  "attempt show": [
+   "--help",
+   "--json",
+   "--part",
+   "-h"
+  ],
+  "contract": [
+   "--help",
+   "-h"
+  ],
+  "contract create": [
+   "--actor",
+   "--actor-kind",
+   "--contract",
+   "--harness",
+   "--help",
+   "--json",
+   "--model",
+   "--rationale",
+   "--rationale-file",
+   "--session",
+   "-h"
+  ],
+  "contract export": [
+   "--help",
+   "--json",
+   "--out",
+   "-h"
+  ],
+  "contract repair": [
+   "--help",
+   "--json",
+   "-h"
+  ],
+  "contract revalidate": [
+   "--actor",
+   "--actor-kind",
+   "--expected-revision",
+   "--harness",
+   "--help",
+   "--json",
+   "--model",
+   "--session",
+   "-h"
+  ],
+  "contract show": [
+   "--help",
+   "--json",
+   "--part",
+   "-h"
+  ],
+  "contract update": [
+   "--actor",
+   "--actor-kind",
+   "--contract",
+   "--expected-markdown-revision",
+   "--expected-revision",
+   "--harness",
+   "--help",
+   "--json",
+   "--model",
+   "--rationale",
+   "--rationale-file",
+   "--session",
+   "-h"
+  ],
+  "contract validate": [
+   "--help",
+   "--json",
+   "-h"
+  ],
+  "doctor": [
+   "--help",
+   "-h"
+  ],
+  "init": [
+   "--dir",
+   "--help",
+   "-h"
+  ],
+  "lifecycle": [
+   "--help",
+   "-h"
+  ],
+  "lifecycle set": [
+   "--actor",
+   "--actor-kind",
+   "--expected-revision",
+   "--harness",
+   "--help",
+   "--json",
+   "--model",
+   "--reason",
+   "--review-ref",
+   "--reviewer",
+   "--reviewer-kind",
+   "--session",
+   "--to",
+   "-h"
+  ],
+  "lifecycle show": [
+   "--help",
+   "--json",
+   "-h"
+  ],
+  "mcp": [
+   "--help",
+   "-h"
+  ],
+  "mcp serve": [
+   "--authoring",
+   "--help",
+   "--project-root",
+   "--role",
+   "-h"
+  ],
+  "sdd": [
+   "--help",
+   "-h"
+  ],
+  "sdd finalize": [
+   "--help",
+   "--json",
+   "--payload",
+   "-h"
+  ],
+  "skill": [
+   "--help",
+   "--json",
+   "--model",
+   "--profile",
+   "--project-root",
+   "--timeout",
+   "-h"
+  ],
+  "skill show": [
+   "--help",
+   "-h"
+  ],
+  "skills": [
+   "--help",
+   "-h"
+  ],
+  "status": [
+   "--help",
+   "-h"
+  ],
+  "sync": [
+   "--direction",
+   "--help",
+   "--pull",
+   "--push",
+   "-h"
+  ],
+  "validate": [
+   "--help",
+   "--json",
+   "-h"
+  ],
+  "version": [
+   "--help",
+   "-h"
+  ]
+ }
+}

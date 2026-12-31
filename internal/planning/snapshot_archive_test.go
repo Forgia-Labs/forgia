@@ -35,7 +35,7 @@ func (p *project) abs(rel string) string { return filepath.Join(p.root, filepath
 
 func (p *project) snap() snapshot {
 	p.t.Helper()
-	s, err := takeSnapshot(p.root)
+	s, err := takeSnapshot(p.root, false)
 	if err != nil {
 		p.t.Fatal(err)
 	}

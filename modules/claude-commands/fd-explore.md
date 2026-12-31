@@ -5,12 +5,12 @@ Load context for working on a Feature Design.
 Given FD identifier: $ARGUMENTS
 
 1. Read the specified FD file from `.forgia/fd/FD-NNN*.md`
-2. Read the dev-guide files:
-   - `.forgia/dev-guide/coding-conventions.md`
-   - `.forgia/dev-guide/commit-conventions.md`
-   - `.forgia/dev-guide/review-process.md`
-3. Read principles from `.forgia/dev-guide/principles/` (clean-code, SOLID, design-patterns)
-4. Read language-specific conventions from `.forgia/dev-guide/lang/` — load all files present
+2. Read the general conventions from the guides listed in the authoring context:
+   - the coding conventions
+   - the commit conventions
+   - the review process
+3. Read principles from the guides listed in the authoring context (clean-code, SOLID, design-patterns)
+4. Read language-specific conventions from the guides listed in the authoring context — load all language guides listed there
 5. Read the constitution: `.forgia/constitution.md`
 4. Read any related SDDs in `.forgia/sdd/FD-NNN/` if they exist
 5. Summarize:

@@ -192,6 +192,48 @@ type FinalizationDoc struct {
 	Payload FinalizationPayload `json:"payload"`
 }
 
+// RecheckCheck is one check of a guide in a steering recheck.
+type RecheckCheck struct {
+	ID       string `json:"id"`
+	Result   string `json:"result"`
+	Evidence string `json:"evidence"`
+}
+
+// RecheckGuide is one guide revision a steering recheck was made against.
+type RecheckGuide struct {
+	Package  string         `json:"package"`
+	Document string         `json:"document"`
+	Path     string         `json:"path"`
+	SHA256   string         `json:"sha256"`
+	Checks   []RecheckCheck `json:"checks"`
+}
+
+// RecheckPayload is the client part of steering-recheck-NNNNNN.json.
+type RecheckPayload struct {
+	Attempt  string         `json:"attempt"`
+	Actor    contract.Actor `json:"actor"`
+	Reviewed struct {
+		ContractRevision string       `json:"contract_revision"`
+		CodeRevision     CodeRevision `json:"code_revision"`
+		ReportSHA256     string       `json:"report_sha256"`
+	} `json:"reviewed"`
+	Guides []RecheckGuide `json:"guides"`
+}
+
+// RecheckBindings are the server-computed digests of a steering recheck: the
+// reported local artifacts as verified when the recheck was recorded.
+type RecheckBindings struct {
+	Artifacts []FileDigest `json:"artifacts"`
+}
+
+// RecheckDoc is steering-recheck-NNNNNN.json.
+type RecheckDoc struct {
+	Head
+	Payload  RecheckPayload  `json:"payload"`
+	Sequence int             `json:"sequence"`
+	Bindings RecheckBindings `json:"bindings"`
+}
+
 // Kit bundles what every operation needs: the contract Env (Validator, Checks
 // and a Derived that should be the records Derived) and the record schemas. It
 // is built once per process; no code path compiles validators twice.
@@ -230,7 +272,8 @@ type Result struct {
 	Written, ViewStale                                           bool
 	Record                                                       map[string]any
 	Warnings                                                     []string
-	// Sequence and BundleSHA256 are set for attempt_open.
+	// Sequence and BundleSHA256 are set for attempt_open; Sequence also for a
+	// steering recheck.
 	Sequence     int
 	BundleSHA256 string
 }

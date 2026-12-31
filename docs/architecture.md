@@ -143,7 +143,7 @@ responsibility of the environment in which you run the harness or executor.
   input, `3` conflict, `4` policy, vault, format or I/O failure.
 - **MCP, ordinary mode** (`forgia mcp serve`, current directory): requires an existing vault
   and valid policy; exposes the FD/SDD read, list, create, update and validate
-  tools, the paired-contract, lifecycle, attempt and archive-read tools (30 ordinary vault tools; `--role executor|reviewer|coordinator` restricts them, a convenience and not a security boundary), subprocess providers configured under `[mcp]` and `[knowledge]` in the
+  tools, the paired-contract, lifecycle, attempt and archive-read tools (31 ordinary vault tools; `--role executor|reviewer|coordinator` restricts them, a convenience and not a security boundary), subprocess providers configured under `[mcp]` and `[knowledge]` in the
   project config, and the embedded methods as MCP tools.
 - **MCP, authoring mode** (`--authoring --project-root ABS`): binds one explicit
   root, registers exactly 20 authoring tools (init, authoring context,

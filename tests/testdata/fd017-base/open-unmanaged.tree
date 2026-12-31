@@ -1,0 +1,29 @@
+d .forgia
+d .forgia/architecture
+d .forgia/contexts
+d .forgia/fd
+d .forgia/fd/_templates
+d .forgia/guardrails
+d .forgia/learnings
+d .forgia/ops
+d .forgia/ops/_templates
+d .forgia/sdd
+d .forgia/sdd/_templates
+f .forgia/.gitignore edb3664272c4cae27214cc366e476ac8088491cd20e7db4bc1606e9dcebfb4c5
+f .forgia/_dashboard.md f557fd001f7747eced5aedb2125fe17f7a9e4a1f4dec355de3d25aecdcf9c7c3
+f .forgia/architecture/constraints.yaml 162675e5be98266bc34bad3cd35bc00c5595e71fd31734636a090b37d39c8227
+f .forgia/architecture/containers.yaml 59abf8201a5c548cde3a1be68dea45ebeaaa307fb02e80dfee18b46d8b2cc975
+f .forgia/architecture/glossary.yaml 4c13fb5c29060d154a7058bb17d979e9e6f23ea00fec072fbd54c08a3b79e19e
+f .forgia/architecture/quality-attributes.yaml 05781b12d5710461374b8bcb29e5c11df1545ea4d1780954011530aa76afb024
+f .forgia/architecture/system-context.yaml ad8f4542f27ea0a5f4965dbde47fae54748badc10265836f96c22a46792d1fe7
+f .forgia/architecture/technology-decisions.yaml 6a8d355b824d70f937377129a4b26a692653535958ecea3e784811b60ab31331
+f .forgia/config.toml 8cef092a889c088b6dc60b58f14af6b0d8c46f5120b3d1915b55710b233654a9
+f .forgia/constitution.md 33a509d1e4d744f91c2a58b1704ac3163c6454f8b3577ed3037d21dd88916d8a
+f .forgia/contexts/_template.yaml 60f2250aa210573c3cf331abd3b962f2d39fc5a43fa20aa848620bfc2be142a6
+f .forgia/fd/_templates/fd-template.md aa71e645c17ebf43edda39639d9b69f3a94bdf296ba4523a94916ac0b337e583
+f .forgia/guardrails/deny.toml aabe342ccbfb6ed07aa86631048d57fe42d6b01eb90934ac9f0edbb80a0aa03b
+f .forgia/guardrails/ignore 9e8af86ce57d4557896eda99b3c50a99de767a4ddd3d7f059ea3463642d5a5fa
+f .forgia/learnings/_template.yaml 6e93547592c99dedb5dfc4eb0611eefb216a64bac172fdafda8538c2e64ecb0e
+f .forgia/ops/_templates/ops-task.md 7e2111dc14765147bf7deb490f58e9583abb6dc93d343e6df6bd1a97e608ba27
+f .forgia/sdd/_templates/sdd-template.md d5cdc9f4d1306bf18a1e60b4e77c8682b4a640034cc156338bde8a0ec54ca8ba
+f .forgia/sdd/_templates/sdd-template.yaml af4a17a2aeef6cb814db61366f6c7e3cae20e3a23c119fb7e0d3f3972450cd06

@@ -100,8 +100,21 @@ func attemptPayload() obj {
 		"bundle_sha256": hex64('f'), "supersedes": "a-0"}
 }
 
+func recheckPayload() obj {
+	return obj{
+		"attempt": "a-1", "actor": actorObj("reviewer"),
+		"reviewed": obj{"contract_revision": hex64('a'), "code_revision": codeRev(), "report_sha256": hex64('d')},
+		"guides": list(obj{"package": "pcb-example", "document": "cad-review-checklist",
+			"path":   ".forgia/steering/pcb-example/1.1.0/guides/cad/review-checklist.md",
+			"sha256": hex64('7'),
+			"checks": list(obj{"id": "CHK-1", "result": "pass", "evidence": "checked the board"})}),
+	}
+}
+
 func validPayload(k Kind) obj {
 	switch k {
+	case KindSteeringRecheck:
+		return recheckPayload()
 	case KindAttempt:
 		return attemptPayload()
 	case KindReport:
@@ -124,6 +137,9 @@ func validRecord(k Kind) obj {
 			"files": list(obj{"path": "bundle.json", "sha256": hex64('f')}, obj{"path": "contract/SDD-001.json", "sha256": hex64('a')})}
 	case KindDecision:
 		d["bindings"] = obj{"contract_revision": hex64('a'), "report_sha256": hex64('d'), "review_sha256": list(hex64('1')), "code_revision": codeRev()}
+	case KindSteeringRecheck:
+		d["sequence"] = 1
+		d["bindings"] = obj{"artifacts": list(obj{"path": "build/board.zip", "sha256": hex64('5')})}
 	}
 	return clone(d)
 }

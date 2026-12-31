@@ -25,6 +25,9 @@ func (d *catalogDerived) AttemptsPresent(string, string) (bool, error)     { ret
 func (d *catalogDerived) UndecidedAttempt(string, string) (bool, error)    { return false, nil }
 func (d *catalogDerived) AcceptedFor(string, string, string) (bool, error) { return false, nil }
 func (d *catalogDerived) Finalized(string, string) (bool, error)           { return false, nil }
+func (d *catalogDerived) SteeringEvidence(string, string, string) (contract.SteeringEvidence, error) {
+	return contract.SteeringEvidence{}, nil
+}
 
 // Archived implements the selection rule of section 7: an item with terminal
 // finalized wins (greatest sequence among those), otherwise the greatest

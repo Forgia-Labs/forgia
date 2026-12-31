@@ -56,6 +56,10 @@ func (f *fakeDerived) Archived(id string) (string, string, bool, error) {
 	return it.rev, it.term, ok, f.rec("Archived")
 }
 
+func (f *fakeDerived) SteeringEvidence(string, string, string) (SteeringEvidence, error) {
+	return SteeringEvidence{}, f.rec("SteeringEvidence")
+}
+
 func (f *fakeDerived) called(name string) bool {
 	for _, c := range f.calls {
 		if c == name {

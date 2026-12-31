@@ -1010,6 +1010,47 @@ var pairedMethods = map[string][]string{
 // legacy lines that the nine methods are allowed to lose (replaced) in 0.9
 var allowedReplaced = map[string][]string{
 	"fd-close": {"Archive a completed Feature Design and update project records.", "3. Archive:"},
+	// FD-017 SDD-001: the ten lines that named a Dev Guide path
+	"fd-review": {
+		"3. Read the dev-guide conventions from `.forgia/dev-guide/` (general files)",
+		"4. Read principles from `.forgia/dev-guide/principles/` (clean-code, SOLID, design-patterns)",
+		"5. Read language-specific conventions from `.forgia/dev-guide/lang/` — load ALL files present (they were auto-detected during `forgia init`)",
+	},
+	"fd-verify": {
+		"4. Read principles from `.forgia/dev-guide/principles/` (clean-code, SOLID, design-patterns)",
+		"5. Read language-specific conventions from `.forgia/dev-guide/lang/` — use them to validate code style and patterns",
+	},
+	"fd-new": {
+		"     - `.forgia/dev-guide/**/*.md`",
+	},
+	"fd-sdd": {
+		"5. Read the dev-guide from `.forgia/dev-guide/` (general files)",
+		"6. Read principles from `.forgia/dev-guide/principles/` (clean-code, SOLID, design-patterns)",
+		"7. Read language-specific conventions from `.forgia/dev-guide/lang/` — load only the files relevant to each SDD's language/stack",
+		"     - **Best Practices**: from dev-guide + constitution + language conventions from `lang/`",
+	},
+}
+
+// the one line that replaces each of the ten FD-017 lines above, in order
+var allowedAdded = map[string][]string{
+	"fd-review": {
+		"3. Read the general conventions from the guides listed in the authoring context (general files)",
+		"4. Read principles from the guides listed in the authoring context (clean-code, SOLID, design-patterns)",
+		"5. Read language-specific conventions from the guides listed in the authoring context — load ALL language guides listed there",
+	},
+	"fd-verify": {
+		"4. Read principles from the guides listed in the authoring context (clean-code, SOLID, design-patterns)",
+		"5. Read language-specific conventions from the guides listed in the authoring context — use them to validate code style and patterns",
+	},
+	"fd-new": {
+		"     - the guides listed in the authoring context",
+	},
+	"fd-sdd": {
+		"5. Read the general conventions from the guides listed in the authoring context (general files)",
+		"6. Read principles from the guides listed in the authoring context (clean-code, SOLID, design-patterns)",
+		"7. Read language-specific conventions from the guides listed in the authoring context — load only the guides relevant to each SDD's language/stack",
+		"     - **Best Practices**: from the guides listed in the authoring context + constitution + the language conventions among those guides",
+	},
 }
 
 func lines(s string) []string { return strings.Split(s, "\n") }
@@ -1060,6 +1101,10 @@ func TestFD012DocsMethodsKeepLegacyTextAndAddPairedBranch(t *testing.T) {
 			for _, l := range old {
 				oldSet[l]++
 			}
+			added := map[string]int{}
+			for _, l := range allowedAdded[name] {
+				added[l]++
+			}
 			for i, l := range now {
 				if i >= start && i < end {
 					continue
@@ -1069,6 +1114,10 @@ func TestFD012DocsMethodsKeepLegacyTextAndAddPairedBranch(t *testing.T) {
 					continue
 				}
 				if l == "Close a completed Feature Design and update project records." || l == "3. Close:" {
+					continue
+				}
+				if added[l] > 0 {
+					added[l]--
 					continue
 				}
 				t.Errorf("line %d added outside the paired section: %q", i+1, l)

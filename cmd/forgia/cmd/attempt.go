@@ -71,6 +71,7 @@ stdout). Exit codes: 0 success, 1 precondition failed or records not verified,
 		newAttemptPayloadCmd("report", "Record the executor report of an attempt", mcp.RecordsOps.Report),
 		newAttemptPayloadCmd("review", "Record one review round of an attempt", mcp.RecordsOps.Review),
 		newAttemptPayloadCmd("decide", "Record the accept or reject decision of an attempt", mcp.RecordsOps.Decide),
+		newAttemptPayloadCmd("steering-recheck", "Record a steering recheck of a delivered attempt (needs a steering selection)", mcp.RecordsOps.SteeringRecheck),
 		newAttemptShowCmd(), newAttemptListCmd(), newAttemptRenderCmd(), newAttemptRepairCmd())
 	return c
 }
@@ -305,6 +306,9 @@ func showText(w io.Writer, v map[string]any) {
 		fmt.Fprintf(w, "  %-22s %s\n", str(m, "file"), str(m, "sha256"))
 	}
 	fmt.Fprintf(w, "  verified: %v\n", v["verified"])
+	if sv, ok := v["steering_verification"].(map[string]any); ok {
+		fmt.Fprintf(w, "  steering verification: %s\n", str(sv, "status"))
+	}
 	if stale, _ := v["view_stale"].(bool); stale {
 		fmt.Fprintln(w, "  view_stale: true (run forgia attempt render)")
 	}

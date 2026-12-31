@@ -47,8 +47,10 @@ type Store struct {
 	root     *os.Root
 	dir      *os.File
 
-	hook    FaultHook // nil outside fault-injection tests
-	derived bool      // derived stores share handles and never close them
+	hook    FaultHook    // nil outside fault-injection tests
+	observe LockObserver // nil outside tests of the lock path
+	owners  OwnerReader  // nil outside tests of the staged ownership check
+	derived bool         // derived stores share handles and never close them
 }
 
 // Document is the exact stored bytes of one file and their revision.
@@ -317,7 +319,7 @@ func (s *Store) ReadFile(_ context.Context, rel string, max int64) (Document, er
 	if err != nil {
 		return Document{}, err
 	}
-	if err := denyRead(g, rel); err != nil {
+	if err := s.allowRead(g, rel); err != nil {
 		return Document{}, err
 	}
 	data, err := s.readRaw(rel, max)
@@ -339,9 +341,14 @@ func (s *Store) ReadDir(_ context.Context, rel string) ([]DirEntry, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := denyRead(g, rel); err != nil {
+	if err := s.allowRead(g, rel); err != nil {
 		return nil, err
 	}
+	return s.readDirRaw(rel)
+}
+
+// readDirRaw lists a directory without consulting the policy (the caller did).
+func (s *Store) readDirRaw(rel string) ([]DirEntry, error) {
 	if err := s.noSymlinks(rel); err != nil {
 		return nil, err
 	}
@@ -388,6 +395,9 @@ func (s *Store) Exists(rel string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	if err := s.backupClosed(rel); err != nil {
+		return false, err
+	}
 	if err := s.noSymlinks(rel); err != nil {
 		return false, err
 	}
@@ -410,7 +420,7 @@ func (s *Store) CheckRead(rel string) error {
 	if err != nil {
 		return err
 	}
-	return denyRead(g, rel)
+	return s.allowRead(g, rel)
 }
 
 // Tx is a locked mutation scope. It reads, creates and replaces documents
@@ -460,26 +470,83 @@ func (s *Store) WithLock(ctx context.Context, fn func(tx *Tx) error) (err error)
 // lockWait elapses. On success the caller owns the open, locked file; on error
 // the file is closed. busy is the conflict message, what names the lock in
 // I/O error messages.
+//
+// A vault whose migration is not completed refuses the writer with the
+// migration_pending conflict: the state is checked before the lock file is
+// opened or created, so a refused writer leaves nothing behind, and again
+// after the lock is acquired. The file that is held must be the lock file of
+// the current .forgia; when the vault was exchanged while the writer waited,
+// the acquisition is repeated on the lock file that is there now.
 func (s *Store) acquireLock(ctx context.Context, rel, busy, what string) (*os.File, error) {
-	f, err := s.openLock(rel)
-	if err != nil {
-		return nil, err
-	}
+	return s.acquire(ctx, rel, busy, what, false)
+}
+
+// acquire is acquireLock. migration is true only for `forgia migration
+// apply`, which is the writer of a vault that is not completed: the
+// pending-state refusal is left out for it and nothing else.
+func (s *Store) acquire(ctx context.Context, rel, busy, what string, migration bool) (*os.File, error) {
 	waitCtx, cancel := context.WithTimeout(ctx, lockWait)
 	defer cancel()
+	release := func(f *os.File) {
+		_ = unlockFile(f)
+		_ = f.Close()
+	}
+	for {
+		if !migration {
+			if err := s.refusePending(ctx); err != nil {
+				return nil, err
+			}
+		}
+		s.observed("lock.before_open")
+		f, err := s.openLock(rel)
+		if err != nil {
+			return nil, err
+		}
+		if err := s.waitLock(waitCtx, f, busy, what); err != nil {
+			return nil, err
+		}
+		current, err := s.lockIsCurrent(f, rel)
+		if err == nil && current && !migration {
+			err = s.refusePending(ctx)
+		}
+		if err != nil {
+			release(f)
+			return nil, err
+		}
+		if current {
+			s.observed("lock.acquired")
+			return f, nil
+		}
+		// The held file is the lock of a vault that was moved away.
+		release(f)
+		s.observed("lock.retry")
+		if waitCtx.Err() != nil {
+			return nil, newError(CodeConflict, waitCtx.Err(), "%s", busy)
+		}
+	}
+}
+
+// waitLock polls for the exclusive flock on f until ctx is done. On an error
+// f is closed.
+func (s *Store) waitLock(ctx context.Context, f *os.File, busy, what string) error {
+	waiting := false
 	for {
 		ok, lerr := tryLockFile(f)
 		if lerr != nil {
 			_ = f.Close()
-			return nil, newError(CodeIO, lerr, "acquire %s lock", what)
+			return newError(CodeIO, lerr, "acquire %s lock", what)
 		}
 		if ok {
-			return f, nil
+			return nil
+		}
+		if !waiting {
+			waiting = true
+			s.observed("lock.wait")
 		}
 		select {
-		case <-waitCtx.Done():
+		case <-ctx.Done():
 			_ = f.Close()
-			return nil, newError(CodeConflict, waitCtx.Err(), "%s", busy)
+			return newError(CodeConflict, ctx.Err(), "%s", busy)
 		case <-time.After(10 * time.Millisecond):
 		}
 	}
@@ -497,7 +564,7 @@ func (s *Store) openLock(lockRel string) (*os.File, error) {
 				return nil, newError(CodeConflict, nil, "lock path is not a regular file")
 			}
 			if before.Mode().Perm()&0o077 != 0 {
-				return nil, newError(CodeConflict, nil, "existing lock file is not owner-only (mode %o); it was not modified", before.Mode().Perm())
+				return nil, newError(CodeConflict, nil, "existing lock file is not owner-only (mode %o); it was not modified; %s", before.Mode().Perm(), lockRepair)
 			}
 			f, err := s.root.OpenFile(lockRel, os.O_RDWR|noBlockFlag, 0)
 			if err != nil {
@@ -531,10 +598,10 @@ func (tx *Tx) checkMutation(rel string) error {
 	if err != nil {
 		return err
 	}
-	if err := denyWrite(g, rel); err != nil {
+	if err := tx.allowWrite(g, rel); err != nil {
 		return err
 	}
-	return denyRead(g, rel)
+	return tx.allowRead(g, rel)
 }
 
 func (tx *Tx) ensureParents(rel string) error {

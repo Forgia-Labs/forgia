@@ -19,7 +19,8 @@ Scaffold a Forgia vault in the current project.
        commit-conventions.md
        review-process.md
    ```
-4. Copy templates from the forgia repo's `modules/vault-template/` directory
+   The `dev-guide/` entry belongs to an unmanaged vault only. A managed vault (`forgia init --steering`, which writes `.forgia/steering.toml`) has no Dev Guide: its guides come from steering packages (`forgia steering`).
+4. Copy templates from the forgia repo's `modules/vault-template/` directory (for a managed vault, every template except `dev-guide/`)
 5. If the forgia repo is not found, use the built-in templates embedded in this command
 6. Resolve document language from an explicit user/project decision or existing
    project documentation and vault content; ask once if no convention is clear.

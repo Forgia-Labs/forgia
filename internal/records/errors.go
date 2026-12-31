@@ -55,6 +55,13 @@ const (
 	RuleTempLeftover          = "temp_leftover"
 	RuleUnexpectedEntry       = "unexpected_entry"
 	RuleViewStale             = "view_stale"
+
+	// Steering recheck (FD-015). The two steering_* names are the rule names
+	// of the selection side (contract.RuleSteeringUnselected, ...Unresolved).
+	RuleRecheckInvalid     = "recheck_invalid"
+	RuleRecheckNotEligible = "recheck_not_eligible"
+	RuleRecheckGuide       = "recheck_guide"
+	RuleMaxRechecks        = "max_rechecks"
 )
 
 // conflictRules are the blocker rule IDs of the conflict class (FD-012

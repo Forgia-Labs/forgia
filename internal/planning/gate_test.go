@@ -57,12 +57,12 @@ func diffRun(t *testing.T, method string, setup map[string]string, mutate func(p
 	for rel, c := range setup {
 		p.write(rel, c)
 	}
-	before, err := takeSnapshot(p.root)
+	before, err := takeSnapshot(p.root, false)
 	if err != nil {
 		t.Fatal(err)
 	}
 	mutate(p)
-	after, err := takeSnapshot(p.root)
+	after, err := takeSnapshot(p.root, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -438,7 +438,7 @@ func TestSnapshotLimitsStayTheSameWithPairedFiles(t *testing.T) {
 	for rel, c := range pairFiles(gFD, "FD-1", plannedLC()) {
 		p.write(rel, c)
 	}
-	snap, err := takeSnapshot(p.root)
+	snap, err := takeSnapshot(p.root, false)
 	if err != nil || !snap.skipped || len(snap.entries) != 0 {
 		t.Fatalf("snapshot over the file limit must be skipped: %+v %v", snap, err)
 	}

@@ -1,0 +1,2 @@
+isError
+{"error":{"code":"invalid_input","message":"kind must be architecture, fd, sdd or contract"}}

@@ -127,7 +127,10 @@ func serveAuthoring(ctx context.Context, root string, in io.Reader, out io.Write
 		return fmt.Errorf("mcp serve: inspect vault: %w", err)
 	}
 	registry := mcp.NewProviderRegistry()
-	registry.Register(mcp.NewVaultProvider(store, mcp.ModeAuthoring, nil))
+	// The authoring context of a managed vault lists the verified steering
+	// index (FD-017); the contract environment of authoring mode still has no
+	// steering view.
+	registry.Register(mcp.NewVaultProvider(store, mcp.ModeAuthoring, nil, mcp.WithGuideIndex(steeringFor(ctx))))
 	server := mcp.NewMCPServer(mcp.NewStdioTransport(in, out), registry, nil, Version)
 	logger.InfoContext(ctx, "starting MCP server on stdio", "root", store.RootPath())
 	return finishServe(ctx, logger, server.Serve(ctx))
@@ -167,7 +170,7 @@ func serveOrdinaryRole(ctx context.Context, in io.Reader, out io.Writer, role mc
 
 	if role != "" {
 		registry := mcp.NewProviderRegistry()
-		registry.Register(mcp.NewVaultProvider(store, mcp.ModeOrdinary, nil))
+		registry.Register(mcp.NewVaultProvider(store, mcp.ModeOrdinary, nil, mcp.WithSteering(defaultSteering())))
 		restricted, err := mcp.RestrictRole(registry, role)
 		if err != nil {
 			return fmt.Errorf("mcp serve: %w", err)
@@ -206,7 +209,7 @@ func serveOrdinaryRole(ctx context.Context, in io.Reader, out io.Writer, role mc
 	logger.InfoContext(ctx, "composite skills registered")
 
 	// 7. Register the policy-aware vault provider (FD/SDD tools).
-	providers.Register(mcp.NewVaultProvider(store, mcp.ModeOrdinary, providers))
+	providers.Register(mcp.NewVaultProvider(store, mcp.ModeOrdinary, providers, mcp.WithSteering(defaultSteering())))
 	logger.InfoContext(ctx, "vault provider registered")
 
 	// 8. Create MCP server and serve until signal or stdin EOF.

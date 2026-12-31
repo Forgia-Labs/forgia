@@ -69,7 +69,7 @@ func TestRoleToolSetsAreComputedFromTools(t *testing.T) {
 	}
 	want := map[Role][]string{
 		RoleExecutor:    append(slices.Clone(reads), "contract_validate", "contract_export", "attempt_report"),
-		RoleReviewer:    append(slices.Clone(reads), "contract_validate", "attempt_review"),
+		RoleReviewer:    append(slices.Clone(reads), "contract_validate", "attempt_review", "attempt_steering_recheck"),
 		RoleCoordinator: all,
 	}
 	for role, names := range want {
@@ -97,6 +97,17 @@ func TestRoleToolSetsAreComputedFromTools(t *testing.T) {
 			}
 		}
 	}
+	// the steering recheck is a reviewer record: the executor never sees it
+	exec, _ := RestrictRole(reg, RoleExecutor)
+	if slices.Contains(sortedWire(exec), ToolName("vault", "attempt_steering_recheck")) {
+		t.Error("the executor sees attempt_steering_recheck")
+	}
+	for _, role := range []Role{RoleReviewer, RoleCoordinator} {
+		r, _ := RestrictRole(reg, role)
+		if !slices.Contains(sortedWire(r), ToolName("vault", "attempt_steering_recheck")) {
+			t.Errorf("%s does not see attempt_steering_recheck", role)
+		}
+	}
 }
 
 func TestRoleHiddenToolEqualsUnknownTool(t *testing.T) {
@@ -106,7 +117,7 @@ func TestRoleHiddenToolEqualsUnknownTool(t *testing.T) {
 		t.Fatal(err)
 	}
 	// a hidden vault tool: Call is ErrUnknownTool, Resolve is unresolved, like an unknown name
-	for _, hidden := range []string{"attempt_open", "attempt_review", "lifecycle_set", "status"} {
+	for _, hidden := range []string{"attempt_open", "attempt_review", "attempt_steering_recheck", "lifecycle_set", "status"} {
 		name := ToolName("vault", hidden)
 		if _, err := r.Call(context.Background(), name, map[string]any{}); !errors.Is(err, ErrUnknownTool) {
 			t.Errorf("%s Call: %v", hidden, err)

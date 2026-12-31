@@ -34,7 +34,7 @@ For each SDD to analyze:
 2. Read the parent FD file from `.forgia/fd/FD-NNN*.md`
 3. Read `.forgia/constitution.md`
 4. Read `.forgia/guardrails/deny.toml`
-5. Read all files in `.forgia/dev-guide/` and `.forgia/dev-guide/principles/` and `.forgia/dev-guide/lang/`
+5. Read the project guides. In a managed vault (`.forgia/steering.toml` exists) list the resolved steering guides with `forgia steering resolve` (or read the `steering` index of `forgia_vault_authoring_context`) and read the guides this task needs at the listed paths. In an unmanaged vault read the vault's Dev Guide: all its general files, principles and language conventions
 6. Collect the list of context files from the SDD "Context" section (the file paths listed there)
 
 ### Step 2: Run 5 Analysis Passes

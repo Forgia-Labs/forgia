@@ -39,11 +39,11 @@ func InventoryOf(ctx context.Context, s *vault.Store, k Kit, fd, sdd string) (In
 		return inv, err
 	}
 	for _, a := range st.Attempts {
-		info := AttemptInfo{ID: a.ID, State: a.state(), Verified: a.verified(), Issues: a.issueList()}
+		info := AttemptInfo{ID: a.ID, State: a.state(), Verified: a.viewVerified(), Issues: a.viewIssues()}
 		if a.Doc != nil {
 			info.Sequence = a.Doc.Sequence
 		}
-		for _, rf := range append(append([]*recFile{a.Rec, a.Report}, a.Reviews...), a.Decision) {
+		for _, rf := range append(append(append([]*recFile{a.Rec, a.Report}, a.Reviews...), a.Decision), a.Rechecks...) {
 			if rf != nil && rf.Data != nil {
 				info.Files = append(info.Files, FileDigest{Path: a.Dir + "/" + rf.Name, SHA256: rf.SHA})
 			}
@@ -58,7 +58,7 @@ func InventoryOf(ctx context.Context, s *vault.Store, k Kit, fd, sdd string) (In
 	}
 	inv.Temps = st.Temps
 	inv.Finalized = st.finalized()
-	inv.Verified = !st.corrupt()
+	inv.Verified = !st.corrupt() && len(st.RecheckIssues) == 0
 	if inv.ViewStale, err = viewStale(ctx, s, k, st); err != nil {
 		return inv, err
 	}

@@ -143,7 +143,7 @@ func (s *Store) openReadChecked(rel string, max int64) (*os.File, fs.FileInfo, s
 	if err != nil {
 		return nil, nil, "", err
 	}
-	if err := denyRead(g, rel); err != nil {
+	if err := s.allowRead(g, rel); err != nil {
 		return nil, nil, "", err
 	}
 	f, fi, err := s.openRegular(rel, max)
@@ -278,7 +278,7 @@ func (tx *Tx) RemoveEmptyDir(_ context.Context, rel string) error {
 	if err != nil {
 		return err
 	}
-	if err := denyWrite(g, rel); err != nil {
+	if err := tx.allowWrite(g, rel); err != nil {
 		return err
 	}
 	if err := tx.noSymlinks(rel); err != nil {
@@ -565,6 +565,9 @@ func (tx *Tx) RemoveTemps(_ context.Context, dirRel string) (RemoveTempsResult, 
 		return out, err
 	}
 	if _, err := tx.Policy(); err != nil {
+		return out, err
+	}
+	if err := tx.backupClosed(dirRel); err != nil {
 		return out, err
 	}
 	if err := tx.noSymlinks(dirRel); err != nil {

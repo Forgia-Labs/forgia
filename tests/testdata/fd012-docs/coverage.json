@@ -57,6 +57,9 @@
     "attempt show": [
       "docs-site/content/docs/2.cli/11.attempt.md"
     ],
+    "attempt steering-recheck": [
+      "docs-site/content/docs/2.cli/11.attempt.md"
+    ],
     "contract": [
       "docs-site/content/docs/2.cli/09.contract.md"
     ],
@@ -102,6 +105,15 @@
     "mcp serve": [
       "docs-site/content/docs/2.cli/08.mcp.md"
     ],
+    "migration": [
+      "docs-site/content/docs/2.cli/15.migration.md"
+    ],
+    "migration apply": [
+      "docs-site/content/docs/2.cli/15.migration.md"
+    ],
+    "migration plan": [
+      "docs-site/content/docs/2.cli/15.migration.md"
+    ],
     "sdd": [
       "docs-site/content/docs/2.cli/12.finalize.md"
     ],
@@ -119,6 +131,33 @@
     ],
     "status": [
       "docs-site/content/docs/2.cli/03.status.md"
+    ],
+    "steering": [
+      "docs-site/content/docs/2.cli/14.steering.md"
+    ],
+    "steering activate": [
+      "docs-site/content/docs/2.cli/14.steering.md"
+    ],
+    "steering add": [
+      "docs-site/content/docs/2.cli/14.steering.md"
+    ],
+    "steering impact": [
+      "docs-site/content/docs/2.cli/14.steering.md"
+    ],
+    "steering init": [
+      "docs-site/content/docs/2.cli/14.steering.md"
+    ],
+    "steering install": [
+      "docs-site/content/docs/2.cli/14.steering.md"
+    ],
+    "steering resolve": [
+      "docs-site/content/docs/2.cli/14.steering.md"
+    ],
+    "steering restore": [
+      "docs-site/content/docs/2.cli/14.steering.md"
+    ],
+    "steering upgrade": [
+      "docs-site/content/docs/2.cli/14.steering.md"
     ],
     "sync": [
       "docs-site/content/docs/2.cli/07.sync.md"
@@ -161,6 +200,9 @@
       "docs-site/content/docs/3.mcp/2.paired-tools.md"
     ],
     "forgia_vault_attempt_review": [
+      "docs-site/content/docs/3.mcp/2.paired-tools.md"
+    ],
+    "forgia_vault_attempt_steering_recheck": [
       "docs-site/content/docs/3.mcp/2.paired-tools.md"
     ],
     "forgia_vault_authoring_context": [

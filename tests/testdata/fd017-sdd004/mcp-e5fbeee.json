@@ -1,0 +1,3836 @@
+{
+ "reference": {
+  "binary": "forgia built from commit e5fbeee (version dev)",
+  "sha256": "1ef56f6a93be6ddaceee342014a71308a04523dd66eeb3a7cdbd0e119e9d7acc"
+ },
+ "modes": {
+  "authoring": {
+   "forgia_vault_architecture_get": {
+    "description": "Read the six canonical architecture YAML slots (relative to .forgia, lexical order) with revisions and template/authored state, plus legacy-data conflict",
+    "inputSchema": {
+     "properties": {},
+     "type": "object"
+    },
+    "name": "forgia_vault_architecture_get"
+   },
+   "forgia_vault_architecture_write": {
+    "description": "Write one of the six canonical architecture YAML files under an expected revision; no other path is writable",
+    "inputSchema": {
+     "properties": {
+      "content": {
+       "description": "Complete UTF-8 YAML mapping document, at most 1 MiB; stored byte for byte",
+       "type": "string"
+      },
+      "expected_revision": {
+       "description": "Current revision (lowercase SHA-256 of the exact stored bytes) or \"absent\" for a file that does not exist",
+       "type": "string"
+      },
+      "mode": {
+       "description": "initialize creates an absent file or replaces an exact embedded template; update explicitly replaces authored content",
+       "enum": [
+        "initialize",
+        "update"
+       ],
+       "type": "string"
+      },
+      "path": {
+       "description": "Architecture file relative to .forgia",
+       "enum": [
+        "architecture/constraints.yaml",
+        "architecture/containers.yaml",
+        "architecture/glossary.yaml",
+        "architecture/quality-attributes.yaml",
+        "architecture/system-context.yaml",
+        "architecture/technology-decisions.yaml"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "path",
+      "content",
+      "expected_revision",
+      "mode"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_architecture_write"
+   },
+   "forgia_vault_authoring_context": {
+    "description": "Read the actual constitution, deny policy, guides and templates needed before authoring architecture, an FD or an SDD",
+    "inputSchema": {
+     "properties": {
+      "kind": {
+       "description": "Context family",
+       "enum": [
+        "architecture",
+        "fd",
+        "sdd",
+        "contract"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_authoring_context"
+   },
+   "forgia_vault_context_get": {
+    "description": "Read one bounded context (name) or every authored context (lexical order) from contexts/\u003cname\u003e.yaml with revisions and state",
+    "inputSchema": {
+     "properties": {
+      "name": {
+       "description": "Optional context name, ^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$, at most 80 characters",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "name": "forgia_vault_context_get"
+   },
+   "forgia_vault_context_write": {
+    "description": "Write contexts/\u003cname\u003e.yaml under an expected revision; the YAML name must equal the requested name",
+    "inputSchema": {
+     "properties": {
+      "content": {
+       "description": "Complete UTF-8 YAML mapping document, at most 1 MiB; stored byte for byte",
+       "type": "string"
+      },
+      "expected_revision": {
+       "description": "Current revision (lowercase SHA-256 of the exact stored bytes) or \"absent\" for a file that does not exist",
+       "type": "string"
+      },
+      "mode": {
+       "description": "initialize creates an absent file or replaces an exact embedded template; update explicitly replaces authored content",
+       "enum": [
+        "initialize",
+        "update"
+       ],
+       "type": "string"
+      },
+      "name": {
+       "description": "Context name, ^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$, at most 80 characters",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "content",
+      "expected_revision",
+      "mode"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_context_write"
+   },
+   "forgia_vault_contract_create": {
+    "description": "Create a paired FD or SDD contract (JSON plus generated Markdown plus lifecycle) from the input form of the v1 schemas; an identical repeat is a no-op",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "contract": {
+       "description": "Contract in input form (no markdown, inputs or guideline digests). MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      },
+      "rationale": {
+       "description": "Human rationale Markdown for the generated file",
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "contract",
+      "rationale",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_create"
+   },
+   "forgia_vault_contract_get": {
+    "description": "Get a paired contract: stored JSON, exact Markdown, effective status, author, revisions and findings",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_get"
+   },
+   "forgia_vault_contract_update": {
+    "description": "Replace the contract of a paired FD or SDD under the expected JSON revision",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "contract": {
+       "description": "Complete replacement contract in input form. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "expected_markdown_revision": {
+       "description": "Revision of the Markdown file as seen; supply it with a rationale to acknowledge a hand edit (default: the revision bound by the JSON)",
+       "type": "string"
+      },
+      "expected_revision": {
+       "description": "Current contract JSON revision (lowercase SHA-256)",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      },
+      "rationale": {
+       "description": "Replacement rationale; omitted keeps the current one",
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "contract",
+      "expected_revision",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_update"
+   },
+   "forgia_vault_contract_validate": {
+    "description": "Validate a paired contract read-only: schema, pair, lifecycle, staleness, permission narrowing and dependencies",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_validate"
+   },
+   "forgia_vault_fd_create": {
+    "description": "Create a complete Feature Design (planned, unreviewed) from a full Markdown body; create-only",
+    "inputSchema": {
+     "properties": {
+      "author": {
+       "description": "Author",
+       "type": "string"
+      },
+      "body": {
+       "description": "Complete Markdown body (no leading frontmatter)",
+       "type": "string"
+      },
+      "id": {
+       "description": "Optional explicit FD-\u003calnum\u003e identifier; recommended so a client can reconcile an uncertain create",
+       "type": "string"
+      },
+      "priority": {
+       "description": "Priority",
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": {
+       "description": "Title",
+       "type": "string"
+      },
+      "upstream_issue": {
+       "description": "Upstream issue link",
+       "type": "string"
+      }
+     },
+     "required": [
+      "title",
+      "body"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_create"
+   },
+   "forgia_vault_fd_get": {
+    "description": "Get a Feature Design with parsed frontmatter, exact body and revision",
+    "inputSchema": {
+     "properties": {
+      "id": {
+       "description": "FD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_get"
+   },
+   "forgia_vault_fd_list": {
+    "description": "List Feature Designs with actual paths and revisions; duplicate identities are flagged ambiguous_id",
+    "inputSchema": {
+     "properties": {
+      "status": {
+       "description": "Optional status filter",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_list"
+   },
+   "forgia_vault_fd_update": {
+    "description": "Update a Feature Design under an expected revision; metadata-only and body-only changes preserve the complementary bytes",
+    "inputSchema": {
+     "properties": {
+      "assignee": {
+       "description": "Assignee",
+       "type": "string"
+      },
+      "body": {
+       "description": "Complete replacement Markdown body (no leading frontmatter)",
+       "type": "string"
+      },
+      "expected_revision": {
+       "description": "Current revision (lowercase SHA-256 of the whole stored file) read earlier; required for every update",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD identifier",
+       "type": "string"
+      },
+      "priority": {
+       "description": "Priority",
+       "type": "string"
+      },
+      "reviewed": {
+       "description": "Record that an independent review happened; supply real evidence",
+       "type": "boolean"
+      },
+      "reviewer": {
+       "description": "Actual reviewer",
+       "type": "string"
+      },
+      "status": {
+       "description": "New status",
+       "enum": [
+        "planned",
+        "approved",
+        "in-progress",
+        "complete",
+        "closed",
+        "rejected",
+        "abandoned"
+       ],
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "upstream_issue": {
+       "description": "Upstream issue link",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "expected_revision"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_update"
+   },
+   "forgia_vault_init": {
+    "description": "Initialize the project vault from the embedded scaffold (the only call that succeeds before a vault exists). Repeating it on a valid vault changes nothing.",
+    "inputSchema": {
+     "properties": {
+      "document_language": {
+       "description": "Document language tag such as en, it or pt-BR",
+       "type": "string"
+      },
+      "project_name": {
+       "description": "Single-line project name, at most 120 characters",
+       "type": "string"
+      }
+     },
+     "required": [
+      "project_name",
+      "document_language"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_init"
+   },
+   "forgia_vault_lifecycle_get": {
+    "description": "Get the stored lifecycle of a paired contract with effective status, binding and history",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_lifecycle_get"
+   },
+   "forgia_vault_sdd_create": {
+    "description": "Create a complete SDD (planned) under a reviewed approved/in-progress parent FD from a full Markdown body; create-only",
+    "inputSchema": {
+     "properties": {
+      "body": {
+       "description": "Complete Markdown body (no leading frontmatter)",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "Optional explicit SDD-\u003calnum\u003e identifier",
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": {
+       "description": "Title",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "title",
+      "body"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_create"
+   },
+   "forgia_vault_sdd_get": {
+    "description": "Get an SDD with parsed frontmatter, exact body and revision",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_get"
+   },
+   "forgia_vault_sdd_list": {
+    "description": "List SDDs of a Feature Design with actual paths and revisions",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "status": {
+       "description": "Optional status filter",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_list"
+   },
+   "forgia_vault_sdd_update": {
+    "description": "Update an SDD under an expected revision",
+    "inputSchema": {
+     "properties": {
+      "agent": {
+       "description": "Executing agent",
+       "type": "string"
+      },
+      "assigned_to": {
+       "description": "Assignee",
+       "type": "string"
+      },
+      "body": {
+       "description": "Complete replacement Markdown body (no leading frontmatter)",
+       "type": "string"
+      },
+      "completed": {
+       "description": "Completion timestamp",
+       "type": "string"
+      },
+      "expected_revision": {
+       "description": "Current revision (lowercase SHA-256 of the whole stored file) read earlier; required for every update",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "SDD identifier",
+       "type": "string"
+      },
+      "started": {
+       "description": "Start timestamp",
+       "type": "string"
+      },
+      "status": {
+       "description": "New status",
+       "enum": [
+        "planned",
+        "validated",
+        "in-progress",
+        "done",
+        "failed",
+        "cancelled"
+       ],
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "fd",
+      "id",
+      "expected_revision"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_update"
+   },
+   "forgia_vault_validate": {
+    "description": "Structurally validate an FD's SDDs (fd) or one canonical project-relative Markdown SDD path; no knowledge provider, no semantic approval",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "FD identifier whose SDDs are validated",
+       "type": "string"
+      },
+      "path": {
+       "description": "Project-relative SDD path, e.g. .forgia/sdd/FD-001/SDD-001.md",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "name": "forgia_vault_validate"
+   }
+  },
+  "coordinator": {
+   "forgia_vault_archive_get": {
+    "description": "Read one file of an archived item revision: a digest-verified window of the bytes, after the current read policy was re-checked. Read-only.",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "length": {
+       "description": "Window size in bytes (default and maximum 786432)",
+       "maximum": 786432,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "offset": {
+       "description": "First byte of the window (default 0)",
+       "minimum": 0,
+       "type": "integer"
+      },
+      "path": {
+       "description": "Logical path relative to .forgia, for example fd/FD-3fa2/sdd/SDD-001/finalization.json",
+       "type": "string"
+      },
+      "ref": {
+       "description": "Identity pinned to the item revision: identity@item_revision",
+       "type": "string"
+      }
+     },
+     "required": [
+      "ref",
+      "path"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_archive_get"
+   },
+   "forgia_vault_archive_resolve": {
+    "description": "Locate an archived item by identity (fd:FD-x, sdd:FD-x/SDD-y, legacy-fd:FD-x), optionally pinned to @item_revision, or every item of a release; lists files with digests, packs and members. Read-only.",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "ref": {
+       "description": "Identity with or without @item_revision (at most 400 bytes); exclusive with release",
+       "type": "string"
+      },
+      "release": {
+       "description": "Release name; exclusive with ref",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "name": "forgia_vault_archive_resolve"
+   },
+   "forgia_vault_attempt_decide": {
+    "description": "Record the accept or reject decision of an attempt; acceptance is a recorded claim, never a verified signature",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Decision payload (forgia.decision/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_decide"
+   },
+   "forgia_vault_attempt_get": {
+    "description": "Get one attempt with its records, state, verification result and issues",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "attempt_id": {
+       "description": "Attempt identifier",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "attempt_id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_get"
+   },
+   "forgia_vault_attempt_list": {
+    "description": "List the attempts of an SDD with state, rounds, verification result and issues",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_list"
+   },
+   "forgia_vault_attempt_open": {
+    "description": "Open an attempt of a ready SDD: recomputes the bundle, copies the consumed contract files and writes attempt.json; an identical repeat returns the stored record",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "attempt_id": {
+       "description": "Attempt identifier: [a-z0-9][a-z0-9._-]{0,63}",
+       "type": "string"
+      },
+      "bundle_sha256": {
+       "description": "Optional digest of the bundle as exported; a stale digest is a conflict",
+       "type": "string"
+      },
+      "contract_revision": {
+       "description": "Current SDD contract revision (lowercase SHA-256)",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      },
+      "supersedes": {
+       "description": "The previous attempt id; required once a committed attempt exists",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "attempt_id",
+      "contract_revision",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_open"
+   },
+   "forgia_vault_attempt_report": {
+    "description": "Record the executor report of an attempt (outcome, changes, tests, criteria, escalations, artifacts); an identical repeat returns the stored record",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Executor report payload (forgia.executor-report/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_report"
+   },
+   "forgia_vault_attempt_review": {
+    "description": "Record one review round of an attempt by a reviewer other than the executor",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Review payload (forgia.review/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_review"
+   },
+   "forgia_vault_attempt_steering_recheck": {
+    "description": "Record a steering recheck: a reviewer other than the executor checked the delivered artifact of an attempt again against the selected revision of a verify-only guide. Refused with steering_unselected when the project selects no steering; an identical repeat returns the stored record",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Steering recheck payload (forgia.steering-recheck/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_steering_recheck"
+   },
+   "forgia_vault_contract_create": {
+    "description": "Create a paired FD or SDD contract (JSON plus generated Markdown plus lifecycle) from the input form of the v1 schemas; an identical repeat is a no-op",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "contract": {
+       "description": "Contract in input form (no markdown, inputs or guideline digests). MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      },
+      "rationale": {
+       "description": "Human rationale Markdown for the generated file",
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "contract",
+      "rationale",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_create"
+   },
+   "forgia_vault_contract_export": {
+    "description": "Export the dispatch bundle of a ready, non-stale SDD: exact canonical JSON and its SHA-256",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_export"
+   },
+   "forgia_vault_contract_get": {
+    "description": "Get a paired contract: stored JSON, exact Markdown, effective status, author, revisions and findings",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_get"
+   },
+   "forgia_vault_contract_repair": {
+    "description": "Recover an interrupted write of a paired contract: rolls back an uncommitted create or removes an empty or incomplete paired folder; it never invents a lifecycle or an author",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_repair"
+   },
+   "forgia_vault_contract_revalidate": {
+    "description": "Re-pin a stale contract under the expected JSON revision; a changed revision makes bound approvals stale",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "expected_revision": {
+       "description": "Current contract JSON revision",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "expected_revision",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_revalidate"
+   },
+   "forgia_vault_contract_update": {
+    "description": "Replace the contract of a paired FD or SDD under the expected JSON revision",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "contract": {
+       "description": "Complete replacement contract in input form. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "expected_markdown_revision": {
+       "description": "Revision of the Markdown file as seen; supply it with a rationale to acknowledge a hand edit (default: the revision bound by the JSON)",
+       "type": "string"
+      },
+      "expected_revision": {
+       "description": "Current contract JSON revision (lowercase SHA-256)",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      },
+      "rationale": {
+       "description": "Replacement rationale; omitted keeps the current one",
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "contract",
+      "expected_revision",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_update"
+   },
+   "forgia_vault_contract_validate": {
+    "description": "Validate a paired contract read-only: schema, pair, lifecycle, staleness, permission narrowing and dependencies",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_validate"
+   },
+   "forgia_vault_fd_create": {
+    "description": "Create a new Feature Design with auto-generated hash-based ID",
+    "inputSchema": {
+     "properties": {
+      "author": {
+       "description": "Author name",
+       "type": "string"
+      },
+      "body": {
+       "description": "Markdown body content",
+       "type": "string"
+      },
+      "id": {
+       "description": "Optional explicit FD identifier",
+       "type": "string"
+      },
+      "priority": {
+       "description": "Priority level",
+       "type": "string"
+      },
+      "status": {
+       "description": "FD status (default: planned)",
+       "enum": [
+        "planned",
+        "approved",
+        "in-progress",
+        "complete",
+        "closed",
+        "rejected",
+        "abandoned"
+       ],
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": {
+       "description": "Feature Design title",
+       "type": "string"
+      },
+      "upstream_issue": {
+       "description": "Upstream issue link",
+       "type": "string"
+      }
+     },
+     "required": [
+      "title"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_create"
+   },
+   "forgia_vault_fd_get": {
+    "description": "Get a Feature Design by ID, returning frontmatter and body",
+    "inputSchema": {
+     "properties": {
+      "id": {
+       "description": "FD identifier (e.g., FD-001)",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_get"
+   },
+   "forgia_vault_fd_list": {
+    "description": "List Feature Designs with optional status filter",
+    "inputSchema": {
+     "properties": {
+      "status": {
+       "description": "Filter by status",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_list"
+   },
+   "forgia_vault_fd_update": {
+    "description": "Update an existing Feature Design's frontmatter fields (and body with expected_revision)",
+    "inputSchema": {
+     "properties": {
+      "assignee": {
+       "description": "Assigned person",
+       "type": "string"
+      },
+      "body": {
+       "description": "Replacement Markdown body",
+       "type": "string"
+      },
+      "expected_revision": {
+       "description": "Current revision; required when body is supplied",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD identifier",
+       "type": "string"
+      },
+      "priority": {
+       "description": "Priority level",
+       "type": "string"
+      },
+      "reviewed": {
+       "description": "Whether the FD has been reviewed",
+       "type": "boolean"
+      },
+      "reviewer": {
+       "description": "Reviewer name",
+       "type": "string"
+      },
+      "status": {
+       "description": "New status",
+       "enum": [
+        "planned",
+        "approved",
+        "in-progress",
+        "complete",
+        "closed",
+        "rejected",
+        "abandoned"
+       ],
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "upstream_issue": {
+       "description": "Upstream issue link",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_update"
+   },
+   "forgia_vault_lifecycle_get": {
+    "description": "Get the stored lifecycle of a paired contract with effective status, binding and history",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_lifecycle_get"
+   },
+   "forgia_vault_lifecycle_set": {
+    "description": "Apply one stored lifecycle transition (approve, reject, ready, cancel, close ...) under the expected lifecycle revision",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "expected_revision": {
+       "description": "Current lifecycle.json revision",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      },
+      "reason": {
+       "description": "Reason",
+       "type": "string"
+      },
+      "reviewer": {
+       "additionalProperties": false,
+       "description": "Reviewer of an FD approval: {actor, ref?: {path, sha256?}}; the file at ref.path is hashed by the server",
+       "properties": {
+        "actor": {
+         "additionalProperties": false,
+         "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+         "properties": {
+          "harness": {
+           "description": "Harness",
+           "type": "string"
+          },
+          "kind": {
+           "description": "Actor kind",
+           "enum": [
+            "human",
+            "agent",
+            "service"
+           ],
+           "type": "string"
+          },
+          "model": {
+           "description": "Model",
+           "type": "string"
+          },
+          "name": {
+           "description": "Actor name",
+           "type": "string"
+          },
+          "session": {
+           "description": "Session",
+           "type": "string"
+          }
+         },
+         "required": [
+          "kind",
+          "name"
+         ],
+         "type": "object"
+        },
+        "ref": {
+         "additionalProperties": false,
+         "properties": {
+          "path": {
+           "description": "Project-relative review record",
+           "type": "string"
+          },
+          "sha256": {
+           "description": "Optional expected digest",
+           "type": "string"
+          }
+         },
+         "required": [
+          "path"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "actor"
+       ],
+       "type": "object"
+      },
+      "to": {
+       "description": "Target stored status",
+       "enum": [
+        "planned",
+        "approved",
+        "rejected",
+        "abandoned",
+        "closed",
+        "ready",
+        "cancelled"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "to",
+      "expected_revision",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_lifecycle_set"
+   },
+   "forgia_vault_release_get": {
+    "description": "Read a release index: its summary and the cited item revisions with their terminal state. Read-only.",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "name": {
+       "description": "Release name",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_release_get"
+   },
+   "forgia_vault_sdd_create": {
+    "description": "Create a new SDD under a Feature Design with auto-generated sequential ID",
+    "inputSchema": {
+     "properties": {
+      "acceptance_criteria": {
+       "description": "Acceptance criteria",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "body": {
+       "description": "Markdown body content",
+       "type": "string"
+      },
+      "constraints": {
+       "description": "Language and framework constraints",
+       "properties": {
+        "framework": {
+         "type": "string"
+        },
+        "language": {
+         "type": "string"
+        }
+       },
+       "type": "object"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "Optional explicit SDD identifier",
+       "type": "string"
+      },
+      "scope": {
+       "description": "Scope description",
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": {
+       "description": "SDD title",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "title"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_create"
+   },
+   "forgia_vault_sdd_finalize": {
+    "description": "Finalize an SDD whose latest attempt is accepted: records the retrospective in finalization.json",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Finalization payload (forgia.finalization/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_finalize"
+   },
+   "forgia_vault_sdd_get": {
+    "description": "Get an SDD by FD and SDD ID, returning frontmatter and body",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_get"
+   },
+   "forgia_vault_sdd_list": {
+    "description": "List SDDs for a Feature Design with optional status filter",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "status": {
+       "description": "Filter by status",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_list"
+   },
+   "forgia_vault_sdd_update": {
+    "description": "Update an existing SDD's frontmatter fields (and body with expected_revision)",
+    "inputSchema": {
+     "properties": {
+      "agent": {
+       "description": "Executing agent",
+       "type": "string"
+      },
+      "assigned_to": {
+       "description": "Assignee",
+       "type": "string"
+      },
+      "body": {
+       "description": "Replacement Markdown body",
+       "type": "string"
+      },
+      "completed": {
+       "description": "Completion timestamp",
+       "type": "string"
+      },
+      "expected_revision": {
+       "description": "Current revision; required when body is supplied",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "SDD identifier",
+       "type": "string"
+      },
+      "started": {
+       "description": "Start timestamp",
+       "type": "string"
+      },
+      "status": {
+       "description": "New status",
+       "enum": [
+        "planned",
+        "validated",
+        "in-progress",
+        "done",
+        "failed",
+        "cancelled"
+       ],
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "fd",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_update"
+   },
+   "forgia_vault_status": {
+    "description": "Get full project dashboard with FDs, SDDs, OPS tasks, and execution logs",
+    "inputSchema": {
+     "properties": {},
+     "type": "object"
+    },
+    "name": "forgia_vault_status"
+   },
+   "forgia_vault_threat_model_get": {
+    "description": "Get the threat model for a Feature Design, or null if not present",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "FD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_threat_model_get"
+   },
+   "forgia_vault_validate": {
+    "description": "Validate an SDD or all SDDs under an FD against the template",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "FD identifier — validates all its SDDs",
+       "type": "string"
+      },
+      "path": {
+       "description": "Path to a specific SDD file",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "name": "forgia_vault_validate"
+   }
+  },
+  "executor": {
+   "forgia_vault_archive_get": {
+    "description": "Read one file of an archived item revision: a digest-verified window of the bytes, after the current read policy was re-checked. Read-only.",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "length": {
+       "description": "Window size in bytes (default and maximum 786432)",
+       "maximum": 786432,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "offset": {
+       "description": "First byte of the window (default 0)",
+       "minimum": 0,
+       "type": "integer"
+      },
+      "path": {
+       "description": "Logical path relative to .forgia, for example fd/FD-3fa2/sdd/SDD-001/finalization.json",
+       "type": "string"
+      },
+      "ref": {
+       "description": "Identity pinned to the item revision: identity@item_revision",
+       "type": "string"
+      }
+     },
+     "required": [
+      "ref",
+      "path"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_archive_get"
+   },
+   "forgia_vault_attempt_get": {
+    "description": "Get one attempt with its records, state, verification result and issues",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "attempt_id": {
+       "description": "Attempt identifier",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "attempt_id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_get"
+   },
+   "forgia_vault_attempt_list": {
+    "description": "List the attempts of an SDD with state, rounds, verification result and issues",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_list"
+   },
+   "forgia_vault_attempt_report": {
+    "description": "Record the executor report of an attempt (outcome, changes, tests, criteria, escalations, artifacts); an identical repeat returns the stored record",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Executor report payload (forgia.executor-report/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_report"
+   },
+   "forgia_vault_contract_export": {
+    "description": "Export the dispatch bundle of a ready, non-stale SDD: exact canonical JSON and its SHA-256",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_export"
+   },
+   "forgia_vault_contract_get": {
+    "description": "Get a paired contract: stored JSON, exact Markdown, effective status, author, revisions and findings",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_get"
+   },
+   "forgia_vault_contract_validate": {
+    "description": "Validate a paired contract read-only: schema, pair, lifecycle, staleness, permission narrowing and dependencies",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_validate"
+   },
+   "forgia_vault_fd_get": {
+    "description": "Get a Feature Design by ID, returning frontmatter and body",
+    "inputSchema": {
+     "properties": {
+      "id": {
+       "description": "FD identifier (e.g., FD-001)",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_get"
+   },
+   "forgia_vault_fd_list": {
+    "description": "List Feature Designs with optional status filter",
+    "inputSchema": {
+     "properties": {
+      "status": {
+       "description": "Filter by status",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_list"
+   },
+   "forgia_vault_lifecycle_get": {
+    "description": "Get the stored lifecycle of a paired contract with effective status, binding and history",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_lifecycle_get"
+   },
+   "forgia_vault_release_get": {
+    "description": "Read a release index: its summary and the cited item revisions with their terminal state. Read-only.",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "name": {
+       "description": "Release name",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_release_get"
+   },
+   "forgia_vault_sdd_get": {
+    "description": "Get an SDD by FD and SDD ID, returning frontmatter and body",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_get"
+   },
+   "forgia_vault_sdd_list": {
+    "description": "List SDDs for a Feature Design with optional status filter",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "status": {
+       "description": "Filter by status",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_list"
+   },
+   "forgia_vault_threat_model_get": {
+    "description": "Get the threat model for a Feature Design, or null if not present",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "FD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_threat_model_get"
+   }
+  },
+  "ordinary": {
+   "arch_coherence": {
+    "description": "Call path vs documented architecture drift detection",
+    "inputSchema": {
+     "type": "object"
+    },
+    "name": "arch_coherence"
+   },
+   "arch_init": {
+    "description": "Initialize architecture from codebase knowledge graph",
+    "inputSchema": {
+     "type": "object"
+    },
+    "name": "arch_init"
+   },
+   "blast_radius": {
+    "description": "Detect changes and assess blast radius with risk labels",
+    "inputSchema": {
+     "type": "object"
+    },
+    "name": "blast_radius"
+   },
+   "context_map": {
+    "description": "Symbol-to-context mapping",
+    "inputSchema": {
+     "type": "object"
+    },
+    "name": "context_map"
+   },
+   "forgia_vault_archive_get": {
+    "description": "Read one file of an archived item revision: a digest-verified window of the bytes, after the current read policy was re-checked. Read-only.",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "length": {
+       "description": "Window size in bytes (default and maximum 786432)",
+       "maximum": 786432,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "offset": {
+       "description": "First byte of the window (default 0)",
+       "minimum": 0,
+       "type": "integer"
+      },
+      "path": {
+       "description": "Logical path relative to .forgia, for example fd/FD-3fa2/sdd/SDD-001/finalization.json",
+       "type": "string"
+      },
+      "ref": {
+       "description": "Identity pinned to the item revision: identity@item_revision",
+       "type": "string"
+      }
+     },
+     "required": [
+      "ref",
+      "path"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_archive_get"
+   },
+   "forgia_vault_archive_resolve": {
+    "description": "Locate an archived item by identity (fd:FD-x, sdd:FD-x/SDD-y, legacy-fd:FD-x), optionally pinned to @item_revision, or every item of a release; lists files with digests, packs and members. Read-only.",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "ref": {
+       "description": "Identity with or without @item_revision (at most 400 bytes); exclusive with release",
+       "type": "string"
+      },
+      "release": {
+       "description": "Release name; exclusive with ref",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "name": "forgia_vault_archive_resolve"
+   },
+   "forgia_vault_attempt_decide": {
+    "description": "Record the accept or reject decision of an attempt; acceptance is a recorded claim, never a verified signature",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Decision payload (forgia.decision/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_decide"
+   },
+   "forgia_vault_attempt_get": {
+    "description": "Get one attempt with its records, state, verification result and issues",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "attempt_id": {
+       "description": "Attempt identifier",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "attempt_id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_get"
+   },
+   "forgia_vault_attempt_list": {
+    "description": "List the attempts of an SDD with state, rounds, verification result and issues",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_list"
+   },
+   "forgia_vault_attempt_open": {
+    "description": "Open an attempt of a ready SDD: recomputes the bundle, copies the consumed contract files and writes attempt.json; an identical repeat returns the stored record",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "attempt_id": {
+       "description": "Attempt identifier: [a-z0-9][a-z0-9._-]{0,63}",
+       "type": "string"
+      },
+      "bundle_sha256": {
+       "description": "Optional digest of the bundle as exported; a stale digest is a conflict",
+       "type": "string"
+      },
+      "contract_revision": {
+       "description": "Current SDD contract revision (lowercase SHA-256)",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      },
+      "supersedes": {
+       "description": "The previous attempt id; required once a committed attempt exists",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "attempt_id",
+      "contract_revision",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_open"
+   },
+   "forgia_vault_attempt_report": {
+    "description": "Record the executor report of an attempt (outcome, changes, tests, criteria, escalations, artifacts); an identical repeat returns the stored record",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Executor report payload (forgia.executor-report/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_report"
+   },
+   "forgia_vault_attempt_review": {
+    "description": "Record one review round of an attempt by a reviewer other than the executor",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Review payload (forgia.review/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_review"
+   },
+   "forgia_vault_attempt_steering_recheck": {
+    "description": "Record a steering recheck: a reviewer other than the executor checked the delivered artifact of an attempt again against the selected revision of a verify-only guide. Refused with steering_unselected when the project selects no steering; an identical repeat returns the stored record",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Steering recheck payload (forgia.steering-recheck/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_steering_recheck"
+   },
+   "forgia_vault_contract_create": {
+    "description": "Create a paired FD or SDD contract (JSON plus generated Markdown plus lifecycle) from the input form of the v1 schemas; an identical repeat is a no-op",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "contract": {
+       "description": "Contract in input form (no markdown, inputs or guideline digests). MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      },
+      "rationale": {
+       "description": "Human rationale Markdown for the generated file",
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "contract",
+      "rationale",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_create"
+   },
+   "forgia_vault_contract_export": {
+    "description": "Export the dispatch bundle of a ready, non-stale SDD: exact canonical JSON and its SHA-256",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_export"
+   },
+   "forgia_vault_contract_get": {
+    "description": "Get a paired contract: stored JSON, exact Markdown, effective status, author, revisions and findings",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_get"
+   },
+   "forgia_vault_contract_repair": {
+    "description": "Recover an interrupted write of a paired contract: rolls back an uncommitted create or removes an empty or incomplete paired folder; it never invents a lifecycle or an author",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_repair"
+   },
+   "forgia_vault_contract_revalidate": {
+    "description": "Re-pin a stale contract under the expected JSON revision; a changed revision makes bound approvals stale",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "expected_revision": {
+       "description": "Current contract JSON revision",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "expected_revision",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_revalidate"
+   },
+   "forgia_vault_contract_update": {
+    "description": "Replace the contract of a paired FD or SDD under the expected JSON revision",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "contract": {
+       "description": "Complete replacement contract in input form. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "expected_markdown_revision": {
+       "description": "Revision of the Markdown file as seen; supply it with a rationale to acknowledge a hand edit (default: the revision bound by the JSON)",
+       "type": "string"
+      },
+      "expected_revision": {
+       "description": "Current contract JSON revision (lowercase SHA-256)",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      },
+      "rationale": {
+       "description": "Replacement rationale; omitted keeps the current one",
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "contract",
+      "expected_revision",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_update"
+   },
+   "forgia_vault_contract_validate": {
+    "description": "Validate a paired contract read-only: schema, pair, lifecycle, staleness, permission narrowing and dependencies",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_validate"
+   },
+   "forgia_vault_fd_create": {
+    "description": "Create a new Feature Design with auto-generated hash-based ID",
+    "inputSchema": {
+     "properties": {
+      "author": {
+       "description": "Author name",
+       "type": "string"
+      },
+      "body": {
+       "description": "Markdown body content",
+       "type": "string"
+      },
+      "id": {
+       "description": "Optional explicit FD identifier",
+       "type": "string"
+      },
+      "priority": {
+       "description": "Priority level",
+       "type": "string"
+      },
+      "status": {
+       "description": "FD status (default: planned)",
+       "enum": [
+        "planned",
+        "approved",
+        "in-progress",
+        "complete",
+        "closed",
+        "rejected",
+        "abandoned"
+       ],
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": {
+       "description": "Feature Design title",
+       "type": "string"
+      },
+      "upstream_issue": {
+       "description": "Upstream issue link",
+       "type": "string"
+      }
+     },
+     "required": [
+      "title"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_create"
+   },
+   "forgia_vault_fd_get": {
+    "description": "Get a Feature Design by ID, returning frontmatter and body",
+    "inputSchema": {
+     "properties": {
+      "id": {
+       "description": "FD identifier (e.g., FD-001)",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_get"
+   },
+   "forgia_vault_fd_list": {
+    "description": "List Feature Designs with optional status filter",
+    "inputSchema": {
+     "properties": {
+      "status": {
+       "description": "Filter by status",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_list"
+   },
+   "forgia_vault_fd_update": {
+    "description": "Update an existing Feature Design's frontmatter fields (and body with expected_revision)",
+    "inputSchema": {
+     "properties": {
+      "assignee": {
+       "description": "Assigned person",
+       "type": "string"
+      },
+      "body": {
+       "description": "Replacement Markdown body",
+       "type": "string"
+      },
+      "expected_revision": {
+       "description": "Current revision; required when body is supplied",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD identifier",
+       "type": "string"
+      },
+      "priority": {
+       "description": "Priority level",
+       "type": "string"
+      },
+      "reviewed": {
+       "description": "Whether the FD has been reviewed",
+       "type": "boolean"
+      },
+      "reviewer": {
+       "description": "Reviewer name",
+       "type": "string"
+      },
+      "status": {
+       "description": "New status",
+       "enum": [
+        "planned",
+        "approved",
+        "in-progress",
+        "complete",
+        "closed",
+        "rejected",
+        "abandoned"
+       ],
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "upstream_issue": {
+       "description": "Upstream issue link",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_update"
+   },
+   "forgia_vault_lifecycle_get": {
+    "description": "Get the stored lifecycle of a paired contract with effective status, binding and history",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_lifecycle_get"
+   },
+   "forgia_vault_lifecycle_set": {
+    "description": "Apply one stored lifecycle transition (approve, reject, ready, cancel, close ...) under the expected lifecycle revision",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "actor": {
+       "additionalProperties": false,
+       "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+       "properties": {
+        "harness": {
+         "description": "Harness",
+         "type": "string"
+        },
+        "kind": {
+         "description": "Actor kind",
+         "enum": [
+          "human",
+          "agent",
+          "service"
+         ],
+         "type": "string"
+        },
+        "model": {
+         "description": "Model",
+         "type": "string"
+        },
+        "name": {
+         "description": "Actor name",
+         "type": "string"
+        },
+        "session": {
+         "description": "Session",
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "name"
+       ],
+       "type": "object"
+      },
+      "expected_revision": {
+       "description": "Current lifecycle.json revision",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      },
+      "reason": {
+       "description": "Reason",
+       "type": "string"
+      },
+      "reviewer": {
+       "additionalProperties": false,
+       "description": "Reviewer of an FD approval: {actor, ref?: {path, sha256?}}; the file at ref.path is hashed by the server",
+       "properties": {
+        "actor": {
+         "additionalProperties": false,
+         "description": "Who acts, asserted by the client and never defaulted: {kind: human|agent|service, name, model?, harness?, session?}",
+         "properties": {
+          "harness": {
+           "description": "Harness",
+           "type": "string"
+          },
+          "kind": {
+           "description": "Actor kind",
+           "enum": [
+            "human",
+            "agent",
+            "service"
+           ],
+           "type": "string"
+          },
+          "model": {
+           "description": "Model",
+           "type": "string"
+          },
+          "name": {
+           "description": "Actor name",
+           "type": "string"
+          },
+          "session": {
+           "description": "Session",
+           "type": "string"
+          }
+         },
+         "required": [
+          "kind",
+          "name"
+         ],
+         "type": "object"
+        },
+        "ref": {
+         "additionalProperties": false,
+         "properties": {
+          "path": {
+           "description": "Project-relative review record",
+           "type": "string"
+          },
+          "sha256": {
+           "description": "Optional expected digest",
+           "type": "string"
+          }
+         },
+         "required": [
+          "path"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "actor"
+       ],
+       "type": "object"
+      },
+      "to": {
+       "description": "Target stored status",
+       "enum": [
+        "planned",
+        "approved",
+        "rejected",
+        "abandoned",
+        "closed",
+        "ready",
+        "cancelled"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "to",
+      "expected_revision",
+      "actor"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_lifecycle_set"
+   },
+   "forgia_vault_release_get": {
+    "description": "Read a release index: its summary and the cited item revisions with their terminal state. Read-only.",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "name": {
+       "description": "Release name",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_release_get"
+   },
+   "forgia_vault_sdd_create": {
+    "description": "Create a new SDD under a Feature Design with auto-generated sequential ID",
+    "inputSchema": {
+     "properties": {
+      "acceptance_criteria": {
+       "description": "Acceptance criteria",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "body": {
+       "description": "Markdown body content",
+       "type": "string"
+      },
+      "constraints": {
+       "description": "Language and framework constraints",
+       "properties": {
+        "framework": {
+         "type": "string"
+        },
+        "language": {
+         "type": "string"
+        }
+       },
+       "type": "object"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "Optional explicit SDD identifier",
+       "type": "string"
+      },
+      "scope": {
+       "description": "Scope description",
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": {
+       "description": "SDD title",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "title"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_create"
+   },
+   "forgia_vault_sdd_finalize": {
+    "description": "Finalize an SDD whose latest attempt is accepted: records the retrospective in finalization.json",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Finalization payload (forgia.finalization/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_finalize"
+   },
+   "forgia_vault_sdd_get": {
+    "description": "Get an SDD by FD and SDD ID, returning frontmatter and body",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_get"
+   },
+   "forgia_vault_sdd_list": {
+    "description": "List SDDs for a Feature Design with optional status filter",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "status": {
+       "description": "Filter by status",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_list"
+   },
+   "forgia_vault_sdd_update": {
+    "description": "Update an existing SDD's frontmatter fields (and body with expected_revision)",
+    "inputSchema": {
+     "properties": {
+      "agent": {
+       "description": "Executing agent",
+       "type": "string"
+      },
+      "assigned_to": {
+       "description": "Assignee",
+       "type": "string"
+      },
+      "body": {
+       "description": "Replacement Markdown body",
+       "type": "string"
+      },
+      "completed": {
+       "description": "Completion timestamp",
+       "type": "string"
+      },
+      "expected_revision": {
+       "description": "Current revision; required when body is supplied",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "SDD identifier",
+       "type": "string"
+      },
+      "started": {
+       "description": "Start timestamp",
+       "type": "string"
+      },
+      "status": {
+       "description": "New status",
+       "enum": [
+        "planned",
+        "validated",
+        "in-progress",
+        "done",
+        "failed",
+        "cancelled"
+       ],
+       "type": "string"
+      },
+      "tags": {
+       "description": "Tags",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "fd",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_update"
+   },
+   "forgia_vault_status": {
+    "description": "Get full project dashboard with FDs, SDDs, OPS tasks, and execution logs",
+    "inputSchema": {
+     "properties": {},
+     "type": "object"
+    },
+    "name": "forgia_vault_status"
+   },
+   "forgia_vault_threat_model_get": {
+    "description": "Get the threat model for a Feature Design, or null if not present",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "FD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_threat_model_get"
+   },
+   "forgia_vault_validate": {
+    "description": "Validate an SDD or all SDDs under an FD against the template",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "FD identifier — validates all its SDDs",
+       "type": "string"
+      },
+      "path": {
+       "description": "Path to a specific SDD file",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "name": "forgia_vault_validate"
+   },
+   "search_code": {
+    "description": "Search code graph with guardrails filtering",
+    "inputSchema": {
+     "type": "object"
+    },
+    "name": "search_code"
+   },
+   "security_scan": {
+    "description": "Security pattern search + guardrails gap analysis",
+    "inputSchema": {
+     "type": "object"
+    },
+    "name": "security_scan"
+   },
+   "trace_calls": {
+    "description": "Trace call paths with bounded context annotations",
+    "inputSchema": {
+     "type": "object"
+    },
+    "name": "trace_calls"
+   }
+  },
+  "reviewer": {
+   "forgia_vault_archive_get": {
+    "description": "Read one file of an archived item revision: a digest-verified window of the bytes, after the current read policy was re-checked. Read-only.",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "length": {
+       "description": "Window size in bytes (default and maximum 786432)",
+       "maximum": 786432,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "offset": {
+       "description": "First byte of the window (default 0)",
+       "minimum": 0,
+       "type": "integer"
+      },
+      "path": {
+       "description": "Logical path relative to .forgia, for example fd/FD-3fa2/sdd/SDD-001/finalization.json",
+       "type": "string"
+      },
+      "ref": {
+       "description": "Identity pinned to the item revision: identity@item_revision",
+       "type": "string"
+      }
+     },
+     "required": [
+      "ref",
+      "path"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_archive_get"
+   },
+   "forgia_vault_attempt_get": {
+    "description": "Get one attempt with its records, state, verification result and issues",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "attempt_id": {
+       "description": "Attempt identifier",
+       "type": "string"
+      },
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "attempt_id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_get"
+   },
+   "forgia_vault_attempt_list": {
+    "description": "List the attempts of an SDD with state, rounds, verification result and issues",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_list"
+   },
+   "forgia_vault_attempt_review": {
+    "description": "Record one review round of an attempt by a reviewer other than the executor",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Review payload (forgia.review/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_review"
+   },
+   "forgia_vault_attempt_steering_recheck": {
+    "description": "Record a steering recheck: a reviewer other than the executor checked the delivered artifact of an attempt again against the selected revision of a verify-only guide. Refused with steering_unselected when the project selects no steering; an identical repeat returns the stored record",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "payload": {
+       "description": "Steering recheck payload (forgia.steering-recheck/v1 payload). The actor of the record is inside the payload. MCP decodes numbers as floats: only integers with an absolute value up to 9007199254740991 are accepted (number_not_integer otherwise); raw number spellings and duplicate member names cannot be seen over MCP, the CLI parses the file strictly.",
+       "type": "object"
+      },
+      "sdd": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "sdd",
+      "payload"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_attempt_steering_recheck"
+   },
+   "forgia_vault_contract_get": {
+    "description": "Get a paired contract: stored JSON, exact Markdown, effective status, author, revisions and findings",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_get"
+   },
+   "forgia_vault_contract_validate": {
+    "description": "Validate a paired contract read-only: schema, pair, lifecycle, staleness, permission narrowing and dependencies",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_contract_validate"
+   },
+   "forgia_vault_fd_get": {
+    "description": "Get a Feature Design by ID, returning frontmatter and body",
+    "inputSchema": {
+     "properties": {
+      "id": {
+       "description": "FD identifier (e.g., FD-001)",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_get"
+   },
+   "forgia_vault_fd_list": {
+    "description": "List Feature Designs with optional status filter",
+    "inputSchema": {
+     "properties": {
+      "status": {
+       "description": "Filter by status",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "name": "forgia_vault_fd_list"
+   },
+   "forgia_vault_lifecycle_get": {
+    "description": "Get the stored lifecycle of a paired contract with effective status, binding and history",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier (kind sdd only)",
+       "type": "string"
+      },
+      "id": {
+       "description": "FD or SDD identifier",
+       "type": "string"
+      },
+      "kind": {
+       "description": "Document kind",
+       "enum": [
+        "fd",
+        "sdd"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_lifecycle_get"
+   },
+   "forgia_vault_release_get": {
+    "description": "Read a release index: its summary and the cited item revisions with their terminal state. Read-only.",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "name": {
+       "description": "Release name",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_release_get"
+   },
+   "forgia_vault_sdd_get": {
+    "description": "Get an SDD by FD and SDD ID, returning frontmatter and body",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "id": {
+       "description": "SDD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd",
+      "id"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_get"
+   },
+   "forgia_vault_sdd_list": {
+    "description": "List SDDs for a Feature Design with optional status filter",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "Parent FD identifier",
+       "type": "string"
+      },
+      "status": {
+       "description": "Filter by status",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_sdd_list"
+   },
+   "forgia_vault_threat_model_get": {
+    "description": "Get the threat model for a Feature Design, or null if not present",
+    "inputSchema": {
+     "properties": {
+      "fd": {
+       "description": "FD identifier",
+       "type": "string"
+      }
+     },
+     "required": [
+      "fd"
+     ],
+     "type": "object"
+    },
+    "name": "forgia_vault_threat_model_get"
+   }
+  }
+ }
+}

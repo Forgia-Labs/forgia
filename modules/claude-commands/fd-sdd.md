@@ -23,9 +23,9 @@ language as an implicit override. Apply the same rule to file and MCP creation.
 
 3. Read the SDD template from `.forgia/sdd/_templates/sdd-template.md`
 4. Read the constitution from `.forgia/constitution.md`
-5. Read the dev-guide from `.forgia/dev-guide/` (general files)
-6. Read principles from `.forgia/dev-guide/principles/` (clean-code, SOLID, design-patterns)
-7. Read language-specific conventions from `.forgia/dev-guide/lang/` — load only the files relevant to each SDD's language/stack
+5. Read the general conventions from the guides listed in the authoring context (general files)
+6. Read principles from the guides listed in the authoring context (clean-code, SOLID, design-patterns)
+7. Read language-specific conventions from the guides listed in the authoring context — load only the guides relevant to each SDD's language/stack
 8. Read guardrails from `.forgia/guardrails/deny.toml` — include the deny list in each SDD's constraints
 9. **Read threat model** (if present):
    - Check if `.forgia/fd/FD-NNN-threat-model.md` exists (where `FD-NNN` matches the FD identifier from step 1)
@@ -47,7 +47,7 @@ language as an implicit override. Apply the same rule to file and MCP creation.
          ```
        - If no mitigations match this SDD number, do not add the subsection
        - Mitigations are additive — never remove or modify existing constraints
-     - **Best Practices**: from dev-guide + constitution + language conventions from `lang/`
+     - **Best Practices**: from the guides listed in the authoring context + constitution + the language conventions among those guides
      - **Test Requirements**: specific to this component
      - **Acceptance Criteria**: verifiable, derived from FD verification criteria
      - **Context**: files to read, existing code to understand

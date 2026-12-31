@@ -68,6 +68,8 @@ func TestScanPayloadFieldCoverage(t *testing.T) {
 		{KindDecision, "/payload/reason"},
 		{KindFinalization, "/payload/retrospective/worked"}, {KindFinalization, "/payload/retrospective/didnt_work"},
 		{KindFinalization, "/payload/retrospective/suggestions"},
+		{KindSteeringRecheck, "/payload/guides/0/checks/0/evidence"},
+		{KindSteeringRecheck, "/payload/actor/model"}, {KindSteeringRecheck, "/payload/actor/harness"}, {KindSteeringRecheck, "/payload/actor/session"},
 	}
 	for _, c := range cases {
 		doc := edit(t, obj{"payload": validPayload(c.kind)}, c.ptr, "set", "use "+tokenSK+" now")

@@ -27,6 +27,10 @@ type Derived interface {
 	// vault lock as one more than the highest existing sequence for that
 	// identity (first item: 1).
 	Archived(identity string) (itemRevision, terminal string, ok bool, err error)
+	// SteeringEvidence describes the recheck evidence of the latest attempt of
+	// an SDD for contractRevision (FD-015). It is a deep read: it hashes the
+	// reported artifacts. It is not used by status listings.
+	SteeringEvidence(fd, sdd, contractRevision string) (SteeringEvidence, error)
 }
 
 // StoredOnly is the Derived of a vault without records and catalog: every
@@ -39,14 +43,20 @@ func (StoredOnly) UndecidedAttempt(string, string) (bool, error)    { return fal
 func (StoredOnly) AcceptedFor(string, string, string) (bool, error) { return false, nil }
 func (StoredOnly) Finalized(string, string) (bool, error)           { return false, nil }
 func (StoredOnly) Archived(string) (string, string, bool, error)    { return "", "", false, nil }
+func (StoredOnly) SteeringEvidence(string, string, string) (SteeringEvidence, error) {
+	return SteeringEvidence{}, nil
+}
 
 // Env bundles what the operations of this package need besides the store:
 // the schema Validator, the Checks implementation (nil means NewChecks()) and
-// the Derived answers (nil means StoredOnly).
+// the Derived answers (nil means StoredOnly). Steering is the selection port
+// of FD-015; nil means the project selects no steering, and NewEnv leaves it
+// nil.
 type Env struct {
 	Validator *Validator
 	Checks    Checks
 	Derived   Derived
+	Steering  SteeringView
 }
 
 func (e Env) checks() Checks {

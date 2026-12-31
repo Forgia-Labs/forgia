@@ -60,7 +60,7 @@ type snapEntry struct {
 	symlink bool
 	target  string // symlink target
 	sum     string // lowercase SHA-256 of a regular file
-	meta    bool   // metadata-only entry (archive packs, retired, quarantine, tmp): size and mtime, never opened
+	meta    bool   // metadata-only entry (see isMetadataOnly): size and mtime, never opened
 	size    int64  // size of a metadata-only entry
 	mtime   int64  // ModTime().UnixNano() of a metadata-only entry
 	gate    map[string]string
@@ -82,8 +82,10 @@ var gateFields = []string{"status", "reviewed", "reviewer"}
 
 // takeSnapshot records the regular files under <root>/.forgia with SHA-256,
 // without following symlinks (symlinks are recorded by target). A missing
-// .forgia directory yields an empty snapshot.
-func takeSnapshot(root string) (snapshot, error) {
+// .forgia directory yields an empty snapshot. managed is the vault kind that
+// the composition resolved before the launch; the snapshots before and after
+// the harness get the same value (see isMetadataOnly).
+func takeSnapshot(root string, managed bool) (snapshot, error) {
 	snap := snapshot{entries: map[string]snapEntry{}}
 	r, err := os.OpenRoot(root)
 	if err != nil {
@@ -122,10 +124,12 @@ func takeSnapshot(root string) (snapshot, error) {
 			if ierr != nil {
 				return ierr
 			}
-			if isMetadataOnly(path) {
-				// Archive packs and transaction leftovers: path, size and mtime
-				// only; the file is never opened and does not count toward the
-				// byte budget (it still counts toward the file limit above).
+			if isMetadataOnly(path, managed) {
+				// Archive packs and transaction leftovers, and in a managed
+				// vault the steering tree and a leftover Dev Guide: path, size
+				// and mtime only. The file is never opened and does not count
+				// toward the byte budget (it still counts toward the file limit
+				// above).
 				snap.entries[path] = snapEntry{meta: true, size: info.Size(), mtime: info.ModTime().UnixNano()}
 				return nil
 			}
@@ -173,7 +177,23 @@ var metadataOnlyPrefixes = []string{
 	".forgia/archive/packs/", ".forgia/archive/retired/", ".forgia/archive/quarantine/", ".forgia/archive/tmp/",
 }
 
-func isMetadataOnly(path string) bool {
+// managedMetadataOnlyPrefixes are metadata-only in a managed vault (FD-017):
+// the installed steering packages and a leftover Dev Guide. The resolver has
+// verified every indexed guide during composition; the snapshots do not open
+// a guide or a Dev Guide file again. An added, removed, resized or re-timed
+// file is still reported; a same-size, same-mtime rewrite is not, and the
+// resolver refuses such a guide at the next run. .forgia/steering.toml is
+// outside these trees and is hashed.
+var managedMetadataOnlyPrefixes = []string{".forgia/steering/", devGuideDir + "/"}
+
+func isMetadataOnly(path string, managed bool) bool {
+	if managed {
+		for _, p := range managedMetadataOnlyPrefixes {
+			if strings.HasPrefix(path, p) {
+				return true
+			}
+		}
+	}
 	for _, p := range metadataOnlyPrefixes {
 		if strings.HasPrefix(path, p) {
 			return true

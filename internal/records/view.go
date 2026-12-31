@@ -101,6 +101,21 @@ func (a *attemptRec) issueList() []contract.Issue {
 	return a.Issues
 }
 
+// viewIssues returns what the views show for one attempt: its issues and the
+// findings on its steering rechecks (never nil). Without recheck findings it
+// is issueList.
+func (a *attemptRec) viewIssues() []contract.Issue {
+	if len(a.RecheckIssues) == 0 {
+		return a.issueList()
+	}
+	return append(append([]contract.Issue{}, a.Issues...), a.RecheckIssues...)
+}
+
+// viewVerified reports that the attempt records and its steering rechecks
+// verify. An invalid recheck is shown as verified false without making the
+// attempt corrupt.
+func (a *attemptRec) viewVerified() bool { return a.verified() && len(a.RecheckIssues) == 0 }
+
 func (a *attemptRec) recordsView() []any {
 	out := []any{}
 	add := func(rf *recFile) {
@@ -114,6 +129,9 @@ func (a *attemptRec) recordsView() []any {
 		add(r)
 	}
 	add(a.Decision)
+	for _, r := range a.Rechecks {
+		add(r)
+	}
 	return out
 }
 
@@ -149,10 +167,17 @@ func Show(ctx context.Context, s *vault.Store, k Kit, fd, sdd, attempt string) (
 	out := map[string]any{
 		"fd": fd, "sdd": sdd, "attempt": attempt, "state": a.state(),
 		"attempt_record": recordAny(a.Rec), "reviews": []any{}, "records": a.recordsView(),
-		"verified": a.verified(), "issues": IssuesView(a.issueList()), "view_stale": stale,
+		"verified": a.viewVerified(), "issues": IssuesView(a.viewIssues()), "view_stale": stale,
 	}
 	if a.Doc != nil {
 		out["sequence"] = a.Doc.Sequence
+	}
+	sv, err := steeringProjection(ctx, s, k, st, a)
+	if err != nil {
+		return nil, err
+	}
+	if sv != nil {
+		out["steering_verification"] = sv
 	}
 	if a.Report != nil {
 		out["report"] = recordAny(a.Report)
@@ -186,7 +211,7 @@ func List(ctx context.Context, s *vault.Store, k Kit, fd, sdd string) (map[strin
 	atts := []any{}
 	for _, a := range st.Attempts {
 		it := map[string]any{"attempt": a.ID, "state": a.state(), "rounds": len(a.Reviews),
-			"verified": a.verified(), "issues": IssuesView(a.issueList())}
+			"verified": a.viewVerified(), "issues": IssuesView(a.viewIssues())}
 		if a.Doc != nil {
 			it["sequence"] = a.Doc.Sequence
 			it["contract_revision"] = a.Doc.Payload.ContractRevision
@@ -206,12 +231,21 @@ func List(ctx context.Context, s *vault.Store, k Kit, fd, sdd string) (map[strin
 	}
 	out := map[string]any{
 		"fd": fd, "sdd": sdd, "attempts": atts, "incomplete": inc,
-		"verified": !st.corrupt(), "issues": IssuesView(nonNil(st.Issues)), "view_stale": stale,
+		"verified": !st.corrupt() && len(st.RecheckIssues) == 0, "issues": IssuesView(st.allIssues()), "view_stale": stale,
 	}
 	if st.Final != nil {
 		out["finalization"] = recordAny(st.Final)
 	}
 	return out, nil
+}
+
+// allIssues returns the issues of the SDD's records followed by the findings
+// on steering rechecks (never nil).
+func (st *sddState) allIssues() []contract.Issue {
+	if len(st.RecheckIssues) == 0 {
+		return nonNil(st.Issues)
+	}
+	return append(append([]contract.Issue{}, st.Issues...), st.RecheckIssues...)
 }
 
 func nonNil(is []contract.Issue) []contract.Issue {

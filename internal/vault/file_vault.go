@@ -18,6 +18,7 @@ type FileVault struct {
 	dir    string // absolute path to .forgia/
 	logger *slog.Logger
 	src    PairedSource // optional paired features source (OpenWithPaired)
+	watch  LockObserver // nil outside tests (SetLockObserver)
 }
 
 // Dir returns the absolute path to the .forgia/ directory.
@@ -72,8 +73,19 @@ func InitVault(ctx context.Context, dir string, opts InitOptions) (Vault, error)
 	return fv, nil
 }
 
-// Init scaffolds .forgia/ in the given directory.
+// Init scaffolds .forgia/ in the given directory. A vault directory that
+// exists is written under its vault lock, from the first check to the last
+// write (FD-017): a vault whose migration is not completed is refused with
+// the migration_pending conflict before the first directory or a lock file
+// is created, and whether the vault is managed is read inside the lock, so
+// an Init that waited for a migration follows the vault that is there when
+// it writes. A vault directory that does not exist yet has no lock.
 func (v *FileVault) Init(ctx context.Context, opts InitOptions) error {
+	return v.WithVaultLock(ctx, func() error { return v.initLocked(ctx, opts) })
+}
+
+// initLocked is Init under the held vault lock (or for a new vault).
+func (v *FileVault) initLocked(ctx context.Context, opts InitOptions) error {
 	dirs := []string{
 		"fd", "fd/_templates",
 		"sdd", "sdd/_templates",
@@ -83,8 +95,17 @@ func (v *FileVault) Init(ctx context.Context, opts InitOptions) error {
 		"guardrails",
 		"logs",
 	}
+	// A managed vault (one that holds steering.toml) takes its guides from
+	// steering packages: no dev-guide directory is created in it (FD-017).
+	// The file is tested directly; this package does not import the steering
+	// package.
+	_, statErr := os.Lstat(filepath.Join(v.dir, "steering.toml"))
+	managed := statErr == nil
 
 	for _, d := range dirs {
+		if managed && (d == "dev-guide" || strings.HasPrefix(d, "dev-guide/")) {
+			continue
+		}
 		path := filepath.Join(v.dir, d)
 		if err := os.MkdirAll(path, 0o755); err != nil {
 			return fmt.Errorf("create dir %s: %w", d, err)
@@ -252,8 +273,8 @@ func (v *FileVault) GetFD(ctx context.Context, id string) (*FD, error) {
 	return nil, fmt.Errorf("FD %q not found", id)
 }
 
-// CreateFD writes a new FD file.
-func (v *FileVault) CreateFD(_ context.Context, fd *FD) error {
+// createFD writes a new FD file. The caller holds the vault lock (CreateFD).
+func (v *FileVault) createFD(_ context.Context, fd *FD) error {
 	if err := validateID(fd.ID); err != nil {
 		return fmt.Errorf("invalid FD: %w", err)
 	}
@@ -274,8 +295,9 @@ func (v *FileVault) CreateFD(_ context.Context, fd *FD) error {
 	return v.writeFrontmatterFile(path, fd, fmt.Sprintf("# %s: %s\n", fd.ID, fd.Title))
 }
 
-// UpdateFD overwrites an existing FD file, preserving the markdown body.
-func (v *FileVault) UpdateFD(_ context.Context, fd *FD) error {
+// updateFD overwrites an existing FD file, preserving the markdown body. The
+// caller holds the vault lock (UpdateFD, UpdateFDFunc, RejectCompetitors).
+func (v *FileVault) updateFD(_ context.Context, fd *FD) error {
 	path := fd.FilePath
 	if IsPairedPath(path) || pairedFolderExists(v.dir, "fd", fd.ID) {
 		return Errorf(CodePreconditionFailed, "FD %s is a paired contract; use forgia contract update (content) or forgia lifecycle set (status)", fd.ID)
@@ -375,8 +397,8 @@ func (v *FileVault) GetSDD(ctx context.Context, fdID, sddID string) (*SDD, error
 	return nil, fmt.Errorf("SDD %q not found in FD %q", sddID, fdID)
 }
 
-// CreateSDD writes a new SDD file.
-func (v *FileVault) CreateSDD(_ context.Context, sdd *SDD) error {
+// createSDD writes a new SDD file. The caller holds the vault lock (CreateSDD).
+func (v *FileVault) createSDD(_ context.Context, sdd *SDD) error {
 	if err := validateID(sdd.ID); err != nil {
 		return fmt.Errorf("invalid SDD: %w", err)
 	}
@@ -400,8 +422,9 @@ func (v *FileVault) CreateSDD(_ context.Context, sdd *SDD) error {
 	return v.writeFrontmatterFile(path, sdd, fmt.Sprintf("# %s: %s\n\n> Parent FD: [[%s]]\n", sdd.ID, sdd.Title, sdd.FD))
 }
 
-// UpdateSDD overwrites an existing SDD file, preserving the markdown body.
-func (v *FileVault) UpdateSDD(_ context.Context, sdd *SDD) error {
+// updateSDD overwrites an existing SDD file, preserving the markdown body. The
+// caller holds the vault lock (UpdateSDD, UpdateSDDFunc).
+func (v *FileVault) updateSDD(_ context.Context, sdd *SDD) error {
 	path := sdd.FilePath
 	if IsPairedPath(path) || pairedFolderExists(v.dir, "fd", sdd.FD) {
 		return Errorf(CodePreconditionFailed, "SDD %s belongs to a paired contract; use forgia contract update (content) or forgia lifecycle set (status)", sdd.ID)
@@ -600,6 +623,7 @@ func (v *FileVault) parseSDDFile(path string) (*SDD, error) {
 
 // readFrontmatterFile reads a file and splits frontmatter from body.
 func (v *FileVault) readFrontmatterFile(path string) (frontmatter []byte, body string, err error) {
+	v.observed("legacy.read")
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, "", err
@@ -631,5 +655,6 @@ func (v *FileVault) writeFrontmatterFile(path string, frontmatterObj any, body s
 		buf.WriteString(body)
 	}
 
+	v.observed("legacy.write")
 	return os.WriteFile(path, buf.Bytes(), 0o644)
 }
