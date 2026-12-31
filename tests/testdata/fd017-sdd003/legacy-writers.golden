@@ -1,0 +1,140 @@
+CreateFD FD-aaa: ok
+CreateFD FD-bbb: ok
+CreateFD FD-ccc: ok
+CreateFD FD-aaa again: FD "FD-aaa" already exists at <root>/.forgia/fd/FD-aaa.md
+CreateFD bad id: invalid FD: ID "../x" contains path traversal
+CreateSDD SDD-001: ok
+CreateSDD SDD-001 again: SDD "SDD-001" already exists at <root>/.forgia/sdd/FD-aaa/SDD-001.md
+UpdateFD FD-aaa: ok
+UpdateFD missing: read existing FD "FD-zzz": open <root>/.forgia/fd/FD-zzz.md: no such file or directory
+UpdateSDD SDD-001: ok
+UpdateSDD missing: read existing SDD "SDD-009": open <root>/.forgia/sdd/FD-aaa/SDD-009.md: no such file or directory
+sync FD-bbb approved: ok
+sync FD-bbb bad status: invalid FD status "nonsense" from board (valid: planned, approved, in-progress, complete, closed, rejected, abandoned)
+sync FD-nope approved: get FD FD-nope: FD "FD-nope" not found
+sync SDD-001 in-progress: ok
+sync SDD-001 bad status: invalid SDD status "nonsense" from board (valid: planned, validated, in-progress, done, failed, cancelled)
+sync SDD-404 done: SDD "SDD-404" not found in any FD
+RejectCompetitors FD-aaa (2): ok
+RejectCompetitors FD-aaa again (0): ok
+RejectCompetitors FD-nope (0): find competitors: get FD: FD "FD-nope" not found
+arch_init first: ok
+arch_init merge: ok
+== .forgia drwxr-xr-x
+== .forgia/architecture drwxr-xr-x
+== .forgia/architecture/contexts drwxr-xr-x
+== .forgia/architecture/system.yaml -rw-r--r--
+system_context:
+    name: Legacy
+    description: First description
+    boundaries:
+        inside: []
+        outside: []
+containers:
+    containers:
+        - name: CLI
+          technology: Go
+          purpose: Changed purpose
+        - name: Server
+          technology: Go
+          purpose: Serves
+technology_decisions: null
+quality_attributes: null
+constraints: null
+== .forgia/constitution.md -rw-r--r--
+# legacy — Constitution
+
+Project standards and rules.
+== .forgia/dev-guide drwxr-xr-x
+== .forgia/dev-guide/lang drwxr-xr-x
+== .forgia/dev-guide/principles drwxr-xr-x
+== .forgia/fd drwxr-xr-x
+== .forgia/fd/FD-aaa.md -rw-r--r--
+---
+id: FD-aaa
+title: Feature FD-aaa, renamed
+status: planned
+priority: high
+effort: M
+impact: L
+author: fixture
+created: "2026-03-01"
+reviewed: true
+tags:
+  - x
+upstream_issue: issue-7
+competes_with:
+  - FD-bbb
+---
+
+# FD-aaa: Feature FD-aaa
+
+## Problem
+
+Written by a person.
+== .forgia/fd/FD-bbb.md -rw-r--r--
+---
+id: FD-bbb
+title: Feature FD-bbb
+status: rejected
+priority: high
+effort: M
+impact: L
+author: fixture
+created: "2026-03-01"
+reviewed: false
+tags:
+  - x
+upstream_issue: issue-7
+rejected_reason: FD-aaa was chosen
+superseded_by: FD-aaa
+---
+
+# FD-bbb: Feature FD-bbb
+== .forgia/fd/FD-ccc.md -rw-r--r--
+---
+id: FD-ccc
+title: Feature FD-ccc
+status: rejected
+priority: high
+effort: M
+impact: L
+author: fixture
+created: "2026-03-01"
+reviewed: false
+tags:
+  - x
+upstream_issue: issue-7
+rejected_reason: FD-aaa was chosen
+superseded_by: FD-aaa
+---
+
+# FD-ccc: Feature FD-ccc
+== .forgia/fd/_templates drwxr-xr-x
+== .forgia/guardrails drwxr-xr-x
+== .forgia/guardrails/deny.toml -rw-r--r--
+# Guardrails — deny rules
+== .forgia/logs drwxr-xr-x
+== .forgia/ops drwxr-xr-x
+== .forgia/ops/_templates drwxr-xr-x
+== .forgia/sdd drwxr-xr-x
+== .forgia/sdd/FD-aaa drwxr-xr-x
+== .forgia/sdd/FD-aaa/SDD-001.md -rw-r--r--
+---
+id: SDD-001
+fd: FD-aaa
+title: Step
+status: in-progress
+assigned_to: someone
+created: "2026-03-02"
+scope: Do it.
+constraints:
+  language: ""
+---
+
+# SDD-001: Step
+
+> Parent FD: [[FD-aaa]]
+== .forgia/sdd/FD-bbb drwxr-xr-x
+== .forgia/sdd/FD-ccc drwxr-xr-x
+== .forgia/sdd/_templates drwxr-xr-x

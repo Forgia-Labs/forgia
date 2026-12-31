@@ -29,9 +29,7 @@ Read all of the following — do not skip any:
 1. The FD file — extract the Architecture section (Mermaid diagrams), Interfaces table, Planned SDDs, Constraints
 2. `.forgia/constitution.md`
 3. `.forgia/guardrails/deny.toml` — load the `[read]` deny patterns for guardrail-aware scanning
-4. All files in `.forgia/dev-guide/` (general conventions)
-5. All files in `.forgia/dev-guide/principles/` (clean-code, SOLID, design-patterns)
-6. All files in `.forgia/dev-guide/lang/` — load ALL language files present (they were auto-detected during `forgia init`)
+4. The project guides: general conventions, principles (clean-code, SOLID, design-patterns) and language conventions. In a managed vault (`.forgia/steering.toml` exists) list the resolved steering guides with `forgia steering resolve` (or read the `steering` index of `forgia_vault_authoring_context`) and read the guides this task needs at the listed paths. In an unmanaged vault read the vault's Dev Guide: its general files, its principles and ALL language files present (they were auto-detected during `forgia init`)
 
 ### Step 2: Scan Codebase
 
@@ -45,7 +43,7 @@ Scan the project's actual codebase to understand the current architecture. This 
 
 1. **Directory structure**: Use Glob to map the top-level and key subdirectories. Identify packages, modules, crates, or services depending on the language/framework.
 
-2. **Language detection**: Check which language conventions were loaded from `.forgia/dev-guide/lang/`. Use this to guide pattern detection:
+2. **Language detection**: Check which language conventions were loaded with the project guides in Step 1. Use this to guide pattern detection:
    - **Go**: scan for `internal/`, `pkg/`, `cmd/` structure; look for interface definitions, struct methods, package imports
    - **Rust**: scan for `src/`, `Cargo.toml` workspace members; look for trait definitions, mod structure
    - **Python**: scan for `src/`, package directories with `__init__.py`; look for class hierarchies, imports
@@ -60,7 +58,7 @@ Scan the project's actual codebase to understand the current architecture. This 
 
 **If MCP_AVAILABLE=false** (or fallback): use Glob/Grep/Read to detect patterns manually.
 
-Using the patterns from `.forgia/dev-guide/principles/design-patterns.md` and language conventions, check the codebase for known patterns:
+Using the design-patterns guide and the language conventions loaded in Step 1, check the codebase for known patterns:
 
 **Patterns to detect** (check ALL — report "Not detected" if absent):
 
@@ -89,7 +87,7 @@ Output as a table:
 
 ### Step 4: Anti-Pattern Detection
 
-Using the rules from `.forgia/dev-guide/principles/clean-code.md` and SOLID principles, check for these anti-patterns:
+Using the clean-code rules loaded in Step 1 and SOLID principles, check for these anti-patterns:
 
 **Anti-patterns to check** (check ALL — report "No" if not found):
 
@@ -139,7 +137,7 @@ graph TD
 
 ### Step 6: SOLID Compliance
 
-Score each SOLID principle using the rules from `.forgia/dev-guide/principles/solid.md`. For each principle:
+Score each SOLID principle using the SOLID rules loaded in Step 1. For each principle:
 
 1. Assess the **current codebase** (not the FD proposal)
 2. Assess how the **FD's proposed architecture** would affect compliance
@@ -210,6 +208,6 @@ Assemble the final report with this exact structure:
 - **Respect guardrails**: Before reading any file, check its path against `.forgia/guardrails/deny.toml` `[read]` patterns. If it matches, skip and note "blocked by guardrails". Never attempt to read denied files.
 - **Scan real code**: The report must be based on actual codebase analysis (Glob, Grep, Read tools), not just the FD text. If you can only analyze the FD without codebase access, state this limitation clearly.
 - **Never silently skip a section**: Always report all 5 sections, even if a section finds nothing (e.g., "No anti-patterns detected").
-- **Language-aware**: Use the loaded language conventions from `.forgia/dev-guide/lang/` to guide pattern detection and anti-pattern checks. Do not apply Go patterns to a Python codebase or vice versa.
+- **Language-aware**: Use the language conventions loaded in Step 1 to guide pattern detection and anti-pattern checks. Do not apply Go patterns to a Python codebase or vice versa.
 - **Advisory, not a gate**: This command produces a report for human review. It does NOT block `/fd-review` or `/fd-sdd`. Do not set or modify any FD frontmatter fields.
 - **Language continuity**: saved reports follow the FD/vault language or an explicit project decision; user-facing messages follow the conversation language. Preserve parser-required report labels.

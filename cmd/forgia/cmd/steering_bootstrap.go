@@ -67,9 +67,19 @@ func newSteeringInitCmd() *cobra.Command {
 				if err != nil {
 					return nil, "", err
 				}
-				return map[string]any{"manifest": steering.ProjectManifestPath, "manifest_revision": result.Revision,
-						"release": result.Manifest.ForgiaRelease, "catalogue_source": result.Manifest.CatalogSource, "written": written},
-					fmt.Sprintf("%s (Forgia %s)", steering.ProjectManifestPath, result.Manifest.ForgiaRelease), nil
+				out := map[string]any{"manifest": steering.ProjectManifestPath, "manifest_revision": result.Revision,
+					"release": result.Manifest.ForgiaRelease, "catalogue_source": result.Manifest.CatalogSource, "written": written}
+				// FD-017: the selection is written as before and no ignore file is
+				// edited; a vault whose ignore file blocks a clone resume gets one
+				// warning (the "warnings" member with --json, stderr otherwise).
+				if warning := steering.CloneResumeWarning(ctx, store); warning != "" {
+					if wantJSON(cmd) {
+						out["warnings"] = []string{warning}
+					} else {
+						fmt.Fprintln(cmd.ErrOrStderr(), "warning: "+warning)
+					}
+				}
+				return out, fmt.Sprintf("%s (Forgia %s)", steering.ProjectManifestPath, result.Manifest.ForgiaRelease), nil
 			})
 		},
 	}

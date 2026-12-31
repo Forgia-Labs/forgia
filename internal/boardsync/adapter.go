@@ -4,6 +4,7 @@ package boardsync
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -217,6 +218,24 @@ func (a *VaultAdapter) updateFDStatus(ctx context.Context, id, status string) er
 	if !validFDStatuses[fdStatus] {
 		return fmt.Errorf("invalid FD status %q from board (valid: planned, approved, in-progress, complete, closed, rejected, abandoned)", status)
 	}
+	// The board was called before this point. The document is read and
+	// written inside one acquisition of the vault lock, so the status is
+	// applied to the bytes that are there now and no lock is held during a
+	// board call (FD-017).
+	if updater, ok := a.vault.(vault.DocumentUpdater); ok {
+		err := updater.UpdateFDFunc(ctx, id, func(fd *vault.FD) error {
+			fd.Status = fdStatus
+			return nil
+		})
+		var readErr *vault.DocumentReadError
+		switch {
+		case errors.As(err, &readErr):
+			return fmt.Errorf("get FD %s: %w", id, readErr.Err)
+		case err != nil:
+			return fmt.Errorf("update FD %s status: %w", id, err)
+		}
+		return nil
+	}
 	fd, err := a.vault.GetFD(ctx, id)
 	if err != nil {
 		return fmt.Errorf("get FD %s: %w", id, err)
@@ -232,6 +251,19 @@ func (a *VaultAdapter) updateSDDStatus(ctx context.Context, id, status string) e
 	sddStatus := vault.SDDStatus(status)
 	if !validSDDStatuses[sddStatus] {
 		return fmt.Errorf("invalid SDD status %q from board (valid: planned, validated, in-progress, done, failed, cancelled)", status)
+	}
+	// As for an FD: the lookup, the read and the write share one acquisition
+	// of the vault lock.
+	if updater, ok := a.vault.(vault.DocumentUpdater); ok {
+		err := updater.UpdateSDDFunc(ctx, id, func(sdd *vault.SDD) error {
+			sdd.Status = sddStatus
+			return nil
+		})
+		var readErr *vault.DocumentReadError
+		if errors.As(err, &readErr) {
+			return readErr.Err
+		}
+		return err
 	}
 	// SDD lookup requires the parent FD ID. Walk all FDs to find it.
 	fds, err := a.vault.ListFDs(ctx)

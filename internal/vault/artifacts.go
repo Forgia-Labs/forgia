@@ -137,6 +137,33 @@ func contextSlot(name string) (slot, error) {
 	}}, nil
 }
 
+// ValidateArchitectureContent applies to data the validation that
+// WriteArchitecture applies to the content of the architecture slot rel (a
+// path relative to the vault directory, one of ArchitecturePaths). It is the
+// slot validator of the write path and nothing else: it opens no vault, takes
+// no lock, creates no file and reads nothing. A nil result means the write
+// validation accepts the bytes; it says nothing about revisions, modes or
+// legacy data, which only a write checks.
+func ValidateArchitectureContent(rel string, data []byte) error {
+	s, err := architectureSlot(rel)
+	if err != nil {
+		return err
+	}
+	return s.validate(data)
+}
+
+// ValidateContextContent applies to data the validation that WriteContext
+// applies to the content of contexts/<name>.yaml, including the name rule and
+// the rule that the name field equals name. Like
+// ValidateArchitectureContent it touches no vault.
+func ValidateContextContent(name string, data []byte) error {
+	s, err := contextSlot(name)
+	if err != nil {
+		return err
+	}
+	return s.validate(data)
+}
+
 func vaultPath(rel string) string { return VaultDir + "/" + rel }
 
 func (a *Artifacts) templateBytes(rel string) ([]byte, error) {

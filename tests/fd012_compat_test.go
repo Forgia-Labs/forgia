@@ -250,7 +250,7 @@ func cliExpectation(name string, got outcome) outcome {
 		// New commands are listed; every other line is unchanged.
 		got.stdout = dropLines(got.stdout, func(l string) bool {
 			f := strings.Fields(l)
-			return len(f) > 0 && (f[0] == "contract" || f[0] == "lifecycle" || f[0] == "attempt" || f[0] == "sdd" || f[0] == "archive" || f[0] == "steering") && strings.HasPrefix(l, "  ")
+			return len(f) > 0 && (f[0] == "contract" || f[0] == "lifecycle" || f[0] == "attempt" || f[0] == "sdd" || f[0] == "archive" || f[0] == "steering" || f[0] == "migration") && strings.HasPrefix(l, "  ")
 		})
 	case "help-init":
 		// Managed steering adds opt-in flags. Preserve the historical flag
@@ -284,9 +284,21 @@ func cliExpectation(name string, got outcome) outcome {
 	case "help-validate":
 		// validate gains --json.
 		got.stdout = dropLines(got.stdout, func(l string) bool { return strings.Contains(l, "--json") })
+	case "help-skill":
+		// skill gains --guide (FD-017 SDD-001): exactly this one flag line is
+		// removed before the comparison; the stored golden is not rewritten.
+		got.stdout = dropLines(got.stdout, func(l string) bool { return l == skillGuideHelpLine })
 	}
 	return got
 }
+
+// skillGuideHelpLine is the one line that `forgia skill --help` gains with
+// FD-017 SDD-001.
+const skillGuideHelpLine = "      --guide REF             include the resolved steering guide REF in the context (repeatable; managed vault only)"
+
+// authoringContextGuides is the one optional property that the definition of
+// forgia_vault_authoring_context gains with FD-017 SDD-001.
+const authoringContextGuides = `{"description":"Managed vault only: refs from steering.guides of an earlier result; exactly these guides are added to documents","items":{"type":"string"},"type":"array"}`
 
 func TestFD012CompatibilityCLIReadsMatchGoldens(t *testing.T) {
 	dir := fixtureCopy(t, false)
@@ -427,13 +439,25 @@ func compareSession(t *testing.T, name string, got outcome, paired bool) {
 				}
 				if n == "forgia_vault_authoring_context" {
 					// kind gains "contract"; everything else is unchanged.
-					gp := gd[n]["inputSchema"].(map[string]any)["properties"].(map[string]any)["kind"].(map[string]any)
+					gprops := gd[n]["inputSchema"].(map[string]any)["properties"].(map[string]any)
+					gp := gprops["kind"].(map[string]any)
 					wp := wd[n]["inputSchema"].(map[string]any)["properties"].(map[string]any)["kind"].(map[string]any)
 					if marshal(gp["enum"]) != strings.Replace(marshal(wp["enum"]), `"sdd"]`, `"sdd","contract"]`, 1) {
 						t.Fatalf("authoring_context kind enum: %v vs %v", gp["enum"], wp["enum"])
 					}
 					if gd[n]["description"] != wd[n]["description"] {
 						t.Fatal("authoring_context description changed")
+					}
+					// FD-017 SDD-001, the one declared exception: the optional
+					// guides argument. With it and the enum set aside, the whole
+					// definition equals the golden.
+					if marshal(gprops["guides"]) != authoringContextGuides {
+						t.Fatalf("authoring_context guides property: %s", marshal(gprops["guides"]))
+					}
+					delete(gprops, "guides")
+					gp["enum"] = wp["enum"]
+					if marshal(gd[n]) != marshal(wd[n]) {
+						t.Fatalf("authoring_context changed beyond the kind enum and the optional guides argument:\n%s\n%s", marshal(gd[n]), marshal(wd[n]))
 					}
 					continue
 				}

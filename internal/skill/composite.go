@@ -56,19 +56,38 @@ func RegisterCompositeSkills(reg *Registry, providerReg *mcp.ProviderRegistry, v
 			PostProcess: func(ctx context.Context, result any) (any, error) {
 				incoming := mapToArchitecture(result)
 
-				// Merge with existing architecture if present.
-				if v != nil {
-					existing, err := v.GetArchitecture(ctx)
-					if err == nil && existing != nil {
-						incoming = mergeArchitecture(existing, incoming)
+				mergeAndWrite := func() error {
+					// Merge with existing architecture if present.
+					if v != nil {
+						existing, err := v.GetArchitecture(ctx)
+						if err == nil && existing != nil {
+							incoming = mergeArchitecture(existing, incoming)
+						}
 					}
+
+					// Write YAML if vault exposes Dir() (FileVault does, test mocks optionally do).
+					if dg, ok := v.(interface{ Dir() string }); ok {
+						if err := writeArchitectureYAML(dg.Dir(), incoming); err != nil {
+							return fmt.Errorf("arch_init: write architecture: %w", err)
+						}
+					}
+					return nil
 				}
 
-				// Write YAML if vault exposes Dir() (FileVault does, test mocks optionally do).
-				if dg, ok := v.(interface{ Dir() string }); ok {
-					if err := writeArchitectureYAML(dg.Dir(), incoming); err != nil {
-						return nil, fmt.Errorf("arch_init: write architecture: %w", err)
+				// The merge read and the write are one operation of the vault: a
+				// vault that has a lock (FileVault) is locked once around both,
+				// and it refuses the write while a migration is not completed
+				// (FD-017).
+				if locker, ok := v.(interface {
+					WithVaultLock(ctx context.Context, fn func() error) error
+				}); ok {
+					if err := locker.WithVaultLock(ctx, mergeAndWrite); err != nil {
+						return nil, err
 					}
+					return incoming, nil
+				}
+				if err := mergeAndWrite(); err != nil {
+					return nil, err
 				}
 
 				return incoming, nil

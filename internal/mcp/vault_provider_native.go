@@ -15,6 +15,7 @@ import (
 
 	forgia "github.com/forgia-labs/forgia"
 	"github.com/forgia-labs/forgia/internal/contract"
+	"github.com/forgia-labs/forgia/internal/steering"
 	"github.com/forgia-labs/forgia/internal/vault"
 )
 
@@ -53,13 +54,30 @@ var architectureFiles = []string{
 	"quality-attributes.yaml", "constraints.yaml", "glossary.yaml",
 }
 
+// devGuideDir is the Dev Guide of an unmanaged vault. In a managed vault
+// nothing below it is listed or read.
+const devGuideDir = vault.VaultDir + "/dev-guide"
+
 func (p *VaultProvider) callContext(ctx context.Context, a args) (any, error) {
-	if err := a.only("kind"); err != nil {
+	if err := a.only("kind", "guides"); err != nil {
 		return nil, err
 	}
 	kind, err := a.required("kind")
 	if err != nil {
 		return nil, err
+	}
+	managed, err := steering.ManagedVault(p.store)
+	if err != nil {
+		return nil, err
+	}
+	var refs []string
+	if a.has("guides") {
+		if !managed {
+			return nil, invalid("guides applies only to a managed vault (one with %s)", steering.ProjectManifestPath)
+		}
+		if refs, err = a.guideRefs(); err != nil {
+			return nil, err
+		}
 	}
 	v := vault.VaultDir
 	type item struct {
@@ -67,13 +85,15 @@ func (p *VaultProvider) callContext(ctx context.Context, a args) (any, error) {
 		required bool
 	}
 	items := []item{{v + "/constitution.md", true}, {v + "/guardrails/deny.toml", true}}
-	for _, dir := range []string{v + "/dev-guide", v + "/dev-guide/principles", v + "/dev-guide/lang"} {
-		names, err := p.markdownIn(ctx, dir)
-		if err != nil {
-			return nil, err
-		}
-		for _, n := range names {
-			items = append(items, item{path.Join(dir, n), true})
+	if !managed {
+		for _, dir := range []string{devGuideDir, devGuideDir + "/principles", devGuideDir + "/lang"} {
+			names, err := p.markdownIn(ctx, dir)
+			if err != nil {
+				return nil, err
+			}
+			for _, n := range names {
+				items = append(items, item{path.Join(dir, n), true})
+			}
 		}
 	}
 	switch kind {
@@ -115,7 +135,23 @@ func (p *VaultProvider) callContext(ctx context.Context, a args) (any, error) {
 		return nil, invalid("kind must be architecture, fd, sdd or contract")
 	}
 
-	docs := make([]map[string]any, 0, len(items))
+	// Managed vault: the verified index first (the integrity read of every
+	// indexed guide), then the named refs against it. A failed resolve or an
+	// unknown ref ends the call before any document is collected.
+	var (
+		index steering.GuideIndex
+		named []steering.GuideEntry
+	)
+	if managed {
+		if index, err = p.guides.Index(ctx, p.store); err != nil {
+			return nil, err
+		}
+		if named, err = index.Select(refs); err != nil {
+			return nil, err
+		}
+	}
+
+	docs := make([]map[string]any, 0, len(items)+len(named))
 	total := 0
 	var constitution []byte
 	for _, it := range items {
@@ -146,11 +182,62 @@ func (p *VaultProvider) callContext(ctx context.Context, a args) (any, error) {
 			docs = append(docs, map[string]any{"path": d.path, "content": d.content, "revision": vault.Revision([]byte(d.content))})
 		}
 	}
+	// The named guides, in the order named: the size the index states is
+	// counted before the one content read of each guide, so a guide that does
+	// not fit is never read for its content.
+	for _, entry := range named {
+		if entry.Size > maxContextBytes || total+int(entry.Size) > maxContextBytes {
+			return nil, vault.Errorf(vault.CodeInvalidInput, "authoring context exceeds 2 MiB; nothing was truncated")
+		}
+		total += int(entry.Size)
+		doc, err := p.guides.Content(ctx, p.store, entry, maxContextBytes+1)
+		if err != nil {
+			return nil, err
+		}
+		if !utf8.Valid(doc.Data) {
+			return nil, vault.Errorf(vault.CodeUnsupportedFormat, "context document %s is not valid UTF-8", entry.Path)
+		}
+		docs = append(docs, map[string]any{"path": doc.Path, "content": string(doc.Data), "revision": doc.Revision})
+	}
 	name, lang, err := vault.ConstitutionMetadata(constitution)
 	if err != nil {
 		return nil, vault.Errorf(vault.CodeUnsupportedFormat, "constitution metadata is invalid")
 	}
-	return map[string]any{"documents": docs, "project_name": name, "document_language": lang}, nil
+	out := map[string]any{"documents": docs, "project_name": name, "document_language": lang}
+	if managed {
+		out["steering"] = index
+		// A Dev Guide left in a managed vault is not read; only the existence
+		// of the directory entry is tested.
+		left, err := p.store.Exists(devGuideDir)
+		if err != nil && vault.CodeOf(err) != vault.CodeConflict { // a conflict: an entry of another type is there
+			return nil, err
+		}
+		if left || err != nil {
+			out["warnings"] = []string{"the managed vault still holds " + devGuideDir + "/, which is not read or listed; run `forgia migration plan`"}
+		}
+	}
+	return out, nil
+}
+
+// guideRefs reads the optional guides argument: an array of at most
+// steering.MaxContextGuides ref strings, none twice.
+func (a args) guideRefs() ([]string, error) {
+	raw, ok := a.m["guides"].([]any)
+	if !ok {
+		return nil, invalid("guides must be an array of guide ref strings")
+	}
+	if len(raw) > steering.MaxContextGuides {
+		return nil, invalid("guides names more than %d guides", steering.MaxContextGuides)
+	}
+	refs := make([]string, 0, len(raw))
+	for _, v := range raw {
+		s, ok := v.(string)
+		if !ok {
+			return nil, invalid("guides must be an array of guide ref strings")
+		}
+		refs = append(refs, s)
+	}
+	return refs, steering.CheckGuideRefs(refs)
 }
 
 type schemaDoc struct{ path, content string }

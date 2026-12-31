@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -15,8 +16,10 @@ import (
 	"github.com/forgia-labs/forgia/internal/mcp"
 	"github.com/forgia-labs/forgia/internal/planning"
 	"github.com/forgia-labs/forgia/internal/skill"
+	"github.com/forgia-labs/forgia/internal/steering"
 	"github.com/forgia-labs/forgia/internal/vault"
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 )
 
 var skillCmd = &cobra.Command{
@@ -57,6 +60,7 @@ func init() {
 	f.Duration("timeout", 0, "harness timeout, 1s..24h (default: planning.timeout_seconds or 15m)")
 	f.String("project-root", "", "absolute project root (default: current directory; no parent search)")
 	f.Bool("json", false, "print exactly one JSON report object on stdout")
+	f.StringArray("guide", nil, "include the resolved steering guide `REF` in the context (repeatable; managed vault only)")
 }
 
 func loadRegistry() (*skill.Registry, error) {
@@ -137,6 +141,7 @@ type skillOptions struct {
 	profile, model, projectRoot string
 	timeout                     time.Duration
 	json                        bool
+	guides                      []string // --guide REF, in the order given
 }
 
 func parseSkillOptions(cmd *cobra.Command) (skillOptions, error) {
@@ -147,6 +152,12 @@ func parseSkillOptions(cmd *cobra.Command) (skillOptions, error) {
 	o.timeout, _ = f.GetDuration("timeout")
 	o.projectRoot, _ = f.GetString("project-root")
 	o.json, _ = f.GetBool("json")
+	if f.Changed("guide") {
+		// the values as given: GetStringArray drops a single empty value
+		if list, ok := f.Lookup("guide").Value.(pflag.SliceValue); ok {
+			o.guides = list.GetSlice()
+		}
+	}
 	if f.Changed("timeout") && (o.timeout < planning.MinTimeout || o.timeout > planning.MaxTimeout) {
 		return o, fmt.Errorf("--timeout %s out of range 1s..24h", o.timeout)
 	}
@@ -209,6 +220,12 @@ func runSkill(cmd *cobra.Command, args []string) error {
 			return jerr
 		}
 	}
+	// A guide that cannot be named (unmanaged vault, unknown or repeated ref)
+	// is a usage error.
+	var usage *planning.UsageError
+	if errors.As(err, &usage) {
+		return &ExitError{Code: exitUsage, Err: err}
+	}
 	return &ExitError{Code: planning.ExitFailed, Err: err}
 }
 
@@ -226,6 +243,17 @@ func planAndRun(cmd *cobra.Command, opts skillOptions, args []string, res *plann
 	root, err := resolveProjectRoot(opts.projectRoot)
 	if err != nil {
 		return err
+	}
+	// --guide is checked as far as it can be before a profile is resolved:
+	// the form of the refs and the vault kind. Whether a ref is in the
+	// resolved index is decided once, when the context is composed.
+	if len(opts.guides) > 0 {
+		if err := steering.CheckGuideRefs(opts.guides); err != nil {
+			return &planning.UsageError{Err: fmt.Errorf("--guide: %w", err)}
+		}
+		if !managedVault(filepath.Join(root, ".forgia")) {
+			return &planning.UsageError{Err: fmt.Errorf("--guide needs a managed vault (one with %s)", steering.ProjectManifestPath)}
+		}
 	}
 	for _, name := range config.ProjectPlanningFiles(filepath.Join(root, ".forgia")) {
 		fmt.Fprintf(cmd.ErrOrStderr(), "warning: ignoring [planning] in %s: planning is configured only in the user config\n",
@@ -258,7 +286,7 @@ func planAndRun(cmd *cobra.Command, opts skillOptions, args []string, res *plann
 	}
 	out, runErr := planning.Run(ctx, planning.Request{
 		Method: method, Prompt: text, ProjectRoot: root, Profile: profile, Timeout: timeout,
-		ToolNames: authoringToolNames(), ForgiaPath: self, JSON: opts.json,
+		ToolNames: authoringToolNames(), ForgiaPath: self, JSON: opts.json, Guides: opts.guides,
 		Stdout: cmd.OutOrStdout(), Stderr: cmd.ErrOrStderr(),
 	})
 	*res = out

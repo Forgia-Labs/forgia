@@ -44,6 +44,9 @@ type Request struct {
 	ToolNames   []string      // authoring wire names, e.g. forgia_vault_fd_get
 	ForgiaPath  string        // absolute path of the running binary
 	JSON        bool
+	// Guides names resolved steering guides (refs) to include in the composed
+	// context, in order. Only a managed vault accepts them (FD-017).
+	Guides []string
 
 	// Stdout and Stderr receive the harness output (command adapter) and the
 	// harness stderr. Nil means the process's own streams.
@@ -141,19 +144,22 @@ func Run(ctx context.Context, req Request) (Result, error) {
 	defer store.Close()
 	root := store.RootPath()
 
-	composed, err := ComposeContext(ctx, store, method.Context())
+	methodContext := method.Context()
+	methodContext.Guides = req.Guides
+	composed, err := ComposeContext(ctx, store, methodContext)
 	if err != nil {
 		return fail(err)
 	}
 	for _, w := range composed.Warnings {
 		res.Warnings = append(res.Warnings, "context input "+w+" omitted (too large)")
 	}
+	res.Warnings = append(res.Warnings, composed.Notices...)
 	prompt := composed.Text + "\n\n---\n\n" + req.Prompt
 	if r, ok := interrupted(); ok {
 		return r, nil
 	}
 
-	before, err := takeSnapshot(root)
+	before, err := takeSnapshot(root, composed.managed)
 	if err != nil {
 		return fail(fmt.Errorf("snapshot .forgia: %w", err))
 	}
@@ -205,7 +211,7 @@ func Run(ctx context.Context, req Request) (Result, error) {
 		return fail(err)
 	}
 
-	after, aerr := takeSnapshot(root)
+	after, aerr := takeSnapshot(root, composed.managed)
 	switch {
 	case aerr != nil:
 		res.Warnings = append(res.Warnings, "change detection failed: "+aerr.Error())

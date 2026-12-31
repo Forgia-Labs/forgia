@@ -24,9 +24,7 @@ Given FD identifier: $ARGUMENTS
    - The FD file (full content: architecture, interfaces, components, constraints, SDD plan)
    - `.forgia/constitution.md` — especially the Security section
    - `.forgia/guardrails/deny.toml` — existing deny patterns (read, execute, write sections)
-   - `.forgia/dev-guide/review-process.md` (if exists)
-   - `.forgia/dev-guide/principles/clean-code.md` — error handling, validation at boundaries
-   - `.forgia/dev-guide/lang/*.md` — all language-specific conventions (security patterns)
+   - The project guides that bear on security: the review process, clean-code (error handling, validation at boundaries) and all language-specific conventions (security patterns). In a managed vault (`.forgia/steering.toml` exists) list the resolved steering guides with `forgia steering resolve` (or read the `steering` index of `forgia_vault_authoring_context`) and read the guides this task needs at the listed paths. In an unmanaged vault read the vault's Dev Guide (if it exists)
    - Actually **read the content** of every file — do not just list them.
 
 4. **Scan codebase for existing security patterns**:

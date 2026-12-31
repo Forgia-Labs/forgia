@@ -121,7 +121,7 @@ messages below are examples, not a required output locale.
      - `CONTRIBUTING.md`
      - `ARCHITECTURE.md`, `docs/ARCHITECTURE.md`
      - `.forgia/constitution.md`
-     - `.forgia/dev-guide/**/*.md`
+     - the guides listed in the authoring context
      - `CODE_OF_CONDUCT.md`
      - `docs/*.md`
    - If `--context` argument was provided, also read files at that path

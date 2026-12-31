@@ -14,6 +14,7 @@ import (
 	forgia "github.com/forgia-labs/forgia"
 	"github.com/forgia-labs/forgia/internal/contract"
 	"github.com/forgia-labs/forgia/internal/records"
+	"github.com/forgia-labs/forgia/internal/steering"
 	"github.com/forgia-labs/forgia/internal/vault"
 )
 
@@ -42,6 +43,11 @@ type VaultProvider struct {
 	// (WithSteering); nil means no selection. It is never set afterwards.
 	steering contract.SteeringView
 
+	// guides is the access of authoring_context to the installed guides of a
+	// managed vault (WithGuideIndex, FD-017). It is separate from steering:
+	// it never reaches the contract environment, in either mode.
+	guides steering.ContextGuides
+
 	dv      contract.Derived // test seam; nil means derived() decides
 	envOnce sync.Once
 	envVal  contract.Env
@@ -67,6 +73,29 @@ func WithSteering(view contract.SteeringView) VaultOption {
 	return func(p *VaultProvider) { p.steering = view }
 }
 
+// GuideResolver is the port through which authoring_context reads the
+// verified steering index of a managed vault: the unfiltered resolved list of
+// the FD-016 resolver (steering.View implements it). A failed resolve fails
+// the tool call with that error.
+type GuideResolver interface {
+	Resolved(ctx context.Context, s *vault.Store) (contract.SteeringResolved, error)
+}
+
+// WithGuideIndex gives the provider the steering index that
+// authoring_context lists in a managed vault (FD-017). Unlike WithSteering it
+// does not set the steering view of the contract environment, and it applies
+// in authoring mode. Without it, or with a nil resolver, authoring_context
+// refuses a managed vault instead of answering with an empty index.
+func WithGuideIndex(resolver GuideResolver) VaultOption {
+	return func(p *VaultProvider) {
+		if resolver == nil {
+			p.guides.Resolve = nil
+			return
+		}
+		p.guides.Resolve = resolver.Resolved
+	}
+}
+
 // NewVaultProvider creates the vault provider. registry may be nil; it is
 // ignored in authoring mode, and so is a steering view. Options are applied
 // before the provider is returned; nothing changes them afterwards.
@@ -77,6 +106,12 @@ func NewVaultProvider(store *vault.Store, mode VaultMode, registry *ProviderRegi
 	}
 	if mode == ModeAuthoring {
 		p.registry, p.steering = nil, nil
+	}
+	if p.guides.Resolve == nil {
+		// No index was given: a managed vault is refused, never read as empty.
+		p.guides.Resolve = func(context.Context, *vault.Store) (contract.SteeringResolved, error) {
+			return contract.SteeringResolved{}, vault.Errorf(vault.CodeIO, "this server was started without a steering index; the authoring context of a managed vault is not available")
+		}
 	}
 	return p
 }
@@ -407,7 +442,10 @@ func (p *VaultProvider) authoringTools() []ToolDefinition {
 				"document_language": prop("string", "Document language tag such as en, it or pt-BR"),
 			}, "project_name", "document_language")),
 		tool("authoring_context", "Read the actual constitution, deny policy, guides and templates needed before authoring architecture, an FD or an SDD",
-			schema(map[string]any{"kind": enumProp("Context family", "architecture", "fd", "sdd", "contract")}, "kind")),
+			schema(map[string]any{
+				"kind":   enumProp("Context family", "architecture", "fd", "sdd", "contract"),
+				"guides": strArray("Managed vault only: refs from steering.guides of an earlier result; exactly these guides are added to documents"),
+			}, "kind")),
 		tool("fd_create", "Create a complete Feature Design (planned, unreviewed) from a full Markdown body; create-only",
 			schema(map[string]any{
 				"title": prop("string", "Title"), "body": prop("string", "Complete Markdown body (no leading frontmatter)"),

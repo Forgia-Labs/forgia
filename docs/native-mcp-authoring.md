@@ -165,6 +165,50 @@ revisions; the content is the current bytes on disk, so after you author the
 architecture this call returns your YAML, not the empty templates. Nothing is
 truncated; a response over 2 MiB fails explicitly.
 
+### Managed vault: the steering index and the `guides` argument
+
+A vault is managed when it holds `.forgia/steering.toml`. The description above is
+that of an unmanaged vault and is unchanged; there the argument `guides` is refused
+with `invalid_input`. In a managed vault:
+
+- No file under `.forgia/dev-guide/` is read or listed. If the directory is still
+  there, the result has `warnings` with one entry that names `forgia migration plan`.
+- The result gains the member `steering`:
+  `{"pins_revision": "<sha256>", "guides": [{"ref", "package", "version", "document",
+  "title", "path", "sha256", "size", "phases", "scopes"}]}`. It is the resolved list of
+  `forgia steering resolve`, read offline, one entry per guide and without guide text.
+  A vault with no active package has `"guides": []`.
+- The optional argument `guides` is an array of `ref` strings from that index, at most
+  32 and none twice. Exactly those guides are appended to `documents`, after every
+  other document and in the order named, as `{"path","content","revision"}`; `revision`
+  equals the `sha256` of the index entry.
+
+```json
+{"name":"forgia_vault_authoring_context","arguments":{"kind":"sdd",
+ "guides":["steering:pcb-example@1.1.0#cad-layout-rules"]}}
+```
+
+Integrity read and content read are two different accesses:
+
+- **Integrity read.** Before the index is returned, the resolver checks every indexed
+  guide against the size and SHA-256 of its package manifest, which reads and hashes the
+  installed file. It covers every guide, named or not, and it is the only access to a
+  guide that was not named. A guide that was modified, removed or grown fails the call
+  with `precondition_failed` and the rule of the resolver (`steering_modified`, or
+  another `steering_*` rule for a receipt, a manifest or a pin). A failed resolve never
+  reads as an empty index, and no document is returned with it.
+- **Content read.** The bytes of a guide are read once per call, and only for a guide
+  named in `guides`. They must still be the bytes the index describes; otherwise the
+  call fails with `steering_modified`. No byte of a guide that was not named is
+  returned, logged or stored.
+
+Refusals: a `ref` that the index does not hold, a `ref` named twice, an empty or
+multi-line `ref`, or more than 32 refs is `invalid_input`, and nothing partial is
+returned. A guide path that the deny policy denies is `policy_denied` and its content
+is not disclosed. The named guides count toward the 2 MiB bound: a guide that does not
+fit fails the call with the same size error and is not read for content. The tool
+catalogue stays at 20 tools; `guides` is the only change to a tool definition.
+
 ## Step 3: architecture and contexts
 
 ### Reading

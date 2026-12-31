@@ -698,7 +698,7 @@ func TestSnapshotSizeCheckedBeforeRead(t *testing.T) {
 		t.Skip("sparse files unsupported")
 	}
 	fh.Close()
-	snap, err := takeSnapshot(p.root)
+	snap, err := takeSnapshot(p.root, false)
 	if err != nil || !snap.skipped || len(snap.entries) != 0 {
 		t.Fatalf("snap=%+v err=%v", snap, err)
 	}

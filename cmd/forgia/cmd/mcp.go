@@ -127,7 +127,10 @@ func serveAuthoring(ctx context.Context, root string, in io.Reader, out io.Write
 		return fmt.Errorf("mcp serve: inspect vault: %w", err)
 	}
 	registry := mcp.NewProviderRegistry()
-	registry.Register(mcp.NewVaultProvider(store, mcp.ModeAuthoring, nil))
+	// The authoring context of a managed vault lists the verified steering
+	// index (FD-017); the contract environment of authoring mode still has no
+	// steering view.
+	registry.Register(mcp.NewVaultProvider(store, mcp.ModeAuthoring, nil, mcp.WithGuideIndex(steeringFor(ctx))))
 	server := mcp.NewMCPServer(mcp.NewStdioTransport(in, out), registry, nil, Version)
 	logger.InfoContext(ctx, "starting MCP server on stdio", "root", store.RootPath())
 	return finishServe(ctx, logger, server.Serve(ctx))
