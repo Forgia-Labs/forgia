@@ -28,6 +28,7 @@ To install the binary, see [Installation](/docs/getting-started/installation).
 | [`forgia attempt`](/docs/cli/attempt) | Open, report, review, decide, list, show, render and repair the attempts of a paired SDD (0.9) |
 | [`forgia sdd finalize`](/docs/cli/finalize) | Finalize a paired SDD whose latest attempt is accepted (0.9) |
 | [`forgia archive`](/docs/cli/archive) | Pack, verify, resolve, extract, release, repack and recover archived FDs and SDDs (0.9) |
+| [`forgia migration`](/docs/cli/migration) | Plan and apply the move of a vault created by 0.9.1 or earlier to the managed layout; the whole original is kept as `forgia/` (0.9.2) |
 | `forgia version` | Print the version, as `forgia <version>`; a development build prints `forgia dev`. Takes no flags. |
 | `forgia completion <shell>` | Print a shell completion script for `bash`, `zsh`, `fish` or `powershell`. For example `forgia completion zsh > "${fpath[1]}/_forgia"`. Run `forgia completion <shell> --help` for the per-shell setup notes. |
 

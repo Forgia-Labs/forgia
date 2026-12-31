@@ -27,7 +27,10 @@ import (
 // N-08) runs every row through `git check-ignore` and requires equality.
 //
 // A line the evaluator cannot evaluate is reported by Unsupported and is
-// never guessed: Ignored then refuses to answer for every path.
+// never guessed: Ignored then refuses to answer for every path. That includes
+// a pattern that released versions of Git read differently (see
+// versionDependentStars): the answer would depend on the Git that later reads
+// the file, so none is given.
 
 // IgnoreLine is one line of an ignore file: its 1-based number and its exact
 // text without the line terminator (a line feed, or a carriage return and a
@@ -170,8 +173,10 @@ func (f *IgnoreFile) lastMatch(path []byte, isDir bool) *ignoreRule {
 
 // matchPath is Git's match_pathname: one leading "/" is dropped, the literal
 // head of the pattern is compared first and only the rest goes through the
-// wildcard matcher. The split is kept because Git's answer depends on it
-// ("a**/b" matches "ax/y/b").
+// wildcard matcher. For the patterns that reach this function the split does
+// not change the answer: the one class for which it does, a run of stars
+// that the split would put at the start of the rest ("a**/b"), is refused by
+// parseIgnoreRule as unsupported (versionDependentStars).
 func (r *ignoreRule) matchPath(name []byte) bool {
 	pattern, prefix := r.pattern, r.literalTo
 	if len(pattern) > 0 && pattern[0] == '/' {
@@ -256,7 +261,55 @@ func parseIgnoreRule(entry []byte) (ignoreRule, ruleState) {
 	if !evaluable(p) {
 		return r, ruleUnsupported
 	}
+	if !r.noSlash && versionDependentStars(p, r.literalTo) {
+		return r, ruleUnsupported
+	}
 	return r, ruleUsable
+}
+
+// versionDependentStars reports a pattern that released versions of Git read
+// in two ways. p is the pattern of a rule that is matched against the whole
+// path (it holds a slash), without the "!" and without the trailing "/";
+// literal is the length of its literal head.
+//
+// Git's match_pathname compares the literal head of such a pattern first and
+// gives only the rest to the wildcard matcher. Up to Git 2.50 the whole head
+// was cut off, so a run of two or more stars directly after it became the
+// start of what the matcher saw, where "**" followed by a slash or by the end
+// of the pattern has its directory meaning: "a**/b" matched "ax/y/b". Later
+// versions (seen with 2.56.1) keep one byte of the head, the run is no longer
+// at the start of a path component, and it is read as ordinary stars: "a**/b"
+// matches "ax/b" and not "ax/y/b". The documentation of gitignore says the
+// latter ("other consecutive asterisks are considered regular asterisks").
+//
+// The class is exactly: after one leading "/" is dropped, a literal head that
+// is not empty and does not end in "/", directly followed by a run of two or
+// more "*", directly followed by the end of the pattern, by "/" or by an
+// escaped "/". Such a line is not evaluated, because either answer would be
+// wrong for one of the two: a file that the plan takes as excluded could be
+// exposed in a clone, or the other way round, depending on the Git in use.
+//
+// Not in the class, and read alike by both: "**/b", "/a/**/b", "a/**"
+// (the head ends in "/" or is empty), "a*/b" (one star), "a**x/b" (the run is
+// followed by another byte), and a pattern without a slash such as "foo**bar"
+// or "a**/" (matched against the base name, where stars never cross a
+// slash).
+func versionDependentStars(p []byte, literal int) bool {
+	start := 0
+	if len(p) > 0 && p[0] == '/' {
+		start = 1
+	}
+	if literal <= start || literal >= len(p) || p[literal-1] == '/' {
+		return false
+	}
+	end := literal
+	for end < len(p) && p[end] == '*' {
+		end++
+	}
+	if end-literal < 2 {
+		return false
+	}
+	return end == len(p) || p[end] == '/' || p[end] == '\\' && end+1 < len(p) && p[end+1] == '/'
 }
 
 // evaluable reports whether the wildcard syntax of a pattern is one this

@@ -183,13 +183,28 @@ func ignoreRows(t *testing.T) []ignoreRow {
 		{"a**b\n", "axxc", false, false},
 		{"a/**b\n", "a/xb", false, true},
 		{"a/**b\n", "a/x/b", false, false},
-		{"a/x**\n", "a/xy", false, true},
-		{"a/x**\n", "a/xy/z", false, true},
-		{"a/x**\n", "a/y", false, false},
-		// Git compares the literal head first; the rest then starts with "**/".
-		{"a**/b\n", "ax/b", false, true},
-		{"a**/b\n", "ax/y/b", false, true},
-		{"a**/b\n", "bx/b", false, false},
+		// Runs of stars next to the class that Git versions read differently
+		// (TestIgnoreEvaluatorRefusesStarsThatGitVersionsReadDifferently):
+		// these are read alike by every Git and stay evaluated.
+		{"**/b\n", "ax/y/b", false, true},
+		{"/a/**/b\n", "a/x/y/b", false, true},
+		{"/a/**/b\n", "ax/y/b", false, false},
+		{"a/**\n", "a/x/y", false, true},
+		{"a/***/b\n", "a/x/y/b", false, true},
+		{"a/***/b\n", "ax/b", false, false},
+		{"a*/b\n", "ax/b", false, true},
+		{"a*/b\n", "ax/y/b", false, false},
+		{"a**x/b\n", "ayx/b", false, true},
+		{"a**x/b\n", "ay/x/b", false, false},
+		{"a**x/b\n", "ay/zx/b", false, false},
+		{"foo**bar\n", "fooxbar", false, true},
+		{"foo**bar\n", "d/fooxbar", false, true},
+		{"foo**bar\n", "foo/bar", false, false},
+		{"a**/\n", "ax", true, true},
+		{"a**/\n", "ax", false, false},
+		{"a**/\n", "d/ax", true, true},
+		{"a**/\n", "ax/y", false, true}, // below the excluded directory ax
+		{"!a**/\n", "ax", true, false},
 		{"foo/**/\n", "foo/a", true, true},
 		{"foo/**/\n", "foo/a", false, false},
 		{"foo/**/\n", "foo/a/b", false, true},
@@ -419,6 +434,57 @@ func TestIgnoreEvaluatorReportsUnsupportedLines(t *testing.T) {
 	// supported files report nothing
 	if u := ParseIgnoreFile(vaultIgnoreTemplate()).Unsupported(); len(u) != 0 {
 		t.Fatalf("the template has unsupported lines: %v", u)
+	}
+}
+
+// A pattern of the class that Git versions read differently is never
+// evaluated: the line is reported as unsupported, with and without "!", and
+// no path gets an answer. The class: a pattern with a slash whose literal
+// head (after one leading "/") is not empty, does not end in "/", and is
+// directly followed by two or more stars and then the end of the pattern, a
+// "/" or an escaped "/". With Git up to 2.50 "a**/b" excludes "ax/y/b"; with
+// Git 2.56.1 it does not. The rows of the table test above hold the
+// neighbouring patterns that every Git reads alike.
+func TestIgnoreEvaluatorRefusesStarsThatGitVersionsReadDifferently(t *testing.T) {
+	for _, pattern := range []string{
+		"a**/b", "/a**/b", "dir/a**/b", "a***\\/b", "a**\\/b", "a***/b", "/dir/sub/a**/b/c",
+		"a/x**", "/a/x**", "dir/a**/", "a/x***", "a.b**/c",
+	} {
+		for _, text := range []string{pattern, "!" + pattern} {
+			content := "ok\n" + text + "\nlater\n"
+			file := ParseIgnoreFile([]byte(content))
+			got := file.Unsupported()
+			if len(got) != 1 || got[0] != (IgnoreLine{2, text}) {
+				t.Errorf("%q: unsupported %v, want line 2 %q", text, got, text)
+				continue
+			}
+			for _, p := range []string{"ok", "later", "ax/b", "ax/y/b", "a/xy/z"} {
+				v, err := file.Ignored(p, false)
+				if vault.CodeOf(err) != vault.CodeUnsupportedFormat || v != (IgnoreVerdict{}) {
+					t.Errorf("%q: Ignored(%q) = %+v, %v; want a refusal", text, p, v, err)
+				}
+			}
+		}
+	}
+	// The neighbours stay evaluated, with and without "!".
+	for _, pattern := range []string{
+		"**/b", "/**/b", "/a/**/b", "a/**", "a/**/b", "a/***/b", "a*/b", "/a*/b", "a**x/b", "a**x", "foo**bar", "a**", "a**/",
+		"a?**/b", "a[x]**/b", "**", "/**", "a/x*", "dir/a*",
+	} {
+		for _, text := range []string{pattern, "!" + pattern} {
+			file := ParseIgnoreFile([]byte(text + "\n"))
+			if u := file.Unsupported(); len(u) != 0 {
+				t.Errorf("%q is reported as unsupported: %v", text, u)
+			}
+			if _, err := file.Ignored("ax/y/b", false); err != nil {
+				t.Errorf("%q: %v", text, err)
+			}
+		}
+	}
+	// The vault report names the line, and nothing is judged against the file.
+	report := ClassifyVaultIgnore([]byte("/.authoring.lock\n/archive/.archive.lock\nnotes/a**/b\n"), true)
+	if len(report.Unsupported) != 1 || report.Unsupported[0] != (IgnoreLine{3, "notes/a**/b"}) || len(report.Blocking) != 0 {
+		t.Fatalf("vault report: %+v", report)
 	}
 }
 

@@ -105,6 +105,15 @@
     "mcp serve": [
       "docs-site/content/docs/2.cli/08.mcp.md"
     ],
+    "migration": [
+      "docs-site/content/docs/2.cli/15.migration.md"
+    ],
+    "migration apply": [
+      "docs-site/content/docs/2.cli/15.migration.md"
+    ],
+    "migration plan": [
+      "docs-site/content/docs/2.cli/15.migration.md"
+    ],
     "sdd": [
       "docs-site/content/docs/2.cli/12.finalize.md"
     ],

@@ -173,6 +173,10 @@ with `invalid_input`. In a managed vault:
 
 - No file under `.forgia/dev-guide/` is read or listed. If the directory is still
   there, the result has `warnings` with one entry that names `forgia migration plan`.
+  In such a vault that command answers `migration_not_applicable`, because the vault
+  is already managed: the migration runs before a vault is made managed. The way out
+  by hand, and the migration itself, are described in
+  `docs-site/content/docs/2.cli/15.migration.md`. No MCP tool starts a migration.
 - The result gains the member `steering`:
   `{"pins_revision": "<sha256>", "guides": [{"ref", "package", "version", "document",
   "title", "path", "sha256", "size", "phases", "scopes"}]}`. It is the resolved list of

@@ -1,0 +1,19 @@
+Frozen references of FD-017 SDD-004 (cases E-08 and E-09). Both files were
+written by tests/fd017_sdd004_compat_test.go in capture mode, on linux/amd64:
+
+  FORGIA_FD017_SDD004_CLI_REFERENCE=<binary> FORGIA_FD017_SDD004_MCP_REFERENCE=<binary> \
+  go test -count=1 ./tests -run 'TestFD017SDD004(CLI|MCP)Compatibility'
+
+cli-v0.9.1.json
+  source: the release binary of Forgia v0.9.1 (`forgia version` prints "forgia v0.9.1")
+  binary_sha256: bb73544516772989ab00c97b85ca6eed4c7b414ed8517c288036c1922e982243
+  content: every command path with its long and short flags, read from --help
+
+mcp-e5fbeee.json
+  source: a binary built from commit e5fbeee with `go build ./cmd/forgia` (version "dev")
+  binary_sha256: 1ef56f6a93be6ddaceee342014a71308a04523dd66eeb3a7cdbd0e119e9d7acc
+  content: the tools/list definitions of `forgia mcp serve` in the ordinary mode, with
+           --role executor, reviewer and coordinator, and with --authoring, each in a
+           vault that the same binary created with `forgia init`
+
+Capture mode refuses a binary with another digest. The comparison needs neither binary.
