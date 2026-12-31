@@ -38,6 +38,10 @@ type VaultProvider struct {
 	registry *ProviderRegistry // ordinary-mode enrichment only; never used in authoring
 	now      func() time.Time
 
+	// steering is the steering selection passed at construction
+	// (WithSteering); nil means no selection. It is never set afterwards.
+	steering contract.SteeringView
+
 	dv      contract.Derived // test seam; nil means derived() decides
 	envOnce sync.Once
 	envVal  contract.Env
@@ -53,13 +57,28 @@ var (
 	_ NativeMCPResultProvider = (*VaultProvider)(nil)
 )
 
+// VaultOption configures a VaultProvider at construction.
+type VaultOption func(*VaultProvider)
+
+// WithSteering passes the steering selection of the project to an
+// ordinary-mode provider (FD-015). The record tools read it through the
+// contract environment. A nil view means no selection.
+func WithSteering(view contract.SteeringView) VaultOption {
+	return func(p *VaultProvider) { p.steering = view }
+}
+
 // NewVaultProvider creates the vault provider. registry may be nil; it is
-// ignored in authoring mode.
-func NewVaultProvider(store *vault.Store, mode VaultMode, registry *ProviderRegistry) *VaultProvider {
-	if mode == ModeAuthoring {
-		registry = nil
+// ignored in authoring mode, and so is a steering view. Options are applied
+// before the provider is returned; nothing changes them afterwards.
+func NewVaultProvider(store *vault.Store, mode VaultMode, registry *ProviderRegistry, opts ...VaultOption) *VaultProvider {
+	p := &VaultProvider{store: store, mode: mode, registry: registry, now: time.Now}
+	for _, opt := range opts {
+		opt(p)
 	}
-	return &VaultProvider{store: store, mode: mode, registry: registry, now: time.Now}
+	if mode == ModeAuthoring {
+		p.registry, p.steering = nil, nil
+	}
+	return p
 }
 
 func (p *VaultProvider) Name() string                  { return "vault" }

@@ -14,8 +14,9 @@ import (
 // bindings against the stored digests and the finalization against its
 // decision. Findings are issues (attempt_corrupt, record_binding,
 // record_schema, document_too_large); a .tmp-* file is the warning
-// temp_leftover. An SDD without records verifies cleanly. I/O and policy
-// failures are errors.
+// temp_leftover. Steering recheck records are checked too (recheck_invalid);
+// their findings follow the others and do not make the attempt corrupt. An
+// SDD without records verifies cleanly. I/O and policy failures are errors.
 func Verify(ctx context.Context, s *vault.Store, k Kit, fd, sdd string) ([]contract.Issue, error) {
 	if k.Schemas == nil {
 		return nil, vault.Errorf(vault.CodeInvalidInput, "the kit has no record schemas")
@@ -24,7 +25,10 @@ func Verify(ctx context.Context, s *vault.Store, k Kit, fd, sdd string) ([]contr
 	if err != nil {
 		return nil, err
 	}
-	return st.Issues, nil
+	if len(st.RecheckIssues) == 0 {
+		return st.Issues, nil
+	}
+	return st.allIssues(), nil
 }
 
 // strictState is the strict check used by every mutating guard (the

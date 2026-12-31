@@ -8,6 +8,7 @@ import (
 	"time"
 
 	forgia "github.com/forgia-labs/forgia"
+	"github.com/forgia-labs/forgia/internal/contract"
 	"github.com/forgia-labs/forgia/internal/records"
 	"github.com/forgia-labs/forgia/internal/vault"
 )
@@ -33,6 +34,9 @@ func (b brokenDerived) UndecidedAttempt(string, string) (bool, error)    { retur
 func (b brokenDerived) AcceptedFor(string, string, string) (bool, error) { return false, b.err }
 func (b brokenDerived) Finalized(string, string) (bool, error)           { return false, b.err }
 func (b brokenDerived) Archived(string) (string, string, bool, error)    { return "", "", false, b.err }
+func (b brokenDerived) SteeringEvidence(string, string, string) (contract.SteeringEvidence, error) {
+	return contract.SteeringEvidence{}, b.err
+}
 
 // recordsOps builds the shared operations of this provider (one Kit).
 func (p *VaultProvider) recordsOps() (RecordsOps, error) {
@@ -91,6 +95,12 @@ func (o RecordsOps) Finalize(ctx context.Context, fd, sdd string, payload []byte
 	return o.payload(ctx, records.Finalize, fd, sdd, payload)
 }
 
+// SteeringRecheck records a steering recheck of a delivered attempt
+// (FD-015). Results and refusals are those of records.SteeringRecheck.
+func (o RecordsOps) SteeringRecheck(ctx context.Context, fd, sdd string, payload []byte) (map[string]any, error) {
+	return o.payload(ctx, records.SteeringRecheck, fd, sdd, payload)
+}
+
 type payloadFn func(context.Context, *vault.Tx, records.Kit, records.PayloadRequest) (*records.Result, error)
 
 func (o RecordsOps) payload(ctx context.Context, fn payloadFn, fd, sdd string, payload []byte) (map[string]any, error) {
@@ -140,7 +150,7 @@ func payloadProp(desc string) map[string]any {
 	return map[string]any{"type": "object", "description": desc + " The actor of the record is inside the payload. " + numbersNote}
 }
 
-// recordsTools are the seven record tools (ordinary mode only).
+// recordsTools are the eight record tools (ordinary mode only).
 func (p *VaultProvider) recordsTools() []ToolDefinition {
 	ref := recordRefProps()
 	return []ToolDefinition{
@@ -160,6 +170,8 @@ func (p *VaultProvider) recordsTools() []ToolDefinition {
 			strictSchema(withProps(ref, map[string]any{"payload": payloadProp("Decision payload (forgia.decision/v1 payload).")}), "fd", "sdd", "payload")),
 		tool("sdd_finalize", "Finalize an SDD whose latest attempt is accepted: records the retrospective in finalization.json",
 			strictSchema(withProps(ref, map[string]any{"payload": payloadProp("Finalization payload (forgia.finalization/v1 payload).")}), "fd", "sdd", "payload")),
+		tool("attempt_steering_recheck", "Record a steering recheck: a reviewer other than the executor checked the delivered artifact of an attempt again against the selected revision of a verify-only guide. Refused with steering_unselected when the project selects no steering; an identical repeat returns the stored record",
+			strictSchema(withProps(ref, map[string]any{"payload": payloadProp("Steering recheck payload (forgia.steering-recheck/v1 payload).")}), "fd", "sdd", "payload")),
 		tool("attempt_get", "Get one attempt with its records, state, verification result and issues",
 			strictSchema(withProps(ref, map[string]any{"attempt_id": prop("string", "Attempt identifier")}), "fd", "sdd", "attempt_id")),
 		tool("attempt_list", "List the attempts of an SDD with state, rounds, verification result and issues",
@@ -181,6 +193,10 @@ func (p *VaultProvider) dispatchRecords(ctx context.Context, tool string, a args
 		fn = func(ctx context.Context, a args) (any, error) { return p.callPayload(ctx, a, RecordsOps.Decide) }
 	case "sdd_finalize":
 		fn = func(ctx context.Context, a args) (any, error) { return p.callPayload(ctx, a, RecordsOps.Finalize) }
+	case "attempt_steering_recheck":
+		fn = func(ctx context.Context, a args) (any, error) {
+			return p.callPayload(ctx, a, RecordsOps.SteeringRecheck)
+		}
 	case "attempt_get":
 		fn = p.callAttemptGet
 	case "attempt_list":

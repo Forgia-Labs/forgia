@@ -436,8 +436,10 @@ flags), not only authoring mode:
 - Since 0.9 the ordinary catalog also serves the paired-contract tools, the lifecycle, export,
   revalidate and repair tools, the seven attempt and finalization tools (`attempt_open`,
   `attempt_report`, `attempt_review`, `attempt_decide`, `sdd_finalize`, `attempt_get`,
-  `attempt_list`) and the read-only archive tools (`archive_resolve`, `archive_get`,
-  `release_get`): 30 ordinary vault tools in all. `forgia mcp serve --role executor|reviewer|coordinator`
+  `attempt_list`), the steering recheck tool (`attempt_steering_recheck`, reviewer and
+  coordinator sets; it refuses with `steering_unselected` while the project selects no
+  steering) and the read-only archive tools (`archive_resolve`, `archive_get`,
+  `release_get`): 31 ordinary vault tools in all. `forgia mcp serve --role executor|reviewer|coordinator`
   restricts them to a role set; it is a convenience, not a security boundary.
 
 ## Not covered here

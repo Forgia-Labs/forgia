@@ -1,0 +1,728 @@
+{
+  "schema": "forgia.fd015-consumer-fixture/draft-2",
+  "status": "DRAFT. Consumer-side fixture of FD-015. The producer contract is FD-014's; where the two differ, FD-014's fixture wins and this file is regenerated.",
+  "producer": {
+    "worktree": "forgia-092-packages",
+    "directory": ".forgia/fd/drafts/FD-014/fixtures/",
+    "read_on": "2026-12-30",
+    "files": {
+      "resolved-list.json": "c940f5c2df107bdd0bed6ae1f18b6fca690c108d61b62f6f5d3e8c2b8ab83d58",
+      "resolved-list.empty.json": "fcdae08f679679c89612965b56627f367a61f3e714bbde3ca7f56192cb37ff82",
+      "resolved-list.implement.json": "19e8df806cf5c0e60586f298319f1aeaa4f00e97f795d63d0eea7389b0d05a54",
+      "pins.json": "946d980520a5626f4e2214871bc393593fe91d42cda284f7d4bea2d30bdb32d5",
+      "receipt.json": "87c4f98ce8a75fd4c5bdf8858e79902a0caa9dd26166be2eea02463cfffb7b25",
+      "pcb-example-1.0.0/steering.json": "7dd9e63c0bd01ddf157632b015686a0b3e540ff48f12077d0853662a25ec1375"
+    },
+    "note": "sha256 of the producer files as read; a different digest means the producer fixture moved and this file must be regenerated"
+  },
+  "resolved": {
+    "base": {
+      "from": "resolved-list.json, by value",
+      "value": {
+        "documents": [
+          {
+            "document": "cad-layout-rules",
+            "package": "pcb-example",
+            "package_digest": "7dd9e63c0bd01ddf157632b015686a0b3e540ff48f12077d0853662a25ec1375",
+            "path": ".forgia/steering/pcb-example/1.0.0/guides/cad/layout-rules.md",
+            "phases": [
+              "design",
+              "implement"
+            ],
+            "ref": "steering:pcb-example@1.0.0#cad-layout-rules",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "75d43d5d536d24521823b1925120eb3becc55385e89b885a9deadedd43fb494e",
+            "size": 326,
+            "title": "CAD layout rules",
+            "version": "1.0.0"
+          },
+          {
+            "document": "cad-review-checklist",
+            "package": "pcb-example",
+            "package_digest": "7dd9e63c0bd01ddf157632b015686a0b3e540ff48f12077d0853662a25ec1375",
+            "path": ".forgia/steering/pcb-example/1.0.0/guides/cad/review-checklist.md",
+            "phases": [
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.0.0#cad-review-checklist",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "eb14d6a07110deb21312d8c5eb13cd27233c820eac9768a894c8ac66c95247c6",
+            "size": 255,
+            "title": "CAD review checklist",
+            "version": "1.0.0"
+          },
+          {
+            "document": "firmware-pin-map",
+            "package": "pcb-example",
+            "package_digest": "7dd9e63c0bd01ddf157632b015686a0b3e540ff48f12077d0853662a25ec1375",
+            "path": ".forgia/steering/pcb-example/1.0.0/guides/firmware/pin-map.md",
+            "phases": [
+              "implement",
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.0.0#firmware-pin-map",
+            "scopes": [
+              "firmware"
+            ],
+            "sha256": "5a2395452dcbe354a16598b101fceacf55903801919054610473470a036d27bc",
+            "size": 275,
+            "title": "Firmware pin map conventions",
+            "version": "1.0.0"
+          }
+        ],
+        "filter": {
+          "phase": null
+        },
+        "packages": [
+          {
+            "id": "pcb-example",
+            "package_digest": "7dd9e63c0bd01ddf157632b015686a0b3e540ff48f12077d0853662a25ec1375",
+            "scopes": [
+              "cad",
+              "firmware"
+            ],
+            "version": "1.0.0"
+          }
+        ],
+        "pins_revision": "946d980520a5626f4e2214871bc393593fe91d42cda284f7d4bea2d30bdb32d5",
+        "schema": "forgia.steering-resolved/v1"
+      }
+    },
+    "none": {
+      "from": "resolved-list.empty.json, by value",
+      "meaning": "pins_revision is empty: no pins.json; every FD-015 rule is off",
+      "value": {
+        "documents": [],
+        "filter": {
+          "phase": null
+        },
+        "packages": [],
+        "pins_revision": "",
+        "schema": "forgia.steering-resolved/v1"
+      }
+    },
+    "selected-empty": {
+      "from": "derived",
+      "meaning": "pins.json exists and pins no package",
+      "value": {
+        "documents": [],
+        "filter": {
+          "phase": null
+        },
+        "packages": [],
+        "pins_revision": "8921d95b4145a3f46ebc00531c0d98b030f6cc0931c1cd89000ec58c307d0e74",
+        "schema": "forgia.steering-resolved/v1"
+      }
+    },
+    "upgrade-identical": {
+      "from": "derived",
+      "meaning": "pcb-example upgraded to 1.1.0; the three selected documents are byte-identical",
+      "value": {
+        "documents": [
+          {
+            "document": "cad-layout-rules",
+            "package": "pcb-example",
+            "package_digest": "decba78e87f036304b1c81effb19cef27cda5a52bf5269a5846137a191d4b828",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/layout-rules.md",
+            "phases": [
+              "design",
+              "implement"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-layout-rules",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "75d43d5d536d24521823b1925120eb3becc55385e89b885a9deadedd43fb494e",
+            "size": 326,
+            "title": "CAD layout rules",
+            "version": "1.1.0"
+          },
+          {
+            "document": "cad-review-checklist",
+            "package": "pcb-example",
+            "package_digest": "decba78e87f036304b1c81effb19cef27cda5a52bf5269a5846137a191d4b828",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/review-checklist.md",
+            "phases": [
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-review-checklist",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "eb14d6a07110deb21312d8c5eb13cd27233c820eac9768a894c8ac66c95247c6",
+            "size": 255,
+            "title": "CAD review checklist",
+            "version": "1.1.0"
+          },
+          {
+            "document": "firmware-pin-map",
+            "package": "pcb-example",
+            "package_digest": "decba78e87f036304b1c81effb19cef27cda5a52bf5269a5846137a191d4b828",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/firmware/pin-map.md",
+            "phases": [
+              "implement",
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.1.0#firmware-pin-map",
+            "scopes": [
+              "firmware"
+            ],
+            "sha256": "5a2395452dcbe354a16598b101fceacf55903801919054610473470a036d27bc",
+            "size": 275,
+            "title": "Firmware pin map conventions",
+            "version": "1.1.0"
+          }
+        ],
+        "filter": {
+          "phase": null
+        },
+        "packages": [
+          {
+            "id": "pcb-example",
+            "package_digest": "decba78e87f036304b1c81effb19cef27cda5a52bf5269a5846137a191d4b828",
+            "scopes": [
+              "cad",
+              "firmware"
+            ],
+            "version": "1.1.0"
+          }
+        ],
+        "pins_revision": "b5abd1c13a7e9724a278717fa6d8b8d89d894d29dc1aa06e337abf73a69cb446",
+        "schema": "forgia.steering-resolved/v1"
+      }
+    },
+    "upgrade-cad-changed": {
+      "from": "derived",
+      "meaning": "1.1.0 changes cad-layout-rules only",
+      "value": {
+        "documents": [
+          {
+            "document": "cad-layout-rules",
+            "package": "pcb-example",
+            "package_digest": "c2e85464da18d30ee234f4466581eb4823b866351250bea6dc1bf074a8ab9597",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/layout-rules.md",
+            "phases": [
+              "design",
+              "implement"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-layout-rules",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "8765a38c8dcf595ed087196c896281c1caec62e880ec9ed9458fb7e6d4f5835a",
+            "size": 366,
+            "title": "CAD layout rules",
+            "version": "1.1.0"
+          },
+          {
+            "document": "cad-review-checklist",
+            "package": "pcb-example",
+            "package_digest": "c2e85464da18d30ee234f4466581eb4823b866351250bea6dc1bf074a8ab9597",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/review-checklist.md",
+            "phases": [
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-review-checklist",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "eb14d6a07110deb21312d8c5eb13cd27233c820eac9768a894c8ac66c95247c6",
+            "size": 255,
+            "title": "CAD review checklist",
+            "version": "1.1.0"
+          },
+          {
+            "document": "firmware-pin-map",
+            "package": "pcb-example",
+            "package_digest": "c2e85464da18d30ee234f4466581eb4823b866351250bea6dc1bf074a8ab9597",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/firmware/pin-map.md",
+            "phases": [
+              "implement",
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.1.0#firmware-pin-map",
+            "scopes": [
+              "firmware"
+            ],
+            "sha256": "5a2395452dcbe354a16598b101fceacf55903801919054610473470a036d27bc",
+            "size": 275,
+            "title": "Firmware pin map conventions",
+            "version": "1.1.0"
+          }
+        ],
+        "filter": {
+          "phase": null
+        },
+        "packages": [
+          {
+            "id": "pcb-example",
+            "package_digest": "c2e85464da18d30ee234f4466581eb4823b866351250bea6dc1bf074a8ab9597",
+            "scopes": [
+              "cad",
+              "firmware"
+            ],
+            "version": "1.1.0"
+          }
+        ],
+        "pins_revision": "3851793c7d543903b50897f84732214a6e9f1269f64211621270538a47567d03",
+        "schema": "forgia.steering-resolved/v1"
+      }
+    },
+    "upgrade-cad-added": {
+      "from": "derived",
+      "meaning": "1.1.0 adds a document to the scope cad",
+      "value": {
+        "documents": [
+          {
+            "document": "cad-layout-rules",
+            "package": "pcb-example",
+            "package_digest": "a639712352e3740db0289a0f160b8363af8366b9470b66cba083377fba026e74",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/layout-rules.md",
+            "phases": [
+              "design",
+              "implement"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-layout-rules",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "75d43d5d536d24521823b1925120eb3becc55385e89b885a9deadedd43fb494e",
+            "size": 326,
+            "title": "CAD layout rules",
+            "version": "1.1.0"
+          },
+          {
+            "document": "cad-review-checklist",
+            "package": "pcb-example",
+            "package_digest": "a639712352e3740db0289a0f160b8363af8366b9470b66cba083377fba026e74",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/review-checklist.md",
+            "phases": [
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-review-checklist",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "eb14d6a07110deb21312d8c5eb13cd27233c820eac9768a894c8ac66c95247c6",
+            "size": 255,
+            "title": "CAD review checklist",
+            "version": "1.1.0"
+          },
+          {
+            "document": "firmware-pin-map",
+            "package": "pcb-example",
+            "package_digest": "a639712352e3740db0289a0f160b8363af8366b9470b66cba083377fba026e74",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/firmware/pin-map.md",
+            "phases": [
+              "implement",
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.1.0#firmware-pin-map",
+            "scopes": [
+              "firmware"
+            ],
+            "sha256": "5a2395452dcbe354a16598b101fceacf55903801919054610473470a036d27bc",
+            "size": 275,
+            "title": "Firmware pin map conventions",
+            "version": "1.1.0"
+          },
+          {
+            "document": "cad-stackup",
+            "package": "pcb-example",
+            "package_digest": "a639712352e3740db0289a0f160b8363af8366b9470b66cba083377fba026e74",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/stackup.md",
+            "phases": [
+              "implement"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-stackup",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "5d9666fd333672f25dca9ffe862e02bdd9e7f3058e3cf9c068204ac27c5ac039",
+            "size": 200,
+            "title": "Added CAD guide (synthetic)",
+            "version": "1.1.0"
+          }
+        ],
+        "filter": {
+          "phase": null
+        },
+        "packages": [
+          {
+            "id": "pcb-example",
+            "package_digest": "a639712352e3740db0289a0f160b8363af8366b9470b66cba083377fba026e74",
+            "scopes": [
+              "cad",
+              "firmware"
+            ],
+            "version": "1.1.0"
+          }
+        ],
+        "pins_revision": "eb7de47cfb707c808a33279c49f19d4d0167d80dd77d6088bd11a992e9b5b079",
+        "schema": "forgia.steering-resolved/v1"
+      }
+    },
+    "scope-firmware-dropped": {
+      "from": "derived",
+      "meaning": "1.1.0 pinned without the scope firmware",
+      "value": {
+        "documents": [
+          {
+            "document": "cad-layout-rules",
+            "package": "pcb-example",
+            "package_digest": "911e0a6bfd50e5a793e1865630a64247daf5f82a846687de05ad153abf4aa8e9",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/layout-rules.md",
+            "phases": [
+              "design",
+              "implement"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-layout-rules",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "75d43d5d536d24521823b1925120eb3becc55385e89b885a9deadedd43fb494e",
+            "size": 326,
+            "title": "CAD layout rules",
+            "version": "1.1.0"
+          },
+          {
+            "document": "cad-review-checklist",
+            "package": "pcb-example",
+            "package_digest": "911e0a6bfd50e5a793e1865630a64247daf5f82a846687de05ad153abf4aa8e9",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/review-checklist.md",
+            "phases": [
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-review-checklist",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "eb14d6a07110deb21312d8c5eb13cd27233c820eac9768a894c8ac66c95247c6",
+            "size": 255,
+            "title": "CAD review checklist",
+            "version": "1.1.0"
+          }
+        ],
+        "filter": {
+          "phase": null
+        },
+        "packages": [
+          {
+            "id": "pcb-example",
+            "package_digest": "911e0a6bfd50e5a793e1865630a64247daf5f82a846687de05ad153abf4aa8e9",
+            "scopes": [
+              "cad"
+            ],
+            "version": "1.1.0"
+          }
+        ],
+        "pins_revision": "225b7166635410f0566a0cc119ff7ad3e37026d7d6a0335df8cf5d1f52a84601",
+        "schema": "forgia.steering-resolved/v1"
+      }
+    },
+    "upgrade-verify-changed": {
+      "from": "derived for FD-015 SDD-001",
+      "meaning": "version 1.1.0 changes only the verify-only CAD review checklist: one verify-changed record, eligible for a recheck",
+      "value": {
+        "documents": [
+          {
+            "document": "cad-layout-rules",
+            "package": "pcb-example",
+            "package_digest": "afb26e1a646ca6f7c4f3105a31e86423876f539c0b9893c443511b7e88bf33ca",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/layout-rules.md",
+            "phases": [
+              "design",
+              "implement"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-layout-rules",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "75d43d5d536d24521823b1925120eb3becc55385e89b885a9deadedd43fb494e",
+            "size": 326,
+            "title": "CAD layout rules",
+            "version": "1.1.0"
+          },
+          {
+            "document": "cad-review-checklist",
+            "package": "pcb-example",
+            "package_digest": "afb26e1a646ca6f7c4f3105a31e86423876f539c0b9893c443511b7e88bf33ca",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/review-checklist.md",
+            "phases": [
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-review-checklist",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "11273debc03b0f2c406ce96c81c23a439e11739761e101fd05bc8ffb36bdab70",
+            "size": 255,
+            "title": "CAD review checklist",
+            "version": "1.1.0"
+          },
+          {
+            "document": "firmware-pin-map",
+            "package": "pcb-example",
+            "package_digest": "afb26e1a646ca6f7c4f3105a31e86423876f539c0b9893c443511b7e88bf33ca",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/firmware/pin-map.md",
+            "phases": [
+              "implement",
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.1.0#firmware-pin-map",
+            "scopes": [
+              "firmware"
+            ],
+            "sha256": "5a2395452dcbe354a16598b101fceacf55903801919054610473470a036d27bc",
+            "size": 275,
+            "title": "Firmware pin map conventions",
+            "version": "1.1.0"
+          }
+        ],
+        "filter": {
+          "phase": null
+        },
+        "packages": [
+          {
+            "id": "pcb-example",
+            "package_digest": "afb26e1a646ca6f7c4f3105a31e86423876f539c0b9893c443511b7e88bf33ca",
+            "scopes": [
+              "cad",
+              "firmware"
+            ],
+            "version": "1.1.0"
+          }
+        ],
+        "pins_revision": "3e06d6b313e4998131c736781825fd8ef639eef2075483a5aea62f3a254a51fa",
+        "schema": "forgia.steering-resolved/v1"
+      }
+    },
+    "upgrade-verify-changed-twice": {
+      "from": "derived for FD-015 SDD-001",
+      "meaning": "version 1.2.0 changes the CAD review checklist again: evidence recorded against 1.1.0 no longer covers the changed set",
+      "value": {
+        "documents": [
+          {
+            "document": "cad-layout-rules",
+            "package": "pcb-example",
+            "package_digest": "47668bc3ad1fd0f7351df8227eaeb541d46445d88149de939029638f1f49a919",
+            "path": ".forgia/steering/pcb-example/1.2.0/guides/cad/layout-rules.md",
+            "phases": [
+              "design",
+              "implement"
+            ],
+            "ref": "steering:pcb-example@1.2.0#cad-layout-rules",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "75d43d5d536d24521823b1925120eb3becc55385e89b885a9deadedd43fb494e",
+            "size": 326,
+            "title": "CAD layout rules",
+            "version": "1.2.0"
+          },
+          {
+            "document": "cad-review-checklist",
+            "package": "pcb-example",
+            "package_digest": "47668bc3ad1fd0f7351df8227eaeb541d46445d88149de939029638f1f49a919",
+            "path": ".forgia/steering/pcb-example/1.2.0/guides/cad/review-checklist.md",
+            "phases": [
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.2.0#cad-review-checklist",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "5c05cd07d006e3f606a0b882476731e51d59fe8eacde985a5de24887b9da8e3c",
+            "size": 255,
+            "title": "CAD review checklist",
+            "version": "1.2.0"
+          },
+          {
+            "document": "firmware-pin-map",
+            "package": "pcb-example",
+            "package_digest": "47668bc3ad1fd0f7351df8227eaeb541d46445d88149de939029638f1f49a919",
+            "path": ".forgia/steering/pcb-example/1.2.0/guides/firmware/pin-map.md",
+            "phases": [
+              "implement",
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.2.0#firmware-pin-map",
+            "scopes": [
+              "firmware"
+            ],
+            "sha256": "5a2395452dcbe354a16598b101fceacf55903801919054610473470a036d27bc",
+            "size": 275,
+            "title": "Firmware pin map conventions",
+            "version": "1.2.0"
+          }
+        ],
+        "filter": {
+          "phase": null
+        },
+        "packages": [
+          {
+            "id": "pcb-example",
+            "package_digest": "47668bc3ad1fd0f7351df8227eaeb541d46445d88149de939029638f1f49a919",
+            "scopes": [
+              "cad",
+              "firmware"
+            ],
+            "version": "1.2.0"
+          }
+        ],
+        "pins_revision": "f7b086b27d1ded2798ab32bdabdbe51615c94eb2cd60d71939975957d1d2e458",
+        "schema": "forgia.steering-resolved/v1"
+      }
+    },
+    "upgrade-verify-phase-moved": {
+      "from": "derived for FD-015 SDD-001",
+      "meaning": "version 1.1.0 changes the CAD review checklist and moves it to implement,verify: a rebind, not a recheck",
+      "value": {
+        "documents": [
+          {
+            "document": "cad-layout-rules",
+            "package": "pcb-example",
+            "package_digest": "ce89c5759eca44fab4469b0b143034733f0eca4b6e404e6d451685f8a9a158ee",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/layout-rules.md",
+            "phases": [
+              "design",
+              "implement"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-layout-rules",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "75d43d5d536d24521823b1925120eb3becc55385e89b885a9deadedd43fb494e",
+            "size": 326,
+            "title": "CAD layout rules",
+            "version": "1.1.0"
+          },
+          {
+            "document": "cad-review-checklist",
+            "package": "pcb-example",
+            "package_digest": "ce89c5759eca44fab4469b0b143034733f0eca4b6e404e6d451685f8a9a158ee",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/cad/review-checklist.md",
+            "phases": [
+              "implement",
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.1.0#cad-review-checklist",
+            "scopes": [
+              "cad"
+            ],
+            "sha256": "9b1c2da79725c58fc059a85bc840e233801f4f4016f19649d767066a1695c303",
+            "size": 255,
+            "title": "CAD review checklist",
+            "version": "1.1.0"
+          },
+          {
+            "document": "firmware-pin-map",
+            "package": "pcb-example",
+            "package_digest": "ce89c5759eca44fab4469b0b143034733f0eca4b6e404e6d451685f8a9a158ee",
+            "path": ".forgia/steering/pcb-example/1.1.0/guides/firmware/pin-map.md",
+            "phases": [
+              "implement",
+              "verify"
+            ],
+            "ref": "steering:pcb-example@1.1.0#firmware-pin-map",
+            "scopes": [
+              "firmware"
+            ],
+            "sha256": "5a2395452dcbe354a16598b101fceacf55903801919054610473470a036d27bc",
+            "size": 275,
+            "title": "Firmware pin map conventions",
+            "version": "1.1.0"
+          }
+        ],
+        "filter": {
+          "phase": null
+        },
+        "packages": [
+          {
+            "id": "pcb-example",
+            "package_digest": "ce89c5759eca44fab4469b0b143034733f0eca4b6e404e6d451685f8a9a158ee",
+            "scopes": [
+              "cad",
+              "firmware"
+            ],
+            "version": "1.1.0"
+          }
+        ],
+        "pins_revision": "fa490fcbc223d707cac7bb135dfd547404ec021ea57a31157653395949c22e7c",
+        "schema": "forgia.steering-resolved/v1"
+      }
+    }
+  },
+  "installed": {
+    "meaning": "what the per-path check of FD-014 (question Q3) answers for a materialized version, from its built manifest",
+    "pcb-example@1.0.0": {
+      "package_digest": "7dd9e63c0bd01ddf157632b015686a0b3e540ff48f12077d0853662a25ec1375",
+      "manifest_path": ".forgia/steering/pcb-example/1.0.0/steering.json",
+      "documents": [
+        {
+          "document": "cad-layout-rules",
+          "path": ".forgia/steering/pcb-example/1.0.0/guides/cad/layout-rules.md",
+          "sha256": "75d43d5d536d24521823b1925120eb3becc55385e89b885a9deadedd43fb494e",
+          "phases": [
+            "design",
+            "implement"
+          ],
+          "scopes": [
+            "cad"
+          ]
+        },
+        {
+          "document": "cad-review-checklist",
+          "path": ".forgia/steering/pcb-example/1.0.0/guides/cad/review-checklist.md",
+          "sha256": "eb14d6a07110deb21312d8c5eb13cd27233c820eac9768a894c8ac66c95247c6",
+          "phases": [
+            "verify"
+          ],
+          "scopes": [
+            "cad"
+          ]
+        },
+        {
+          "document": "firmware-pin-map",
+          "path": ".forgia/steering/pcb-example/1.0.0/guides/firmware/pin-map.md",
+          "sha256": "5a2395452dcbe354a16598b101fceacf55903801919054610473470a036d27bc",
+          "phases": [
+            "implement",
+            "verify"
+          ],
+          "scopes": [
+            "firmware"
+          ]
+        },
+        {
+          "document": "fabrication-panel-notes",
+          "path": ".forgia/steering/pcb-example/1.0.0/guides/fabrication/panel-notes.md",
+          "sha256": "c66a36481df7ccc87f3a835bbb426e89d0651b0e05ed637d4cc37293bc9bdf5d",
+          "phases": [
+            "design"
+          ],
+          "scopes": [
+            "fabrication"
+          ]
+        }
+      ]
+    }
+  },
+  "not_consumed": {
+    "archive_sha256": "0f1dbca107909ee94a751539d7a8497a3bca9abc20504aec65ab38b8bef82957",
+    "meaning": "the ZIP digest of receipt.json and catalog.json protects the transfer; no FD-015 rule or output reads it"
+  },
+  "copied_from": {
+    "path": ".forgia/fd/_proposals/FD-015-fixture-resolved-pcb.json",
+    "sha256": "62d7ddbe5f01430874be1a955d4ec62b35d0d34446343e33d2af76e2ea3c8b46",
+    "added": [
+      "upgrade-verify-changed",
+      "upgrade-verify-changed-twice",
+      "upgrade-verify-phase-moved"
+    ]
+  }
+}

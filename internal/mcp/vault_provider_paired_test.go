@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	forgia "github.com/forgia-labs/forgia"
+	"github.com/forgia-labs/forgia/internal/contract"
 	"github.com/forgia-labs/forgia/internal/vault"
 )
 
@@ -417,6 +418,9 @@ func (f *fakeDerivedMCP) AttemptsPresent(string, string) (bool, error)     { ret
 func (f *fakeDerivedMCP) UndecidedAttempt(string, string) (bool, error)    { return false, f.err }
 func (f *fakeDerivedMCP) AcceptedFor(string, string, string) (bool, error) { return false, f.err }
 func (f *fakeDerivedMCP) Finalized(string, string) (bool, error)           { return false, f.err }
+func (f *fakeDerivedMCP) SteeringEvidence(string, string, string) (contract.SteeringEvidence, error) {
+	return contract.SteeringEvidence{}, f.err
+}
 func (f *fakeDerivedMCP) Archived(id string) (string, string, bool, error) {
 	if f.archived[id] {
 		return strings.Repeat("c", 64), "finalized", true, f.err

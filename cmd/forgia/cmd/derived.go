@@ -41,10 +41,14 @@ func (b brokenDerived) UndecidedAttempt(string, string) (bool, error)    { retur
 func (b brokenDerived) AcceptedFor(string, string, string) (bool, error) { return false, b.err }
 func (b brokenDerived) Finalized(string, string) (bool, error)           { return false, b.err }
 func (b brokenDerived) Archived(string) (string, string, bool, error)    { return "", "", false, b.err }
+func (b brokenDerived) SteeringEvidence(string, string, string) (contract.SteeringEvidence, error) {
+	return contract.SteeringEvidence{}, b.err
+}
 
 // newKit compiles the contract and record schemas once and wires the records
-// Derived into the contract Env.
-func newKit(store *vault.Store) (records.Kit, error) {
+// Derived and the steering selection into the contract Env. view is passed by
+// the caller on every run (see steeringFor); nil means no selection.
+func newKit(store *vault.Store, view contract.SteeringView) (records.Kit, error) {
 	sc, err := records.NewSchemas(forgia.SchemasFS())
 	if err != nil {
 		return records.Kit{}, err
@@ -53,5 +57,6 @@ func newKit(store *vault.Store) (records.Kit, error) {
 	if err != nil {
 		return records.Kit{}, err
 	}
+	env.Steering = view
 	return records.Kit{Env: env, Schemas: sc}, nil
 }

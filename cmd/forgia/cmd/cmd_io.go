@@ -147,7 +147,7 @@ func openSurface(ctx context.Context, dir string) (*surface, error) {
 		_ = store.Close()
 		return nil, vault.Errorf(vault.CodeNotInitialized, "vault is not initialized; run forgia init")
 	}
-	kit, err := newKit(store)
+	kit, err := newKit(store, steeringFor(ctx))
 	if err != nil {
 		_ = store.Close()
 		return nil, err
@@ -166,7 +166,9 @@ func openPairedVault(dir string) (vault.Vault, func(), error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	kit, err := newKit(store)
+	// No steering view: the paired source only lists contracts and their
+	// status; it never records a recheck or shows an attempt.
+	kit, err := newKit(store, nil)
 	if err != nil {
 		_ = store.Close()
 		return nil, nil, err

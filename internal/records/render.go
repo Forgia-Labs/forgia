@@ -25,6 +25,14 @@ func effectiveStatus(ctx context.Context, s *vault.Store, k Kit, fd, sdd string)
 type stateDerived struct {
 	st    *sddState
 	inner contract.Derived
+	s     *vault.Store
+	sc    *Schemas
+}
+
+// SteeringEvidence performs its own deep load (the loaded state may be
+// shallow), through the same function as Derived.SteeringEvidence.
+func (d stateDerived) SteeringEvidence(_, _, rev string) (contract.SteeringEvidence, error) {
+	return steeringEvidence(context.Background(), d.s, d.sc, d.inner, d.st.FD, d.st.SDD, rev)
 }
 
 func (d stateDerived) AttemptsPresent(string, string) (bool, error) {
@@ -69,7 +77,7 @@ func effectiveStatusOf(ctx context.Context, s *vault.Store, k Kit, st *sddState)
 	} else if rd, ok := inner.(*Derived); ok {
 		inner = rd.inner
 	}
-	es, err := contract.EffectiveSDD(lc, rev, fd, sdd, stateDerived{st: st, inner: inner})
+	es, err := contract.EffectiveSDD(lc, rev, fd, sdd, stateDerived{st: st, inner: inner, s: s, sc: k.Schemas})
 	if err != nil {
 		return "", err
 	}
@@ -362,4 +370,5 @@ func renderAttempt(b *strings.Builder, a *attemptRec) {
 		b.WriteString("Not decided.\n")
 	}
 	b.WriteString("\n")
+	renderRechecks(b, a)
 }

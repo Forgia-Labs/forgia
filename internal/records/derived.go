@@ -106,6 +106,13 @@ func (d *Derived) Finalized(fd, sdd string) (bool, error) {
 	return st.finalized(), nil
 }
 
+// SteeringEvidence describes the recheck evidence of the latest attempt for
+// rev. Unlike the five answers above it is a deep read: it loads the consumed
+// files and hashes the reported artifacts. Status listings do not call it.
+func (d *Derived) SteeringEvidence(fd, sdd, rev string) (contract.SteeringEvidence, error) {
+	return steeringEvidence(context.Background(), d.s, d.sc, d.inner, fd, sdd, rev)
+}
+
 // Archived delegates to inner.
 func (d *Derived) Archived(identity string) (string, string, bool, error) {
 	return d.inner.Archived(identity)

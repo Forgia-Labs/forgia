@@ -250,8 +250,33 @@ func cliExpectation(name string, got outcome) outcome {
 		// New commands are listed; every other line is unchanged.
 		got.stdout = dropLines(got.stdout, func(l string) bool {
 			f := strings.Fields(l)
-			return len(f) > 0 && (f[0] == "contract" || f[0] == "lifecycle" || f[0] == "attempt" || f[0] == "sdd" || f[0] == "archive") && strings.HasPrefix(l, "  ")
+			return len(f) > 0 && (f[0] == "contract" || f[0] == "lifecycle" || f[0] == "attempt" || f[0] == "sdd" || f[0] == "archive" || f[0] == "steering") && strings.HasPrefix(l, "  ")
 		})
+	case "help-init":
+		// Managed steering adds opt-in flags. Preserve the historical flag
+		// names and descriptions after undoing Cobra's wider alignment.
+		got.stdout = dropLines(got.stdout, func(line string) bool {
+			fields := strings.Fields(line)
+			if len(fields) == 0 || !strings.HasPrefix(line, "      ") {
+				return false
+			}
+			switch fields[0] {
+			case "--steering", "--steering-release", "--steering-source-name", "--steering-github-repo",
+				"--steering-local-directory", "--steering-https-directory", "--steering-catalog-sha256":
+				return true
+			default:
+				return false
+			}
+		})
+		lines := strings.Split(got.stdout, "\n")
+		for i, line := range lines {
+			for _, flag := range []string{"      --dir string", "  -h, --help"} {
+				if after, ok := strings.CutPrefix(line, flag); ok {
+					lines[i] = flag + strings.Repeat(" ", 21-len(flag)) + strings.TrimLeft(after, " ")
+				}
+			}
+		}
+		got.stdout = strings.Join(lines, "\n")
 	case "help-mcp-serve":
 		// serve gains --role (SDD-004).
 		const roleLine = "      --role string           restrict the ordinary vault tools to one role: executor, reviewer or coordinator (a convenience, not a security boundary)"

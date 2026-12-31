@@ -35,6 +35,7 @@ var freeText = map[Kind][]string{
 	KindFinalization: append([]string{
 		"/retrospective/worked", "/retrospective/didnt_work", "/retrospective/suggestions",
 	}, actorText...),
+	KindSteeringRecheck: append([]string{"/guides/*/checks/*/evidence"}, actorText...),
 }
 
 func matchPointer(pattern, ptr string) bool {

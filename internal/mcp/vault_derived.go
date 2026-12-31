@@ -39,10 +39,12 @@ func (p *VaultProvider) derived() contract.Derived {
 	return records.NewDerived(p.store, sc, archive.NewCatalogDerived(p.store, asc))
 }
 
-// env returns the contract environment (schemas compiled once).
+// env returns the contract environment (schemas compiled once) with the
+// steering selection given at construction.
 func (p *VaultProvider) env() (contract.Env, error) {
 	p.envOnce.Do(func() {
 		p.envVal, p.envErr = contract.NewEnv(forgia.SchemasFS(), p.derived())
+		p.envVal.Steering = p.steering
 	})
 	return p.envVal, p.envErr
 }

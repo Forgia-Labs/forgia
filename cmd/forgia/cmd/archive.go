@@ -106,7 +106,9 @@ func (g *lockWaitGuard) waitExpired() bool {
 // without the lock, such as verify on a platform without it) builds no timer.
 func archiveKitWait(ctx context.Context, store *vault.Store, lockWait time.Duration, armed bool) (archive.Kit, context.Context, context.CancelFunc, func() bool, error) {
 	never := func() bool { return false }
-	rk, err := newKit(store)
+	// No steering view: the archive verifies and packs records; it never
+	// records a recheck and derives no steering status.
+	rk, err := newKit(store, nil)
 	if err != nil {
 		return archive.Kit{}, ctx, func() {}, never, err
 	}

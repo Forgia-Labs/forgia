@@ -33,8 +33,9 @@ func ParseRole(s string) (Role, error) {
 
 // roleTools returns the vault tool names a role may use, computed from the
 // catalog: the read tools (names ending in _get or _list), contract_validate
-// and contract_export, plus the one record tool of the role. The coordinator
-// has no restriction (nil).
+// and contract_export, plus the record tools of the role: attempt_report for
+// the executor; attempt_review and attempt_steering_recheck for the reviewer.
+// The coordinator has no restriction (nil).
 func roleTools(role Role, tools []ToolDefinition) map[string]bool {
 	if role == RoleCoordinator {
 		return nil
@@ -51,6 +52,7 @@ func roleTools(role Role, tools []ToolDefinition) map[string]bool {
 		allowed["attempt_report"] = true
 	} else {
 		allowed["attempt_review"] = true
+		allowed["attempt_steering_recheck"] = true
 	}
 	return allowed
 }

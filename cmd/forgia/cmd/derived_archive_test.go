@@ -138,7 +138,7 @@ func TestWiringDerivedIsRecordsOverCatalog(t *testing.T) {
 			t.Fatalf("derived() is %T", d)
 		}
 	}
-	if _, err := newKit(store); err != nil {
+	if _, err := newKit(store, nil); err != nil {
 		t.Fatal(err)
 	}
 	if n := archiveSchemasBuilds.Load(); n != 1 {

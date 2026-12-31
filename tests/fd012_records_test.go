@@ -339,9 +339,9 @@ func TestFD012RecordsRoleServers(t *testing.T) {
 	c.mustTool("forgia_vault_init", map[string]any{"project_name": "Roles", "document_language": "en"})
 	c.close()
 	for role, want := range map[string]struct{ has, lacks []string }{
-		"executor":    {[]string{"forgia_vault_attempt_report", "forgia_vault_attempt_get", "forgia_vault_contract_export"}, []string{"forgia_vault_attempt_decide", "forgia_vault_attempt_review", "forgia_vault_attempt_open", "forgia_vault_lifecycle_set"}},
-		"reviewer":    {[]string{"forgia_vault_attempt_review", "forgia_vault_attempt_list"}, []string{"forgia_vault_attempt_report", "forgia_vault_contract_export", "forgia_vault_sdd_finalize"}},
-		"coordinator": {[]string{"forgia_vault_attempt_open", "forgia_vault_attempt_decide", "forgia_vault_sdd_finalize", "forgia_vault_lifecycle_set"}, nil},
+		"executor":    {[]string{"forgia_vault_attempt_report", "forgia_vault_attempt_get", "forgia_vault_contract_export"}, []string{"forgia_vault_attempt_decide", "forgia_vault_attempt_review", "forgia_vault_attempt_steering_recheck", "forgia_vault_attempt_open", "forgia_vault_lifecycle_set"}},
+		"reviewer":    {[]string{"forgia_vault_attempt_review", "forgia_vault_attempt_steering_recheck", "forgia_vault_attempt_list"}, []string{"forgia_vault_attempt_report", "forgia_vault_contract_export", "forgia_vault_sdd_finalize"}},
+		"coordinator": {[]string{"forgia_vault_attempt_open", "forgia_vault_attempt_decide", "forgia_vault_attempt_steering_recheck", "forgia_vault_sdd_finalize", "forgia_vault_lifecycle_set"}, nil},
 	} {
 		s := startAuthoring(t, env, project, "--role", role)
 		s.rpc("initialize", nil)
@@ -386,7 +386,7 @@ func TestFD012AuthoringServerHasNoRecordTools(t *testing.T) {
 	c.rpc("initialize", nil)
 	c.mustTool("forgia_vault_init", map[string]any{"project_name": "Plan", "document_language": "en"})
 	before := treeSnapshot(t, project)
-	banned := []string{"attempt_open", "attempt_report", "attempt_review", "attempt_decide", "sdd_finalize", "attempt_get", "attempt_list"}
+	banned := []string{"attempt_open", "attempt_report", "attempt_review", "attempt_decide", "sdd_finalize", "attempt_steering_recheck", "attempt_get", "attempt_list"}
 	for _, n := range toolNames(t, c) {
 		for _, b := range banned {
 			if n == "forgia_vault_"+b {

@@ -14,6 +14,8 @@ import (
 	"github.com/forgia-labs/forgia/internal/beads"
 	"github.com/forgia-labs/forgia/internal/config"
 	"github.com/forgia-labs/forgia/internal/knowledge"
+	"github.com/forgia-labs/forgia/internal/steering"
+	"github.com/forgia-labs/forgia/internal/vault"
 	"github.com/spf13/cobra"
 )
 
@@ -26,6 +28,8 @@ var initCmd = &cobra.Command{
 
 func init() {
 	initCmd.Flags().String("dir", ".", "Target directory")
+	initCmd.Flags().Bool("steering", false, "initialize a managed project steering manifest")
+	addSteeringProjectFlags(initCmd, "steering-")
 	rootCmd.AddCommand(initCmd)
 }
 
@@ -35,6 +39,21 @@ func runInit(cmd *cobra.Command, args []string) error {
 	dir, err := filepath.Abs(dir)
 	if err != nil {
 		return fmt.Errorf("resolve path: %w", err)
+	}
+
+	managed, _ := cmd.Flags().GetBool("steering")
+	var steeringOptions steering.ProjectInitOptions
+	if managed {
+		steeringOptions, err = steeringProjectOptions(cmd, "steering-")
+		if err != nil {
+			return err
+		}
+	} else {
+		for _, name := range []string{"release", "source-name", "github-repo", "local-directory", "https-directory", "catalog-sha256"} {
+			if cmd.Flags().Changed("steering-" + name) {
+				return usageErr("--steering-%s requires --steering", name)
+			}
+		}
 	}
 
 	logger := slog.With("command", "init")
@@ -54,6 +73,16 @@ func runInit(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("copy templates: %w", err)
 	}
 	logger.InfoContext(ctx, "templates copied", "created", created, "skipped", skipped)
+	if managed {
+		store, err := vault.OpenStore(dir)
+		if err != nil {
+			return err
+		}
+		defer store.Close()
+		if _, _, err := steering.InitProjectSelection(ctx, store, steeringOptions); err != nil {
+			return err
+		}
+	}
 
 	// Create required directories that may be empty (not in templates).
 	for _, d := range []string{"logs"} {

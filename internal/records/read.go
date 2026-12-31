@@ -40,6 +40,18 @@ type attemptRec struct {
 	SDDCopy     []byte
 	Temps       []string
 	Issues      []contract.Issue
+
+	// Steering rechecks (FD-015), by file sequence. They are kept apart from
+	// the reviews and the decision: RecheckIssues never enter Issues, so an
+	// invalid recheck does not make the attempt corrupt. RecheckDocs and
+	// RecheckOK run parallel to Rechecks (nil and false for a record that
+	// does not decode or fails a load rule). BundleCopy is the consumed
+	// bundle.json, read by the deep load only.
+	Rechecks      []*recFile
+	RecheckDocs   []*RecheckDoc
+	RecheckOK     []bool
+	RecheckIssues []contract.Issue
+	BundleCopy    []byte
 }
 
 // incompleteDir is an attempt directory without attempt.json.
@@ -59,7 +71,10 @@ type sddState struct {
 	FinalDoc   *FinalizationDoc
 	Temps      []string // project-relative paths of .tmp-* leftovers
 	Issues     []contract.Issue
-	deep       bool
+	// RecheckIssues are the findings on steering recheck records. They are
+	// reported by Verify and the views and are not part of corrupt().
+	RecheckIssues []contract.Issue
+	deep          bool
 }
 
 // corrupt reports an error-severity issue anywhere in the SDD's records.
@@ -227,6 +242,7 @@ func loadSDDMode(ctx context.Context, s *vault.Store, sc *Schemas, fd, sdd strin
 	}
 	for _, a := range st.Attempts {
 		st.Issues = append(st.Issues, a.Issues...)
+		st.RecheckIssues = append(st.RecheckIssues, a.RecheckIssues...)
 	}
 	return st, nil
 }
@@ -416,6 +432,10 @@ func (st *sddState) loadAttemptDir(ctx context.Context, s *vault.Store, sc *Sche
 			if _, ok := parseReviewFile(name); ok && e.Kind == vault.KindFile {
 				continue
 			}
+			if _, ok := parseRecheckFile(name); ok {
+				// a recheck entry of any kind is judged by loadRechecks
+				continue
+			}
 			a.add(warning(RuleUnexpectedEntry, dir+"/"+name, "entry is not part of an attempt directory", "remove the entry or move it out of the attempt"))
 		}
 	}
@@ -442,7 +462,8 @@ func (st *sddState) loadAttemptDir(ctx context.Context, s *vault.Store, sc *Sche
 		}
 		a.verifyChain()
 	}
-	return nil
+	// steering rechecks: their own files, lists and issues
+	return a.loadRechecks(ctx, s, sc, st, has)
 }
 
 func (a *attemptRec) addTemp(rel string) {
@@ -516,6 +537,9 @@ func (a *attemptRec) verifyConsumed(ctx context.Context, s *vault.Store, st *sdd
 		digests[name] = doc.Revision
 		if name == dirContract+"/"+st.SDD+".json" {
 			a.SDDCopy = doc.Data
+		}
+		if name == fileBundle {
+			a.BundleCopy = doc.Data
 		}
 		if ok && doc.Revision != sum {
 			a.add(issue(RuleAttemptCorrupt, a.Dir+"/"+name, "", "a consumed file differs from the digest recorded at open", "restore the attempt directory from a backup"))

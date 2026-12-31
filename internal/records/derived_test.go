@@ -145,6 +145,9 @@ func (f *fakeInner) AcceptedFor(string, string, string) (bool, error) {
 	return true, nil
 }
 func (f *fakeInner) Finalized(string, string) (bool, error) { return true, nil }
+func (f *fakeInner) SteeringEvidence(string, string, string) (contract.SteeringEvidence, error) {
+	return contract.SteeringEvidence{}, nil
+}
 func (f *fakeInner) Archived(id string) (string, string, bool, error) {
 	f.calls++
 	return "rev-" + id, "finalized", id == "sdd:FD-1/SDD-1", nil

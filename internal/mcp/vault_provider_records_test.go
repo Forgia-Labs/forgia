@@ -23,7 +23,7 @@ var (
 	reviewerRec   = map[string]any{"kind": "agent", "name": "reviewer"}
 	leadActor     = map[string]any{"kind": "human", "name": "lead"}
 	codeRevNone   = map[string]any{"vcs": "none", "commit": "", "dirty": false}
-	recordToolSet = []string{"attempt_open", "attempt_report", "attempt_review", "attempt_decide", "sdd_finalize", "attempt_get", "attempt_list"}
+	recordToolSet = []string{"attempt_open", "attempt_report", "attempt_review", "attempt_decide", "sdd_finalize", "attempt_steering_recheck", "attempt_get", "attempt_list"}
 )
 
 // recWorld is a world with an approved FD and ready SDDs.
@@ -187,13 +187,19 @@ func TestRecordToolArgumentErrors(t *testing.T) {
 		"attempt_review": kv("fd", recFD, "sdd", "SDD-001", "payload", w.review("SDD-001", "a-1", 1, "accept", strings.Repeat("a", 64))),
 		"attempt_decide": kv("fd", recFD, "sdd", "SDD-001", "payload", decision("a-1", "rejected", "no", 0)),
 		"sdd_finalize":   kv("fd", recFD, "sdd", "SDD-001", "payload", map[string]any{"attempt": "a-1"}),
-		"attempt_get":    kv("fd", recFD, "sdd", "SDD-001", "attempt_id", "a-1"),
-		"attempt_list":   kv("fd", recFD, "sdd", "SDD-001"),
+		"attempt_steering_recheck": kv("fd", recFD, "sdd", "SDD-001", "payload", map[string]any{"attempt": "a-1", "actor": reviewerRec,
+			"reviewed": map[string]any{"contract_revision": w.rev("SDD-001"), "code_revision": codeRevNone, "report_sha256": strings.Repeat("a", 64)},
+			"guides": []any{map[string]any{"package": "pcb-example", "document": "cad-review-checklist",
+				"path": ".forgia/steering/pcb-example/1.1.0/guides/cad/review-checklist.md", "sha256": strings.Repeat("b", 64),
+				"checks": []any{map[string]any{"id": "CHK-1", "result": "pass", "evidence": "checked"}}}}}),
+		"attempt_get":  kv("fd", recFD, "sdd", "SDD-001", "attempt_id", "a-1"),
+		"attempt_list": kv("fd", recFD, "sdd", "SDD-001"),
 	}
 	required := map[string][]string{
 		"attempt_open": {"fd", "sdd", "attempt_id", "contract_revision", "actor"}, "attempt_report": {"fd", "sdd", "payload"},
 		"attempt_review": {"fd", "sdd", "payload"}, "attempt_decide": {"fd", "sdd", "payload"}, "sdd_finalize": {"fd", "sdd", "payload"},
-		"attempt_get": {"fd", "sdd", "attempt_id"}, "attempt_list": {"fd", "sdd"},
+		"attempt_steering_recheck": {"fd", "sdd", "payload"},
+		"attempt_get":              {"fd", "sdd", "attempt_id"}, "attempt_list": {"fd", "sdd"},
 	}
 	w.treeUnchanged(func() {
 		for _, tool := range recordToolSet {
@@ -216,7 +222,7 @@ func TestRecordToolArgumentErrors(t *testing.T) {
 		wantErr(t, call(t, w.ord, "attempt_open", merge(base["attempt_open"], kv("attempt_id", "A!"))), "invalid_input")
 		wantErr(t, call(t, w.ord, "attempt_open", merge(base["attempt_open"], kv("bundle_sha256", 5))), "invalid_input")
 		wantErr(t, call(t, w.ord, "attempt_open", merge(base["attempt_open"], kv("supersedes", 5))), "invalid_input")
-		for _, tool := range []string{"attempt_report", "attempt_review", "attempt_decide", "sdd_finalize"} {
+		for _, tool := range []string{"attempt_report", "attempt_review", "attempt_decide", "sdd_finalize", "attempt_steering_recheck"} {
 			wantErr(t, call(t, w.ord, tool, merge(base[tool], kv("payload", "text"))), "invalid_input")
 			wantErr(t, call(t, w.ord, tool, merge(base[tool], kv("payload", map[string]any{}))), "invalid_input")
 			wantErr(t, call(t, w.ord, tool, merge(base[tool], kv("actor", builderActor))), "invalid_input") // no top-level actor
